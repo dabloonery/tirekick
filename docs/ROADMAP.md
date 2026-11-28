@@ -137,7 +137,8 @@ Steps, one PR each:
    it, so the price still comes from eBay sales. Tests: `tests/unit/shared.test.mjs`, `tests/e2e/features.ts`
    (fake AI) and `tests/e2e/ai-off.ts` (nothing sent with the AI off). Privacy policy, `store/LISTING.md` and the
    security review say so.
-4. **Phones:** with the phone plan's screenshot step, only after its test passes.
+4. **Phones:** Sell something on the phone web app (Brief 9, "Phones", step 2a built 2026-11-28); where its price
+   comes from waits on dabloonery.
 
 Accuracy risks and what answers them: the wrong version (the settle step), thin or mixed sales (version rules, "few
 sales, a rough guide"), condition a photo can't show (prices are for a working one unless you say it isn't), clothes
@@ -1355,17 +1356,16 @@ the mobile sites would need their own adapters. Desktop Safari below stays as it
 
 *2026-11-27 (dabloonery): reopened as a separate phone web app, not a mobile extension.* The researched plan: an
 installable web app on the website with the workbench's no-AI tools (flip math, seller questions, safety checklist,
-scam signs in pasted text, the Bought and Sold ledger, export and import). The input is screenshots rather than shared
-links: the Facebook and eBay apps share links with no price, and following them would mean fetching from the stores.
-Sold prices from a screenshot of eBay's sold results come only after a test on real screenshots shows they read
-right. No server reads eBay (ground rules), and eBay's sold-price API is a restricted release, so it isn't counted on.
+scam signs in pasted text, the Bought and Sold ledger, export and import). The Facebook and eBay apps share links with
+no price, and following them would mean fetching from the stores. No server reads eBay (ground rules), and eBay's
+sold-price API is a restricted release, so it isn't counted on: a page on the phone can't look up sold prices itself.
 *2026-11-28 (dabloonery): "begin the phone version". Vinted waits for a plan of its own, with other platforms.*
 
 Steps, one PR each:
 
-- **Step 0, test on real screenshots** (waits on dabloonery's phone): 10 to 15 screenshots of eBay sold results,
-  eBay listings and Marketplace listings, read by the AI and by offline text recognition. Go on screenshot reading if
-  the AI gets the sold prices right on about 9 in 10.
+*2026-11-28 (dabloonery): screenshots were never the idea; dropped (no screenshot reading). The phone version is the
+sell helper: name the thing, or take a photo of it, and get what to list it for and where.*
+
 - **Step 1a, the phone workbench** (built 2026-11-28): `site/app/`, published at tirekick.app/app/. The flip check
   with a sold price you type (marked rough, with a "See its eBay sales" link), the finds from Weighing up to Sold
   with the profit and totals, questions for the seller and the safety checklist to copy, **Save a copy** (the share
@@ -1383,7 +1383,15 @@ Steps, one PR each:
   used; it reads no page unless asked). Installed on Android, the manifest's share target puts Tirekick in the share
   sheet: words go to the scam check, a title to the words, and a shared link is kept as the next find's note. Nothing
   is opened or fetched. Tests in `tests/e2e/phone.ts`.
-- **Step 2, screenshot reading**, only after a go in step 0. Then the sell helper on the phone.
+- **Step 2a, Sell something on the phone** (built 2026-11-28): first on the page. The words with `TKRules.sellAsks`
+  as you type, a sold price you type (a "See its eBay sales" link for the words), Paid and Local pickup only, then
+  `sellPrices` (list at, sell fast, your lowest, each with what you keep), `sellWhere`, `sellTitle` with Copy, and
+  `sellTips`; Add to workbench keeps it as Listed, as on the computer. Tests in `tests/e2e/phone.ts`.
+- **Step 2b, where the price comes from, and From a photo:** waits on dabloonery's choice (asked 2026-11-28): an AI
+  estimate clearly labeled as one with a tap to eBay's sold listings to check it (recommended), typing it from eBay's
+  sold listings as now, or a native app later that reads the eBay page you open. A photo needs the user's own AI key
+  in the page (keep the AI optional and off by default, the key out of saved copies, the content policy limited to
+  the AI services).
 
 - **Safari (large).** Needs Apple's Safari Web Extension converter, an Xcode wrapper app, a Mac to build on and
   the $99 a year Apple developer program, and ships through the App Store. Host permissions are granted per site by

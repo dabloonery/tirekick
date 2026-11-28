@@ -34,6 +34,21 @@ const text = (sel: string) => ev(`document.querySelector('${sel}')?.textContent 
 ok("it opens with Tirekick's look (the theme's colors) and the safety checklist", (await ev(`getComputedStyle(document.body).backgroundColor`)) !== "rgba(0, 0, 0, 0)" && (await ev(`document.querySelectorAll('#safety li').length`)) === 5);
 ok("no sideways scrolling at phone width", (await ev(`document.documentElement.scrollWidth <= innerWidth`)) === true, await ev(`[document.documentElement.scrollWidth, innerWidth]`));
 
+// Sell something: the details to settle as you type, then three prices from the sold price you type
+await type("#sell-q", "iphone 13 128gb unlocked");
+ok("Sell something lists the details that move the price as you type", /Put these in the words.*Does everything work\?/.test(await text("#sell-asks")), await text("#sell-asks"));
+await type("#sell-sold", "300");
+const sell = { out: await text("#sell-out"), asks: await text("#sell-asks"), link: await ev(`document.querySelector('#sell-link').href`) };
+ok("…a typed sold price gives list, sell-fast and lowest prices, where, a title and photos", /List at\$\d+you keep ~\$\d+/.test(sell.out) && /Sell fast\$\d+/.test(sell.out) && /Bought it to resell\? Type what you paid/.test(sell.out) && /From the \$300 you typed\. What you keep is after 13\.6% fees/.test(sell.out) && /Where: /.test(sell.out) && /TitleiPhone 13 128GB Unlocked/.test(sell.out) && /Photos and what to say/.test(sell.out) && sell.asks === "" && /_nkw=iphone\+13\+128gb\+unlocked/.test(sell.link), sell);
+await type("#sell-paid", "150");
+ok("…what you paid gives your lowest", /Your lowest\$\d+you keep ~\$2[01]/.test(await text("#sell-out")), await text("#sell-out"));
+await ev(`[...document.querySelectorAll('#sell-out button')].find(b => b.textContent === 'Add to workbench').click()`);
+await sleep(300);
+const listed = await ev(`Object.values(JSON.parse(localStorage.getItem('tirekick.finds')))[0]`);
+ok("…and Add to workbench keeps it as Listed at the list price, with what you paid", listed?.st === "listed" && listed.lp > 300 && listed.fp < 300 && listed.lo > 0 && listed.paid === 150 && /^Listediphone 13/.test(await text("#rows .find")), listed);
+await ev(`localStorage.removeItem('tirekick.finds'); location.reload()`);
+await sleep(1500);
+
 // The flip check: $80 typical, 13.6% fees and 40 cents leave $68.72, less the $20 profit: pay at most $48
 await type("#q", "Pentax K1000 camera");
 await type("#ask", "25");

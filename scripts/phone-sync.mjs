@@ -3,7 +3,7 @@
 // tests/unit/phone.test.mjs fails when one differs from its source. Run after changing any of them:
 //   deno task phone:sync
 const ROOT = new URL("..", import.meta.url);
-export const PHONE_LIBS = [["lib/sites.js", "sites.js"], ["content/rules.js", "rules.js"], ["lib/shared.js", "shared.js"], ["lib/theme.js", "theme.js"]];
+export const PHONE_LIBS = [["lib/sites.js", "sites.js"], ["content/rules.js", "rules.js"], ["content/adapters.js", "adapters.js"], ["lib/shared.js", "shared.js"], ["lib/theme.js", "theme.js"]];
 if (import.meta.main) {
   for (const [from, to] of PHONE_LIBS) {
     await Deno.copyFile(new URL(from, ROOT), new URL(`site/app/lib/${to}`, ROOT));

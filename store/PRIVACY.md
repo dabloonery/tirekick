@@ -88,7 +88,8 @@ Each permission and what it's for is listed in `store/LISTING.md`.
 
 The workbench on your phone is a web page, not the extension. Your finds and the two numbers you set (profit and
 fees) are kept only in that phone's browser. Nothing is sent anywhere: it makes no requests except for its own
-files from tirekick.app, and once opened it works offline. A copy you save is a file on your phone; it goes where
+files from tirekick.app, and once opened it works offline. Listing text you paste or share into it is checked
+on the phone and not kept, except a shared link, which is saved as a note on the next find you add. A copy you save is a file on your phone; it goes where
 you put it. The "See its eBay sales" link opens eBay (the app or the site) when you tap it, like any link.
 
 ## Changes and contact

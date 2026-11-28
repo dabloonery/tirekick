@@ -196,7 +196,9 @@ Craigslist** button (your nearest city, as Craigslist picks it).
 - **On your phone**: [tirekick.app/app](https://tirekick.app/app/) is the workbench as an installable web app (code in
   `site/app/`). Type what it sells for (the "See its eBay sales" link opens them) and the asking price for the most
   to pay and Buy, Offer or Pass; keep finds from Weighing up to Sold with the profit; copy the questions for the
-  seller and the safety checklist. It runs the extension's own rules, keeps everything on the phone, fetches
+  seller and the safety checklist; paste a listing's text for the extension's scam checks (off-site contact, a code
+  at the end of the title, a price far under what it sells for). Installed on Android it's in the share sheet: a
+  shared link is kept on the next find. It runs the extension's own rules, keeps everything on the phone, fetches
   nothing and works offline once opened. **Save a copy** writes a file Tirekick's settings restore, and a backup
   from the computer opens there (its finds only). Your AI isn't used there.
 - **Start over** clears the page's scores (Undo is right there); the marks on the cards stay.

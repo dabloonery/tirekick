@@ -89,6 +89,28 @@ await sleep(1500);
 ok("offline, it still opens with your finds and the flip check works", (await ev(`document.querySelectorAll('#rows .find').length`)) === 2 && (await type("#sold", "80"), await type("#ask", "25"), /Pay at most \$48/.test(await text("#out"))));
 await c.send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }, p.sessionId);
 
+// Scam signs in pasted listing text: the extension's own checks
+await type("#ask", ""); await type("#sold", "");
+const signs = async (t: string, cl = false) => { await ev(`document.querySelector('#paste-cl').checked = ${cl}`); await type("#paste", t); return text("#signs"); };
+ok("pasted text with a disguised web address reads as a likely scam", /^Likely a scam/.test(await signs("Pentax K1000 PRISTINE\nContact me at www . cam . com, remove the spaces")), await text("#signs"));
+ok("…a title ending in a random code says check first", /^Check first.*ends with a code \(“M2465”\)/.test(await signs("Nintendo Game Boy Advance SP M2465\nWorks great")), await text("#signs"));
+ok("…a plain listing has none, and says it isn't a promise", /^No scam signs found.*isn't a promise/.test(await signs("Pentax K1000 with 50mm lens\nShutter fires at all speeds, light meter works.")), await text("#signs"));
+ok("…on Craigslist a phone number is normal", /^No scam signs/.test(await signs("Oak desk\nCall or text 505-555-0142, pickup only", true)) && !/^No scam signs/.test(await signs("Oak desk\nCall or text 505-555-0142, pickup only")), await text("#signs"));
+await type("#sold", "80"); await type("#ask", "20");
+ok("…an asking price far under what it sells for is named, with the reason it gives", /25% of what it sells for; it says why \(“scratches”\)/.test(await signs("iPhone 13\nScratches on the back, works fine")), await text("#signs"));
+await type("#paste", "");
+
+// Shared from an app on Android: ?title=&text=&url= (the manifest's share target)
+await c.send("Page.navigate", { url: BASE + "?title=" + encodeURIComponent("Oak desk") + "&text=" + encodeURIComponent("Look at this https://www.facebook.com/share/abc123/") }, p.sessionId);
+await sleep(1500);
+const shared = { url: await ev(`location.search`), q: await ev(`document.querySelector('#q').value`), paste: await ev(`document.querySelector('#paste').value`), note: await text("#shared") };
+ok("a share fills the words, puts the text in the scam check and keeps the link", shared.url === "" && shared.q === "Oak desk" && shared.paste === "Oak desk\nLook at this" && /Link kept/.test(shared.note), shared);
+await type("#sold", "150"); await type("#ask", "60");
+await ev(`[...document.querySelectorAll('#out button')].find(b => b.textContent === 'Add to workbench').click()`);
+await sleep(300);
+const desk = await ev(`Object.values(JSON.parse(localStorage.getItem('tirekick.finds'))).find((r) => r.t === 'Oak desk')`);
+ok("…and the next find added keeps it as its note, shown on the row", desk?.note === "https://www.facebook.com/share/abc123/" && /facebook\.com\/share\/abc123/.test(await text("#rows")), desk);
+
 const elsewhere = requests.filter((u) => !u.startsWith("http://localhost:8099/") && !/^(data|blob|about|chrome-extension):/.test(u));
 ok("not one request to anywhere but its own site", elsewhere.length === 0 && requests.length > 5, elsewhere);
 await srv.shutdown();

@@ -237,7 +237,8 @@
     if (key && pending?.[key] > now) return { pending: pending[key] - now };
     if (lastCheck > 0 && now - lastCheck < S.SOLD_WARY_MS) (perHour = Math.ceil(perHour / 2)), (gap *= 3);
     const recent = (Array.isArray(log) ? log : []).filter((t) => Number.isFinite(t) && now - t < 60 * 60 * 1000);
-    if (recent.length >= perHour) return { full: true, perHour };
+    // full: when the next turn frees up (the hour's oldest that counts drops out), for the message to say
+    if (recent.length >= perHour) return { full: true, perHour, freeAt: [...recent].sort((a, b) => a - b)[recent.length - perHour] + 60 * 60 * 1000 };
     const at = Math.max(now, recent.length ? Math.max(...recent) + gap : now);
     return { wait: at - now, log: [...recent, at], perHour };
   };
@@ -664,6 +665,16 @@
     { id: "notifyGreat", since: "0.59.0", setting: "notifyGreat", ask: { permissions: ["notifications"] }, title: "Notifications for great finds", text: "A notification when a saved search you have open turns up a great price. Your browser asks once to allow notifications." },
     { id: "autoScan", since: "0.59.0", setting: "autoScan", needs: "useAI", title: "Scan new listings automatically", text: "New listings on a search you're looking at get their AI score as they load, up to your monthly budget." },
   ];
+  // What an update brought that's on already, so it needs no Turn on and the card would never name it otherwise: an
+  // "Also new" list under the features to turn on, for updates from before `since` (2026-11-28 audit). Add the big
+  // things that ship on.
+  S.ALSO_NEW = [
+    { since: "0.59.0", title: "Workbench and flip check", text: "On Tirekick's page (the toolbar icon, away from a store): look a thing up for the most to pay for the profit you want, then keep track of what you bought, listed and sold." },
+    { since: "0.59.0", title: "Sell something", text: "Also on Tirekick's page: what to ask for something you're selling, your own or bought to resell, from what it sold for on eBay." },
+    { since: "0.59.0", title: "Pause on store pages", text: "One switch clears Tirekick off eBay, Marketplace and Craigslist: at the top of the toolbar popup, the pause button on the panel, or the icon's right-click menu." },
+  ];
+  // The ALSO_NEW entries an update from `from` to `to` brought.
+  S.alsoNew = (from, to) => (from && S.versionCmp(from, to) < 0 ? S.ALSO_NEW.filter((f) => S.versionCmp(f.since, from) > 0 && S.versionCmp(f.since, to) <= 0) : []);
   // "0.59.0" against "0.58.12", part by part; anything that isn't a number counts as 0.
   S.versionCmp = (a, b) => {
     const pa = String(a || "").split("."), pb = String(b || "").split(".");

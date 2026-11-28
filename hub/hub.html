@@ -110,6 +110,9 @@
   .find .open { color:var(--muted); font-size:13px; white-space:nowrap; }
   .bench-sum { margin:0 0 4px; font-weight:600; }
   .bench-sum:empty { display:none; }
+  /* a find just removed: a few seconds to take it back */
+  .bench-undo { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:10px 0 0; color:var(--muted); font-size:13px; }
+  .bench-undo button { min-height:32px; padding:4px 12px; font-size:13px; }
   .row .to-bench { flex:none; align-self:center; min-height:30px; padding:4px 10px; font-size:13px; }
   .row .on-bench { flex:none; align-self:center; color:var(--muted); font-size:13px; }
   .sites { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
@@ -264,6 +267,7 @@
     <p class="bench-sum" id="bench-sum" aria-live="polite"></p>
     <div class="rows" id="bench-body"></div>
   </section>
+  <p class="bench-undo" id="bench-undo" role="status" hidden></p>
 
   <section class="block" aria-labelledby="saved-h" id="saved">
     <h2 id="saved-h">Saved</h2>

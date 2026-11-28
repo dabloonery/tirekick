@@ -537,9 +537,29 @@
         h("label", {}, "Parts $", partsIn),
         noteIn,
         st ? null : h("button", { type: "button", title: "Questions for the seller, ready to paste into a message", onclick: (e) => copyText(e.currentTarget, TKRules.sellerQuestions(r.t), "Questions copied") }, "Copy questions"),
-        h("button", { type: "button", title: "Take it off the workbench", onclick: () => edit({ set: { [k]: null } }).catch(() => {}) }, "Remove")
+        h("button", { type: "button", title: "Take it off the workbench", onclick: () => edit({ set: { [k]: null } }).then(() => offerUndo(k, r)).catch(() => {}) }, "Remove")
       )
     );
+  };
+  // Remove takes a find off at once, with a few seconds to take it back (what you paid, sold for and the note go
+  // with it otherwise; 2026-11-28 audit). The line sits under the workbench, so it stays when the last find goes.
+  const undoEl = $("#bench-undo");
+  let undoTimer = 0;
+  const offerUndo = (k, r) => {
+    clearTimeout(undoTimer);
+    const back = h("button", { type: "button" }, "Undo");
+    back.addEventListener("click", () => {
+      clearTimeout(undoTimer);
+      undoEl.hidden = true;
+      edit({ set: { [k]: r }, cap: { max: S.FIND_MAX, by: "a0" } }).catch(() => {});
+    });
+    undoEl.replaceChildren(h("span", {}, `Removed \u201c${r.t.slice(0, 60)}\u201d from the workbench.`), back);
+    undoEl.hidden = false;
+    back.focus({ preventScroll: true }); // the Remove button that had focus is gone
+    undoTimer = setTimeout(() => {
+      if (undoEl.contains(document.activeElement)) document.activeElement.blur();
+      undoEl.hidden = true;
+    }, 10000);
   };
   // Totals over the top: what's sold and the profit it made, and what's bought and waiting to sell.
   const benchSum = $("#bench-sum");

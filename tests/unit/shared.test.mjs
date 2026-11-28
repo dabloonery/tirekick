@@ -167,6 +167,10 @@ test("soldSlot: one booking for every tab, spaced, capped and paused", () => {
     st = { log: r.log };
   }
   assert.deepEqual(waits, [0, 5000, 10000, "full"], "asked at the same moment, each gets its own turn, and no more than the hour allows");
+  // full says when the next turn frees up: an hour after the oldest of the hour's turns
+  const full = S.soldSlot({ log: [now - 50 * 60000, now - 20 * 60000, now - 10 * 60000] }, now, opts);
+  assert.equal(full.full, true);
+  assert.equal(full.freeAt, now + 10 * 60000);
   assert.deepEqual(S.soldSlot({ log: [now - 2 * 3600e3, now - 3600e3 - 1] }, now, opts), { wait: 0, log: [now], perHour: 3 }, "older than an hour doesn't count");
   assert.deepEqual(S.soldSlot({ log: "junk" }, now, opts), { wait: 0, log: [now], perHour: 3 });
 });

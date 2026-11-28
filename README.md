@@ -193,8 +193,9 @@ Craigslist** button (your nearest city, as Craigslist picks it).
   doesn't use your AI. With the AI on, **From a photo** sends a photo you pick to your AI to name the thing: its words
   fill the box (with what it noticed, and whether it's sure of the model) for you to check before Price it. It never
   sets the price, and the photo isn't kept. In the toolbar popup it's folded to its heading until you open it.
-- **On your phone**: [tirekick.app/app](https://tirekick.app/app/) is the workbench as an installable web app (code in
-  `site/app/`). Type what it sells for (the "See its eBay sales" link opens them) and the asking price for the most
+- **On your phone**: [tirekick.app/app](https://tirekick.app/app/) is the sell helper and the workbench as an installable
+  web app (code in `site/app/`). **Sell something**: say what it is, type what it sells for (the "See its eBay sales"
+  link opens them) and get list, sell-fast and lowest prices, where to sell, a title and the photos to take. Buying, type what it sells for (the "See its eBay sales" link opens them) and the asking price for the most
   to pay and Buy, Offer or Pass; keep finds from Weighing up to Sold with the profit; copy the questions for the
   seller and the safety checklist; paste a listing's text for the extension's scam checks (off-site contact, a code
   at the end of the title, a price far under what it sells for). Installed on Android it's in the share sheet: a

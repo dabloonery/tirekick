@@ -311,6 +311,12 @@ ok("Open Tirekick home opens its own page, and only once", n1 === n0 + 1 && (awa
   await hub.ev(`[...document.querySelectorAll('#bench .find button')].find(b => b.textContent === 'Remove').click()`);
   await sleep(500);
   ok("…and Remove takes it off", await hub.ev(`document.querySelector('#bench').hidden`) && !Object.keys((await hub.ev(`chrome.storage.local.get('finds')`)).finds || {}).length);
+  const undo = await hub.ev(`({ shown: !document.querySelector('#bench-undo').hidden, text: document.querySelector('#bench-undo').textContent, focused: document.activeElement?.textContent })`);
+  ok("…with Undo offered, and focused", undo.shown && /Removed “pentax k1000” from the workbench/.test(undo.text) && undo.focused === "Undo", undo);
+  await hub.ev(`document.querySelector('#bench-undo button').click()`); await sleep(600);
+  const undone = Object.values((await hub.ev(`chrome.storage.local.get('finds')`)).finds || {}) as Record<string, unknown>[];
+  ok("…Undo puts it back as it was, sold for and all", undone.length === 1 && undone[0].out === 70 && !(await hub.ev(`document.querySelector('#bench').hidden`)) && (await hub.ev(`document.querySelector('#bench-undo').hidden`)), undone);
+  await hub.ev(`[...document.querySelectorAll('#bench .find button')].find(b => b.textContent === 'Remove').click()`); await sleep(600);
   await typed("");
   // A saved listing goes onto the workbench too, with the link back to it
   await hub.ev(`[...document.querySelectorAll('#saved .row')].find(r => /Pentax on eBay/.test(r.textContent)).querySelector('.to-bench').click()`);

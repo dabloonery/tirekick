@@ -75,7 +75,8 @@ Each step is its own PR, on Tirekick's own page (`hub/`), and the website says w
 3. **Bought and Sold** (built 2026-11-17): each find has Weighing up, Bought (paid starts at the asking price) or
    Sold (what it sold for), the profit it made or should make (`TKShared.findProfit`: fees, 40 cents and the typical
    shipping kept with it) and totals over the list (`TKShared.benchTotals`). Saved listings on the page go onto the
-   workbench with To workbench, keeping their price, parts, note, free typical price and link (`k`, `u`). The panel's
+   workbench with To workbench, keeping their price, parts, note, free typical price and link (`k`, `u`). Remove takes a find
+   off at once with Undo for ten seconds under the workbench (2026-11-28 audit). The panel's
    own Saved tab keeps its parts-and-note bench as it was.
 4. **Questions for the seller** (built 2026-11-17): under the flip check, questions to paste into a message (asked
    to fit the thing: power and a photo of it on for anything that plugs in, `TKRules.sellerQuestions`) and a safety

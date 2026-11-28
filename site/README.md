@@ -1,7 +1,7 @@
 # The Tirekick website
 
-Three pages the Chrome Web Store listing links to. Plain HTML and CSS, no scripts, no tracking, the font
-served from here. Every link is relative. It lives at https://tirekick.app and goes live together with the extension.
+Three pages the Chrome Web Store listing links to, and the phone workbench. The pages are plain HTML and CSS, no
+scripts, no tracking, the font served from here. Every link is relative. It lives at https://tirekick.app and goes live together with the extension.
 
 - `index.html`: the landing page, for both audiences: everyday buyers (scam marks, a big purchase) and resellers
   (sold prices on Marketplace, Reseller mode). See `plans/tirekick-future.md` in the project files. Its "Add to Chrome" button links to the store listing (https://chromewebstore.google.com/detail/lmcpkglegjjamhickcmibcfjebjeoodj).
@@ -11,6 +11,12 @@ served from here. Every link is relative. It lives at https://tirekick.app and g
   address. The store's **support URL** is this page.
 - `style.css`: colors, type, the tread and the verdict glyphs copied from `lib/theme.js`.
 - The store's promo tiles are drawn from `store/art.html` (which uses this folder's `style.css`) by `scripts/store-art.sh`.
+- `app/`: the phone workbench (tirekick.app/app/), an installable web app: the flip check with a typed sold
+  price, the finds from Weighing up to Sold, questions for the seller and the safety checklist, a saved copy that
+  Tirekick's settings restore (and a computer backup opens there). Its scripts are its own (`app.js`, `sw.js` for
+  offline) and copies of the extension's `lib/sites.js`, `content/rules.js`, `lib/shared.js` and `lib/theme.js` in
+  `app/lib/`, made by `deno task phone:sync` and checked by `tests/unit/phone.test.mjs`. It fetches nothing but its
+  own files (a strict content policy in `app/index.html`). Test: `tests/e2e/phone.ts`.
 - `CNAME`: the custom domain, tirekick.app.
 - The contact address is support@tirekick.app. It works once the mailbox is set up.
 

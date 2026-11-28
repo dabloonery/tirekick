@@ -23,7 +23,7 @@ and briefs for new features. Voice, the rename plan and the security review are 
   - [Brief 6: Sync and export](#brief-6-sync-and-export)
   - [Brief 7: Built-in browser AI](#brief-7-built-in-browser-ai) (first after the 1.0.0 launch)
   - [Brief 8: Price data beyond eBay sold listings](#brief-8-price-data-beyond-ebay-sold-listings) (plan; check first that it helps)
-  - [Brief 9: More browsers](#brief-9-more-browsers) (Edge store, then Firefox, then desktop Safari; phones off the roadmap 2026-11-04; Firefox code built 2026-11-02; first run in real Firefox 2026-11-21 found and fixed why the panel never opened, now tested in Firefox in CI)
+  - [Brief 9: More browsers](#brief-9-more-browsers) (Edge store, then Firefox, then desktop Safari; phones off the roadmap 2026-11-04, back as a phone web app 2026-11-28 (step 1a built); Firefox code built 2026-11-02; first run in real Firefox 2026-11-21 found and fixed why the panel never opened, now tested in Firefox in CI)
   - [Brief 10: More AI options](#brief-10-more-ai-options) (quality menu for every service)
   - [Brief 11: Side panel mode](#brief-11-side-panel-mode) (idea from the 2026-10-15 UI audit)
   - [Brief 12: Choose what Tirekick shows](#brief-12-choose-what-tirekick-shows) (2026-10-23: Without the AI, Scam check only, Everything; built 2026-10-23)
@@ -1358,7 +1358,27 @@ scam signs in pasted text, the Bought and Sold ledger, export and import). The i
 links: the Facebook and eBay apps share links with no price, and following them would mean fetching from the stores.
 Sold prices from a screenshot of eBay's sold results come only after a test on real screenshots shows they read
 right. No server reads eBay (ground rules), and eBay's sold-price API is a restricted release, so it isn't counted on.
-Nothing built yet; the sell helper above comes first.
+*2026-11-28 (dabloonery): "begin the phone version". Vinted waits for a plan of its own, with other platforms.*
+
+Steps, one PR each:
+
+- **Step 0, test on real screenshots** (waits on dabloonery's phone): 10 to 15 screenshots of eBay sold results,
+  eBay listings and Marketplace listings, read by the AI and by offline text recognition. Go on screenshot reading if
+  the AI gets the sold prices right on about 9 in 10.
+- **Step 1a, the phone workbench** (built 2026-11-28): `site/app/`, published at tirekick.app/app/. The flip check
+  with a sold price you type (marked rough, with a "See its eBay sales" link), the finds from Weighing up to Sold
+  with the profit and totals, questions for the seller and the safety checklist to copy, **Save a copy** (the share
+  sheet on a phone, the backup file shape Tirekick's settings restore) and opening a copy or a computer backup (its
+  finds only, through `TKShared.cleanBackup`). Kept in `localStorage` with `navigator.storage.persist()`; installable
+  (manifest, an iPhone Home Screen nudge, Android's install prompt); offline through `sw.js` (network first, its own
+  files only). It runs copies of `lib/sites.js`, `content/rules.js`, `lib/shared.js` and `lib/theme.js` in
+  `site/app/lib/` (`deno task phone:sync`; `tests/unit/phone.test.mjs` fails when one differs, and checks nothing in
+  it fetches). Content policy in the page: scripts and connections only to itself. Icons from `scripts/icons.mjs`.
+  Test: `tests/e2e/phone.ts` at phone size, offline included, with no request anywhere else.
+- **Step 1b:** scam signs in pasted listing text (`TK.offSite` and the title code rules, which live in
+  `content/adapters.js` and need moving to the rules first), and the Android share target saving a shared link or
+  text on a find.
+- **Step 2, screenshot reading**, only after a go in step 0. Then the sell helper on the phone.
 
 - **Safari (large).** Needs Apple's Safari Web Extension converter, an Xcode wrapper app, a Mac to build on and
   the $99 a year Apple developer program, and ships through the App Store. Host permissions are granted per site by

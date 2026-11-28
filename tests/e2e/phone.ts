@@ -1,0 +1,95 @@
+// The phone workbench (site/app/, tirekick.app/app/) at phone size: the flip check with a typed sold price, the
+// finds from Weighing up to Sold, a backup from the computer opening here, kept after a reload, offline once opened,
+// no sideways scrolling, and not one request to anywhere but its own site. Prints PASS/FAIL lines.
+//   tests/e2e/run.sh phone.ts
+import { start, sleep } from "./lib.ts";
+const { open, c } = await start();
+const ok = (n: string, v: boolean, why: unknown = "") => { console.log((v ? "PASS " : "FAIL ") + n + (v ? "" : ": " + (typeof why === "string" ? why : JSON.stringify(why)))); if (!v) Deno.exitCode = 1; };
+
+// The site, as GitHub Pages serves it (localhost counts as secure, so the service worker runs).
+const SITE = new URL("../../site/", import.meta.url);
+const TYPES: Record<string, string> = { html: "text/html", js: "text/javascript", css: "text/css", png: "image/png", json: "application/json", webmanifest: "application/manifest+json", woff2: "font/woff2" };
+const srv = Deno.serve({ port: 8099, onListen() {} }, async (req) => {
+  let p = decodeURIComponent(new URL(req.url).pathname);
+  if (p.endsWith("/")) p += "index.html";
+  try {
+    return new Response(await Deno.readFile(new URL("." + p, SITE)), { headers: { "content-type": TYPES[p.split(".").pop()!] || "application/octet-stream" } });
+  } catch {
+    return new Response("nf", { status: 404 });
+  }
+});
+const BASE = "http://localhost:8099/app/";
+
+const p = await open("about:blank");
+const requests: string[] = [];
+c.on((m: any) => m.sessionId === p.sessionId && m.method === "Network.requestWillBeSent" && requests.push(m.params.request.url));
+await c.send("Network.enable", {}, p.sessionId);
+await c.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true }, p.sessionId);
+await c.send("Page.navigate", { url: BASE }, p.sessionId);
+await sleep(2000);
+const ev = p.ev;
+const type = (sel: string, v: string) => ev(`(() => { const el = document.querySelector('${sel}'); el.value = ${JSON.stringify(v)}; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+const text = (sel: string) => ev(`document.querySelector('${sel}')?.textContent || ''`);
+
+ok("it opens with Tirekick's look (the theme's colors) and the safety checklist", (await ev(`getComputedStyle(document.body).backgroundColor`)) !== "rgba(0, 0, 0, 0)" && (await ev(`document.querySelectorAll('#safety li').length`)) === 5);
+ok("no sideways scrolling at phone width", (await ev(`document.documentElement.scrollWidth <= innerWidth`)) === true, await ev(`[document.documentElement.scrollWidth, innerWidth]`));
+
+// The flip check: $80 typical, 13.6% fees and 40 cents leave $68.72, less the $20 profit: pay at most $48
+await type("#q", "Pentax K1000 camera");
+await type("#ask", "25");
+await type("#sold", "80");
+const check = { out: await text("#out"), call: await ev(`document.querySelector('#out').dataset.call`), link: await ev(`document.querySelector('#sold-link').href`), q: await text("#tpl-q") };
+ok("a typed sold price gives the most to pay and Buy at the asking price", check.call === "buy" && /^Buy/.test(check.out) && /Pay at most \$48/.test(check.out) && /Resold at about \$80/.test(check.out), check);
+ok("…with a link to its eBay sales and the seller questions for it", /_nkw=Pentax\+K1000\+camera/.test(check.link) && /LH_Sold=1/.test(check.link) && /the Pentax K1000 camera/.test(check.q), check);
+await type("#profit", "50");
+ok("…and a different profit you want changes it at once (and is kept)", /Pay at most \$18/.test(await text("#out")) && (await ev(`JSON.parse(localStorage.getItem('tirekick.settings')).profit`)) === 50);
+await type("#profit", "20");
+
+// Your finds
+await ev(`[...document.querySelectorAll('#out button')].find(b => b.textContent === 'Add to workbench').click()`);
+await sleep(300);
+const kept = await ev(`Object.values(JSON.parse(localStorage.getItem('tirekick.finds')))`);
+ok("Add to workbench keeps it, with the sold price you typed marked rough", kept.length === 1 && kept[0].t === "Pentax K1000 camera" && kept[0].ask === 25 && kept[0].sold === 80 && kept[0].r === true, kept);
+ok("…and lists it with its call and the most to pay", /^BuyPentax K1000 camera/.test(await text("#rows .find")) && /Pay up to \$48/.test(await text("#rows .find")), await text("#rows .find"));
+await ev(`(() => { const s = document.querySelector('#rows .find select'); s.value = 'sold'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+await sleep(200);
+await type(`#rows .find input[aria-label^="Sold for"]`, "90");
+await sleep(200);
+// 90 less 13.6% and 40 cents is 77.36, less the $25 paid (the asking price): $52
+ok("marked Sold with what it sold for, it shows the profit, and so do the totals", /\$52 profit after 13\.6% fees/.test(await text("#rows .find")) && /1 sold, \$52 profit/.test(await text("#sum")), [await text("#rows .find"), await text("#sum")]);
+
+// A backup from Tirekick on the computer: its finds come over (cleaned), the rest stays behind
+await ev(`(() => { const data = { app: 'tirekick', version: '0.59.0', settings: { feePct: 10 }, saved: { 'ebay:1': { t: 'x' } }, finds: { fabc1: { t: 'Nintendo Switch', ask: 120, sold: 180, a0: 5 }, fabc2: { t: 'Lamp', st: 'listed', lp: 40, a0: 4 }, bad: { t: 'no' }, fabc3: { t: '' } } };
+  const dt = new DataTransfer(); dt.items.add(new File([JSON.stringify(data)], 'tirekick-backup.json', { type: 'application/json' }));
+  const f = document.querySelector('#import-file'); f.files = dt.files; f.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+await sleep(500);
+const imported = await ev(`JSON.parse(localStorage.getItem('tirekick.finds'))`);
+ok("a backup from the computer brings its finds, without the broken ones or anything else", Object.keys(imported).sort().join() === Object.keys(imported).filter((k) => /^f/.test(k)).sort().join() && imported.fabc1?.sold === 180 && imported.fabc2?.st === "listed" && !imported.bad && Object.keys(imported).length === 3 && /Added 2 finds/.test(await text("#note")) && (await ev(`localStorage.getItem('tirekick.settings')`)).includes('"fee":13.6'), { imported, note: await text("#note") });
+ok("…a Listed thing of your own says what it brings in after fees", /~\$34 to you after fees/.test(await ev(`[...document.querySelectorAll('#rows .find')].find(r => /Lamp/.test(r.textContent)).textContent`)));
+
+// Remove takes two taps
+const removeLamp = `[...document.querySelectorAll('#rows .find')].find(r => /Lamp/.test(r.textContent)).querySelector('.acts button.link:last-child').click()`;
+await ev(removeLamp);
+ok("Remove asks for a second tap", (await ev(`document.querySelectorAll('#rows .find').length`)) === 3 && /Tap again/.test(await ev(`document.querySelector('#rows').textContent`)));
+await ev(removeLamp);
+ok("…and the second one removes it", (await ev(`document.querySelectorAll('#rows .find').length`)) === 2);
+
+// Kept after a reload, and offline once opened
+await ev(`location.reload()`);
+await sleep(1500);
+ok("the finds are still there after a reload", (await ev(`document.querySelectorAll('#rows .find').length`)) === 2);
+await ev(`navigator.serviceWorker.ready.then(() => true)`);
+await sleep(800);
+await ev(`location.reload()`); // now under the service worker, which caches as it serves
+await sleep(1500);
+ok("the service worker keeps its own files", (await ev(`caches.open('tirekick-app-v1').then((c) => c.keys()).then((ks) => ks.map((k) => k.url).filter((u) => /app\\.js|rules\\.js|index\\.html|bricolage/.test(u)).length)`)) >= 4);
+await c.send("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }, p.sessionId);
+await ev(`location.reload()`);
+await sleep(1500);
+ok("offline, it still opens with your finds and the flip check works", (await ev(`document.querySelectorAll('#rows .find').length`)) === 2 && (await type("#sold", "80"), await type("#ask", "25"), /Pay at most \$48/.test(await text("#out"))));
+await c.send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }, p.sessionId);
+
+const elsewhere = requests.filter((u) => !u.startsWith("http://localhost:8099/") && !/^(data|blob|about|chrome-extension):/.test(u));
+ok("not one request to anywhere but its own site", elsewhere.length === 0 && requests.length > 5, elsewhere);
+await srv.shutdown();
+c.close();

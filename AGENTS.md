@@ -60,6 +60,9 @@ Conventions that matter:
 - **Layout watch**: on results pages the panel checks how many listings it could read
   (`TKRules.readHealth`) and records the result per store in `siteHealth`; Home shows a note when a store
   looks broken. Keep that working when you change adapters.
+- **The phone web app** (`site/app/`, tirekick.app/app) runs copies of `lib/sites.js`, `content/rules.js`,
+  `content/adapters.js`, `lib/shared.js` and `lib/theme.js` in `site/app/lib/`. After changing any of them run
+  `deno task phone:sync`, or `tests/unit/phone.test.mjs` fails; copy `site/` to the tirekick-site repo when the app changes.
 - **Links**: any address that came from storage, a backup or a web page goes through
   `TKShared.safeUrl` before it becomes a link or is opened (security review L1, done in 0.37.0).
 - **Permissions**: don't add any without a reason in `store/LISTING.md` and the security review.

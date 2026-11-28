@@ -1,4 +1,4 @@
-// Draws the toolbar and store icons (icons/icon16|32|48|128.png) from lib/theme.js, so a color or
+// Draws the toolbar and store icons (icons/icon16|32|48|128.png) and the phone workbench's (site/app/icon-192|512.png) from lib/theme.js, so a color or
 // tread change there can be carried to the icons too. Each size is drawn for its size, not scaled:
 //   16  the tire with 10 lugs, no tile (the toolbar is its background)
 //   32  the tire with 12 lugs, no tile
@@ -24,6 +24,9 @@ const ICON = {
   128: svg(128, `<rect width="128" height="128" rx="28" fill="${T.NAVY}"/>${T.logoMark(64, 50, 128)}`),
 };
 ICON[48] = ICON[128];
+// The phone workbench (site/app/): a full navy square, the tire inside the middle 80% so a round or squircle mask
+// (Android's maskable icons) never cuts a lug.
+const PHONE = { 192: svg(192, `<rect width="192" height="192" fill="${T.NAVY}"/>${T.logoMark(96, 66, 192)}`), 512: svg(512, `<rect width="512" height="512" fill="${T.NAVY}"/>${T.logoMark(256, 176, 512)}`) };
 
 const font = fs.readFileSync(path.join(ROOT, "fonts", T.FONT_FILE)).toString("base64");
 const browser = await chromium.launch({ executablePath: process.argv[3] || undefined, args: ["--no-proxy-server"] });
@@ -35,5 +38,10 @@ for (const size of [16, 32, 48, 128]) {
   await page.evaluate(() => document.fonts.load('800 44px "TK Display"'));
   fs.writeFileSync(path.join(ROOT, "icons", `icon${size}.png`), await page.locator("svg").screenshot({ omitBackground: true }));
   console.log(`icons/icon${size}.png`);
+}
+for (const size of [192, 512]) {
+  await page.setContent(`<style>body { margin:0; }</style>${PHONE[size].replaceAll("SIZE", size)}`);
+  fs.writeFileSync(path.join(ROOT, "site", "app", `icon-${size}.png`), await page.locator("svg").screenshot({ omitBackground: true }));
+  console.log(`site/app/icon-${size}.png`);
 }
 await browser.close();

@@ -193,6 +193,12 @@ Craigslist** button (your nearest city, as Craigslist picks it).
   doesn't use your AI. With the AI on, **From a photo** sends a photo you pick to your AI to name the thing: its words
   fill the box (with what it noticed, and whether it's sure of the model) for you to check before Price it. It never
   sets the price, and the photo isn't kept. In the toolbar popup it's folded to its heading until you open it.
+- **On your phone**: [tirekick.app/app](https://tirekick.app/app/) is the workbench as an installable web app (code in
+  `site/app/`). Type what it sells for (the "See its eBay sales" link opens them) and the asking price for the most
+  to pay and Buy, Offer or Pass; keep finds from Weighing up to Sold with the profit; copy the questions for the
+  seller and the safety checklist. It runs the extension's own rules, keeps everything on the phone, fetches
+  nothing and works offline once opened. **Save a copy** writes a file Tirekick's settings restore, and a backup
+  from the computer opens there (its finds only). Your AI isn't used there.
 - **Start over** clears the page's scores (Undo is right there); the marks on the cards stay.
 - **Keyboard**: opening the panel puts focus inside it and Esc/closing puts it back on the tab; Tab also reaches a card's score tag and, from it, the reasons and the Save / Sold / Hide buttons that otherwise show on hover; arrow keys move between This page / Saved / Home, Buyer / Reseller and Show / Dim / Hide.
 - **The footer** has the quality menu and this month's spend. With Claude the menu is **Thrifty** (Haiku for everything), **Balanced** (Haiku scans, Sonnet for single listings, photos and search ideas; the default) or **Thorough** (Sonnet scans, Opus for the rest); settings has each model separately, and another pair shows as Custom. The spend: click it for today, this month, last month and per model (Esc or a click elsewhere closes it). How it's counted, and the budget, are in settings.

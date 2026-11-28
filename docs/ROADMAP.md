@@ -1376,9 +1376,13 @@ Steps, one PR each:
   `site/app/lib/` (`deno task phone:sync`; `tests/unit/phone.test.mjs` fails when one differs, and checks nothing in
   it fetches). Content policy in the page: scripts and connections only to itself. Icons from `scripts/icons.mjs`.
   Test: `tests/e2e/phone.ts` at phone size, offline included, with no request anywhere else.
-- **Step 1b:** scam signs in pasted listing text (`TK.offSite` and the title code rules, which live in
-  `content/adapters.js` and need moving to the rules first), and the Android share target saving a shared link or
-  text on a find.
+- **Step 1b, scam signs and sharing in** (built 2026-11-28): paste a listing's text and the extension's own checks
+  run on it: off-site contact (`TK.offSite`, Craigslist's rules when ticked), a code at the end of the title
+  (`TK.titleCode`) and an asking price under 55% of what pickup leaves against the typed sold price, with the
+  reason the listing gives (`TKRules.cheapReason`). `content/adapters.js` is copied in too (only its text checks are
+  used; it reads no page unless asked). Installed on Android, the manifest's share target puts Tirekick in the share
+  sheet: words go to the scam check, a title to the words, and a shared link is kept as the next find's note. Nothing
+  is opened or fetched. Tests in `tests/e2e/phone.ts`.
 - **Step 2, screenshot reading**, only after a go in step 0. Then the sell helper on the phone.
 
 - **Safari (large).** Needs Apple's Safari Web Extension converter, an Xcode wrapper app, a Mac to build on and

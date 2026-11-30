@@ -10,6 +10,18 @@ address at a time. The package builds clean (`node scripts/pack.mjs`: 16 files, 
 source maps). Two items are worth knowing before review starts (M1, M2); the rest are small hardening
 ideas for a later release.
 
+## The phone web app's own AI (2026-11-30, not the extension)
+
+The phone web app at tirekick.app/app (`site/app/`) is a web page, not part of the store package, but it now sends
+data, so it's noted here. Until the user saves their own Claude API key under "Your AI" it makes no request except
+for its own files. With a key, `site/app/ai.js` (the only file with a `fetch`) posts to `https://api.anthropic.com/v1/messages`
+only when the user presses "Estimate with your AI" (the words they typed) or "From a photo" (a 1024-pixel JPEG of
+the photo they picked). The page's content policy limits `connect-src` to itself and that one host, and
+`tests/unit/phone.test.mjs` fails if another address or fetch appears. The key is kept in that browser's
+`localStorage` (like L4, unencrypted), never in a saved copy, and "Remove the key" deletes it; the page suggests a
+key with a spending limit. Answers are read as JSON into plain text (no markup); a price from the AI is always
+labeled as an estimate and never stands in for eBay sales on the extension. The privacy policy says all this.
+
 ## Chat check (2026-11-18, after 0.58.0)
 
 "Watch my Marketplace chats for scam lines" (setting `chatCheck`, **off by default**, from the competitor audit)

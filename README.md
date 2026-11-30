@@ -200,8 +200,11 @@ Craigslist** button (your nearest city, as Craigslist picks it).
   seller and the safety checklist; paste a listing's text for the extension's scam checks (off-site contact, a code
   at the end of the title, a price far under what it sells for). Installed on Android it's in the share sheet: a
   shared link is kept on the next find. It runs the extension's own rules, keeps everything on the phone, fetches
-  nothing and works offline once opened. **Save a copy** writes a file Tirekick's settings restore, and a backup
-  from the computer opens there (its finds only). Your AI isn't used there.
+  nothing (except your own AI, below) and works offline once opened. **Save a copy** writes a file Tirekick's settings restore, and a backup
+  from the computer opens there (its finds only). Optionally, with your own Claude API key saved under **Your AI**,
+  Sell something can **estimate a price** (labeled as your AI's estimate, not real sales, with a link to eBay's sold
+  listings to check it) and fill in the words **from a photo** (never the price). Only then, and only when you press
+  one of those buttons, the words or the photo go to Anthropic; the key stays on the phone and out of saved copies.
 - **Start over** clears the page's scores (Undo is right there); the marks on the cards stay.
 - **Keyboard**: opening the panel puts focus inside it and Esc/closing puts it back on the tab; Tab also reaches a card's score tag and, from it, the reasons and the Save / Sold / Hide buttons that otherwise show on hover; arrow keys move between This page / Saved / Home, Buyer / Reseller and Show / Dim / Hide.
 - **The footer** has the quality menu and this month's spend. With Claude the menu is **Thrifty** (Haiku for everything), **Balanced** (Haiku scans, Sonnet for single listings, photos and search ideas; the default) or **Thorough** (Sonnet scans, Opus for the rest); settings has each model separately, and another pair shows as Custom. The spend: click it for today, this month, last month and per model (Esc or a click elsewhere closes it). How it's counted, and the budget, are in settings.

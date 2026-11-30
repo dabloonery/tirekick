@@ -137,8 +137,8 @@ Steps, one PR each:
    it, so the price still comes from eBay sales. Tests: `tests/unit/shared.test.mjs`, `tests/e2e/features.ts`
    (fake AI) and `tests/e2e/ai-off.ts` (nothing sent with the AI off). Privacy policy, `store/LISTING.md` and the
    security review say so.
-4. **Phones:** Sell something on the phone web app (Brief 9, "Phones", step 2a built 2026-11-28); where its price
-   comes from waits on dabloonery.
+4. **Phones:** Sell something on the phone web app (Brief 9, "Phones", step 2a built 2026-11-28); step 2b (built
+   2026-11-30) adds your own AI there: a price estimate labeled as one, with eBay's sales a tap away, and From a photo.
 
 Accuracy risks and what answers them: the wrong version (the settle step), thin or mixed sales (version rules, "few
 sales, a rough guide"), condition a photo can't show (prices are for a working one unless you say it isn't), clothes
@@ -1387,11 +1387,17 @@ sell helper: name the thing, or take a photo of it, and get what to list it for 
   as you type, a sold price you type (a "See its eBay sales" link for the words), Paid and Local pickup only, then
   `sellPrices` (list at, sell fast, your lowest, each with what you keep), `sellWhere`, `sellTitle` with Copy, and
   `sellTips`; Add to workbench keeps it as Listed, as on the computer. Tests in `tests/e2e/phone.ts`.
-- **Step 2b, where the price comes from, and From a photo:** waits on dabloonery's choice (asked 2026-11-28): an AI
-  estimate clearly labeled as one with a tap to eBay's sold listings to check it (recommended), typing it from eBay's
-  sold listings as now, or a native app later that reads the eBay page you open. A photo needs the user's own AI key
-  in the page (keep the AI optional and off by default, the key out of saved copies, the content policy limited to
-  the AI services).
+- **Step 2b, where the price comes from, and From a photo** (built 2026-11-30; dabloonery chose "AI estimate, labeled,
+  plus eBay check" on 2026-11-30): a **Your AI** card takes your own Claude API key (off until you save one; kept in
+  `localStorage` as `tirekick.ai`, never in a saved copy). Then Sell something has **Estimate with your AI** (the
+  words only go; it fills Sells for with the AI's typical price and shows "Your AI's estimate: about $X (usually $L to
+  $H)", what the price depends on, and "It's not from real sales: check eBay's sales", a link to the sold listings;
+  typing your own price takes the label off; Add to workbench notes the price was an estimate; an AI that doesn't
+  know the price gives none) and **From a photo** (shrunk to a 1024-pixel JPEG, `NAME_PROMPT` as on Tirekick's page,
+  `TKShared.photoName`; fills the words, never the price). `site/app/ai.js` is the only file that sends anything, and
+  only to api.anthropic.com when you press one of those buttons; the content policy's `connect-src` allows only that,
+  and `tests/unit/phone.test.mjs` checks it. Claude only (OpenAI and Ollama aren't offered on the phone). Tests in
+  `tests/e2e/phone.ts` answer the Claude API through CDP `Fetch`.
 
 - **Safari (large).** Needs Apple's Safari Web Extension converter, an Xcode wrapper app, a Mac to build on and
   the $99 a year Apple developer program, and ships through the App Store. Host permissions are granted per site by

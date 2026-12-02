@@ -29,6 +29,8 @@ const rows = () => pop.ev(`[...document.querySelectorAll('#news .hm-newlist li b
 ok("the popup opens on the card, at the top", (await pop.ev(`!!document.querySelector('#news .hm-news') && document.querySelector('#news').getBoundingClientRect().top < document.querySelector('.look').getBoundingClientRect().top`)) === true);
 const r0 = await rows();
 ok("it lists the three that need nothing else; auto scan waits for the AI", r0.length === 3 && !r0.some((t: string) => /Scan new/.test(t)), JSON.stringify(r0));
+const also = await pop.ev(`[...document.querySelectorAll('#news .hm-alsolist li b')].map(b=>b.textContent)`);
+ok("…and under them what's new and on already: the workbench, selling, the pause switch", also.length === 3 && /Workbench/.test(also[0]) && /Sell/.test(also[1]) && /Pause/.test(also[2]), JSON.stringify(also));
 ok("Home lower down doesn't show it twice", (await pop.ev(`document.querySelectorAll('.hm-news').length`)) === 1);
 ok("seeing it takes the dot away", (await store(["whatsNewSeen"])).whatsNewSeen === true && (await badge()) === "", await badge());
 

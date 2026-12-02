@@ -360,6 +360,7 @@
       if (d.whatsNew && !list.length) done().catch(() => {});
       if (!list.length) return void box.replaceChildren();
       const v = chrome.runtime.getManifest().version;
+      const also = TKShared.alsoNew(d.whatsNew?.from, v);
       box.replaceChildren(h("section", { class: "hm-sec hm-news", "aria-labelledby": "hm-news-h" },
         h("h3", { id: "hm-news-h" }, "New in this version", h("span", { class: "hm-grow" }), h("span", { class: "hm-count" }, `Updated to ${v}`)),
         h("p", { class: "hm-hint" }, list.length === 1 ? "Tirekick was updated. This is off until you turn it on:" : "Tirekick was updated. These are off until you turn them on:"),
@@ -369,6 +370,7 @@
           return h("li", {}, h("div", {}, h("b", {}, f.title), h("span", { class: "hm-hint" }, f.text)), btn);
         })),
         said ? h("p", { class: "hm-hint", role: "status" }, said) : null,
+        ...(also.length ? [h("p", { class: "hm-hint hm-also" }, "Also new, and on already:"), h("ul", { class: "hm-alsolist" }, ...also.map((f) => h("li", {}, h("div", {}, h("b", {}, f.title), h("span", { class: "hm-hint" }, f.text)))))] : []),
         h("div", { class: "acts" },
           h("button", { class: "hm-btn", onclick: () => done().catch(() => {}) }, "Got it"),
           h("button", { class: "hm-btn", onclick: () => send("openOptions").catch(() => {}) }, "Open settings"))));
@@ -466,6 +468,10 @@
     .hm-newlist li { display:grid; grid-template-columns:1fr auto; gap:6px 12px; align-items:center; padding:10px 12px; border:var(--bw) solid var(--rule); border-radius:var(--r-sm); background:var(--raise); font-size:13px; }
     .hm-newlist b { display:block; font-weight:600; }
     .hm-newlist .hm-hint { margin:0; }
+    .hm-alsolist { list-style:none; margin:0 0 10px; padding:0; display:grid; gap:6px; }
+    .hm-alsolist li { padding:8px 12px; border:var(--bw) solid var(--rule); border-radius:var(--r-sm); font-size:13px; }
+    .hm-alsolist b { display:block; font-weight:600; }
+    .hm-alsolist .hm-hint { margin:0; }
     .hm-news .acts { display:flex; gap:6px; flex-wrap:wrap; }
     .hm-btn:disabled { opacity:.6; cursor:default; }
     @media (prefers-reduced-motion: reduce) { .hm .col i, .hm-tip { transition:none; } }

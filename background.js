@@ -1561,7 +1561,10 @@ chrome.action.onClicked.addListener((tab) => {
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   if (info.menuItemId === HOME_MENU_ID) return openHome();
-  if (info.menuItemId === PAUSE_MENU_ID) return chrome.storage.local.set({ paused: info.checked === true });
+  if (info.menuItemId === PAUSE_MENU_ID) {
+    return chrome.storage.local.set({ paused: info.checked === true })
+      .catch((e) => console.warn("Tirekick: could not save Pause", e));
+  }
   if (info.menuItemId === LOOKUP_MENU_ID) return openHome({ q: info.selectionText || "" });
   if (info.menuItemId !== MENU_ID || !tab?.id || (await getSettings()).useAI === false) return;
   try {

@@ -4,7 +4,7 @@ Three pages the Chrome Web Store listing links to, and the phone workbench. The 
 scripts, no tracking, the font served from here. Every link is relative. It lives at https://tirekick.app and goes live together with the extension.
 
 - `index.html`: the landing page, for both audiences: everyday buyers (scam marks, a big purchase) and resellers
-  (sold prices on Marketplace, Reseller mode). See `plans/tirekick-future.md` in the project files. Its "Add to Chrome" button links to the store listing (https://chromewebstore.google.com/detail/lmcpkglegjjamhickcmibcfjebjeoodj).
+  (sold prices on Marketplace, Reseller mode). Its "Add to Chrome" button links to the store listing (https://chromewebstore.google.com/detail/lmcpkglegjjamhickcmibcfjebjeoodj).
 - `privacy.html`: the privacy policy, kept in step with `store/PRIVACY.md` (change both together). The store's
   **privacy policy URL** is this page.
 - `support.html`: getting started, what to send when something breaks, common questions and the contact

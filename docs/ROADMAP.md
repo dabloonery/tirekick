@@ -88,7 +88,10 @@ Each step is its own PR, on Tirekick's own page (`hub/`), and the website says w
 other things. Desktop first, on Tirekick's own page; phones later (see "Phones" below Brief 9).*
 
 The one rule: **every price comes from real eBay sales, never from a model's memory.** A confident wrong number is the
-worst thing this could show. With no sales to go on it says so, and an AI's guess is never shown as the price.
+worst thing this could show. With no sales to go on it says so, and an AI's guess is never shown as the price. Where
+Tirekick can't read the sales itself (the phone web app), the price is one you type from eBay's sales; an AI's
+estimate may sit beside the box as a labeled hint with the sales a tap away, but it never fills the box or the prices
+worked out from it (dabloonery, 2026-12-05).
 
 How it works, on Tirekick's page beside the flip check:
 
@@ -138,7 +141,8 @@ Steps, one PR each:
    (fake AI) and `tests/e2e/ai-off.ts` (nothing sent with the AI off). Privacy policy, `store/LISTING.md` and the
    security review say so.
 4. **Phones:** Sell something on the phone web app (Brief 9, "Phones", step 2a built 2026-11-28); step 2b (built
-   2026-11-30) adds your own AI there: a price estimate labeled as one, with eBay's sales a tap away, and From a photo.
+   2026-11-30) adds your own AI there: a price estimate shown as a labeled hint beside Sells for, never put in it
+   (changed 2026-12-05), with eBay's sales a tap away, and From a photo.
 
 Accuracy risks and what answers them: the wrong version (the settle step), thin or mixed sales (version rules, "few
 sales, a rough guide"), condition a photo can't show (prices are for a working one unless you say it isn't), clothes
@@ -1393,10 +1397,11 @@ sell helper: name the thing, or take a photo of it, and get what to list it for 
 - **Step 2b, where the price comes from, and From a photo** (built 2026-11-30; dabloonery chose "AI estimate, labeled,
   plus eBay check" on 2026-11-30): a **Your AI** card takes your own Claude API key (off until you save one; kept in
   `localStorage` as `tirekick.ai`, never in a saved copy). Then Sell something has **Estimate with your AI** (the
-  words only go; it fills Sells for with the AI's typical price and shows "Your AI's estimate: about $X (usually $L to
-  $H)", what the price depends on, and "It's not from real sales: check eBay's sales", a link to the sold listings;
-  typing your own price takes the label off; Add to workbench notes the price was an estimate; an AI that doesn't
-  know the price gives none) and **From a photo** (shrunk to a 1024-pixel JPEG, `NAME_PROMPT` as on Tirekick's page,
+  words only go; beside Sells for it shows "Your AI's estimate: about $X (usually $L to $H)", what the price depends
+  on, and "It's not from real sales, so it doesn't go in Sells for", with a link to the sold listings; Sells for stays
+  empty until you type a price (changed 2026-12-05, dabloonery: it used to fill Sells for, which the sell helper's one
+  rule rules out); a typed price equal to the estimate says so, and Add to workbench then notes it; changing the words
+  takes the estimate away; an AI that doesn't know the price gives none) and **From a photo** (shrunk to a 1024-pixel JPEG, `NAME_PROMPT` as on Tirekick's page,
   `TKShared.photoName`; fills the words, never the price). `site/app/ai.js` is the only file that sends anything, and
   only to api.anthropic.com when you press one of those buttons; the content policy's `connect-src` allows only that,
   and `tests/unit/phone.test.mjs` checks it. Claude only (OpenAI and Ollama aren't offered on the phone). Tests in

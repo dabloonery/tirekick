@@ -12,7 +12,7 @@ scripts, no tracking, the font served from here. Every link is relative. It live
 - `style.css`: colors, type, the tread and the verdict glyphs copied from `lib/theme.js`.
 - The store's promo tiles are drawn from `store/art.html` (which uses this folder's `style.css`) by `scripts/store-art.sh`.
 - `app/`: the phone workbench (tirekick.app/app/), an installable web app: Sell something (the sell helper from a typed
-  sold price, or your own AI's labeled estimate, and From a photo), the flip check with a typed sold
+  sold price, with your own AI's estimate as a labeled hint beside it, and From a photo), the flip check with a typed sold
   price, the finds from Weighing up to Sold, questions for the seller and the safety checklist, scam signs in pasted
   listing text, the Android share target, a saved copy that
   Tirekick's settings restore (and a computer backup opens there). Its scripts are its own (`app.js`, `ai.js` for your own AI, `sw.js` for

@@ -97,7 +97,7 @@ await ev(`navigator.serviceWorker.ready.then(() => true)`);
 await sleep(800);
 await ev(`location.reload()`); // now under the service worker, which caches as it serves
 await sleep(1500);
-ok("the service worker keeps its own files", (await ev(`caches.open('tirekick-app-v2').then((c) => c.keys()).then((ks) => ks.map((k) => k.url).filter((u) => /app\\.js|rules\\.js|index\\.html|bricolage/.test(u)).length)`)) >= 4);
+ok("the service worker keeps its own files", (await ev(`caches.open('tirekick-app-v3').then((c) => c.keys()).then((ks) => ks.map((k) => k.url).filter((u) => /app\\.js|rules\\.js|index\\.html|bricolage/.test(u)).length)`)) >= 4);
 await c.send("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }, p.sessionId);
 await ev(`location.reload()`);
 await sleep(1500);
@@ -129,7 +129,7 @@ ok("…and the next find added keeps it as its note, shown on the row", desk?.no
 const outside = () => requests.filter((u) => !u.startsWith("http://localhost:8099/") && !/^(data|blob|about|chrome-extension):/.test(u));
 ok("not one request to anywhere but its own site without your own AI", outside().length === 0 && requests.length > 5, outside());
 
-// Your own AI (ai.js): off until a key is saved, then an estimate labeled as one and words from a photo. The Claude
+// Your own AI (ai.js): off until a key is saved, then an estimate shown as a labeled hint (never put in Sells for) and words from a photo. The Claude
 // API is answered here (CDP Fetch), so nothing really leaves.
 const sentToAI: any[] = [];
 c.on((m: any) => {
@@ -156,16 +156,20 @@ ok("…a Claude key is kept on the phone (not with the settings a copy saves) an
 await type("#sell-q", "iphone 13 128gb unlocked");
 await ev(`document.querySelector('#sell-est').click()`);
 await sleep(1200);
-const est = { sold: await ev(`document.querySelector('#sell-sold').value`), out: await text("#sell-out"), link: await ev(`document.querySelector('#sell-out .est a')?.href || ''`), note: await text("#sell-ai-note") };
+const est = { sold: await ev(`document.querySelector('#sell-sold').value`), hint: await text("#sell-est-out"), shown: await ev(`!document.querySelector('#sell-est-out').hidden`), out: await text("#sell-out"), link: await ev(`document.querySelector('#sell-est-out a')?.href || ''`) };
 const estReq = sentToAI[0];
-ok("Estimate with your AI fills Sells for and says plainly it's an estimate, with eBay's sales a tap away", est.sold === "260" && /Your AI's estimate: about \$260 \(usually \$220 to \$300\), and it isn't sure of this exact one\. Battery health and storage size matter most\. It's not from real sales: check eBay's sales/.test(est.out) && /From your AI's estimate of \$260\./.test(est.out) && /_nkw=iphone\+13\+128gb\+unlocked/.test(est.link) && /List at\$\d+/.test(est.out), est);
+ok("Estimate with your AI shows a labeled hint beside Sells for and leaves Sells for empty, with eBay's sales a tap away", est.sold === "" && est.shown === true && /Your AI's estimate: about \$260 \(usually \$220 to \$300\), and it isn't sure of this exact one\. Battery health and storage size matter most\. It's not from real sales, so it doesn't go in Sells for\. See its eBay sales and type the middle one in Sells for\./.test(est.hint) && /_nkw=iphone\+13\+128gb\+unlocked/.test(est.link) && est.out === "", est);
 ok("…sent to the Claude API with your key, only the words you typed", estReq?.url === "https://api.anthropic.com/v1/messages" && estReq.headers["x-api-key"] === "sk-ant-test-0123456789abcdef" && estReq.headers["anthropic-dangerous-direct-browser-access"] === "true" && /iphone 13 128gb unlocked/.test(estReq.postData || ""), estReq);
+await type("#sell-sold", "260");
+ok("…typing the same price as the estimate says so", /From the \$260 you typed \(the same as your AI's estimate, not real sales\)\./.test(await text("#sell-out")) && /List at\$\d+/.test(await text("#sell-out")), await text("#sell-out"));
 await ev(`[...document.querySelectorAll('#sell-out button')].find(b => b.textContent === 'Add to workbench').click()`);
 await sleep(300);
 const estFind = await ev(`Object.values(JSON.parse(localStorage.getItem('tirekick.finds')))[0]`);
-ok("…Add to workbench notes the price was your AI's estimate", estFind?.st === "listed" && estFind.sold === 260 && /your AI's estimate/.test(estFind.note || ""), estFind);
+ok("…Add to workbench notes the price matched your AI's estimate", estFind?.st === "listed" && estFind.sold === 260 && /your AI's estimate/.test(estFind.note || ""), estFind);
 await type("#sell-sold", "250");
-ok("…and a price you type yourself takes the label off", !/Your AI's estimate/.test(await text("#sell-out")) && /From the \$250 you typed\./.test(await text("#sell-out")), await text("#sell-out"));
+ok("…and a price from the sales of your own has no estimate label", !/estimate/.test(await text("#sell-out")) && /From the \$250 you typed\./.test(await text("#sell-out")), await text("#sell-out"));
+await type("#sell-q", "iphone 13 256gb unlocked");
+ok("…and changing the words takes the old estimate away", (await ev(`document.querySelector('#sell-est-out').hidden`)) === true);
 await ev(`(async () => { const cv = document.createElement('canvas'); cv.width = 1600; cv.height = 1200; const g = cv.getContext('2d'); g.fillStyle = '#c33'; g.fillRect(0, 0, 1600, 1200);
   const blob = await new Promise((r) => cv.toBlob(r, 'image/png')); const dt = new DataTransfer(); dt.items.add(new File([blob], 'camera.png', { type: 'image/png' }));
   const f = document.querySelector('#sell-photo-file'); f.files = dt.files; f.dispatchEvent(new Event('change', { bubbles: true })); })()`);

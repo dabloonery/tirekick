@@ -97,7 +97,7 @@ await ev(`navigator.serviceWorker.ready.then(() => true)`);
 await sleep(800);
 await ev(`location.reload()`); // now under the service worker, which caches as it serves
 await sleep(1500);
-ok("the service worker keeps its own files", (await ev(`caches.open('tirekick-app-v2').then((c) => c.keys()).then((ks) => ks.map((k) => k.url).filter((u) => /app\\.js|rules\\.js|index\\.html|bricolage/.test(u)).length)`)) >= 4);
+ok("the service worker keeps its own files", (await ev(`caches.open('tirekick-app-v3').then((c) => c.keys()).then((ks) => ks.map((k) => k.url).filter((u) => /app\\.js|rules\\.js|index\\.html|bricolage/.test(u)).length)`)) >= 4);
 await c.send("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }, p.sessionId);
 await ev(`location.reload()`);
 await sleep(1500);

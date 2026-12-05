@@ -533,6 +533,9 @@ test("what's new: the features an update brought, and which still wait to be tur
   const all = S.NEW_FEATURES.map((f) => f.id);
   assert.deepEqual(S.newFeatureIds("0.58.0", "0.59.0"), all, "from the store's 0.58.0: everything since");
   assert.deepEqual(S.newFeatureIds("0.59.0", "0.59.0"), [], "a reload of the same version brings nothing");
+  assert.equal(S.alsoNew("0.58.0", "0.59.0").length, 3, "the things 0.59.0 brought on already");
+  assert.deepEqual(S.alsoNew("0.59.0", "0.59.1"), [], "not again on the next update");
+  assert.deepEqual(S.alsoNew("", "0.59.0"), [], "nor on a first install");
   assert.deepEqual(S.newFeatureIds("0.59.1", "0.59.0"), [], "nor does going back");
   assert.deepEqual(S.newFeatureIds(undefined, "0.59.0"), [], "nor a first install");
   assert.deepEqual(S.newFeatureIds("0.59.0", "0.59.1", ["chatCheck", "gone"]), ["chatCheck"], "one still listed from before stays; an unknown id goes");

@@ -165,6 +165,9 @@ disables Tirekick, which also means nobody finds them.*
   Tirekick" and opens the page. If the browser's question closes the popup before it hears back, the background
   turns the setting on when the permission arrives (`whatsNewAsked`, `finishOptIn`). Got it puts the card away; it
   also goes once everything on it is on, wherever that happened.
+- **Also new:** the big things an update brought that are on already (`TKShared.ALSO_NEW`, by `since`; 0.59.0 lists
+  the workbench and flip check, Sell something and the pause switch) go under the features to turn on, so an update
+  from the store's 0.58.0 hears about them too (2026-11-28 audit). Add an entry when a big feature ships on.
 - Test: `tests/e2e/whats-new.ts`; `newFeatureIds` and `pendingFeatures` in `tests/unit/shared.test.mjs`.
 
 ### Pause switch

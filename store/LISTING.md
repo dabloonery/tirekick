@@ -23,7 +23,7 @@ Don't list AI services by name here: the store rejected 0.50.0 for keyword spam 
 
 **Kick the tires before you buy.** Is it a good price? Is it a scam?
 
-Tirekick looks over listings with you on secondhand marketplaces, where you already shop. It works on eBay and Facebook Marketplace today, with more stores to come. Every listing gets a small score dot, prices are checked against what similar items recently sold for, common scam patterns are pointed out, and it remembers what you've already seen.
+Tirekick looks over listings with you on secondhand marketplaces, where you already shop. It works on eBay and Facebook Marketplace, and on Craigslist if you turn it on in settings, with more stores to come. Every listing gets a small score dot, prices are checked against what similar items recently sold for, common scam patterns are pointed out, and it remembers what you've already seen.
 
 Tirekick has optional AI features. The checks below work without them; turn on an AI only if you want scores and write-ups.
 
@@ -50,7 +50,7 @@ Not affiliated with or endorsed by eBay or Meta. eBay and Facebook are trademark
 
 ## Single purpose
 
-Help people buying secondhand online judge the listings they are viewing on supported marketplaces (currently eBay and Facebook Marketplace): scoring them, comparing prices with recent sales, and warning about likely scams.
+Help people buying secondhand online judge the listings they are viewing on supported marketplaces (currently eBay and Facebook Marketplace, and Craigslist if the user turns it on): scoring them, comparing prices with recent sales, and warning about likely scams.
 
 ## Permission justifications
 
@@ -58,7 +58,7 @@ Help people buying secondhand online judge the listings they are viewing on supp
 |---|---|
 | `storage` | Keeps the user's settings, saved and hidden listings, the memory of what they've seen, and cached scores, all in this browser. |
 | `unlimitedStorage` | Lifts the 10 MB limit on that same local storage, so a few months of kept scores and seen listings can't fill it and make saving a listing fail. Nothing more is stored and nothing leaves the browser; old entries are still pruned. |
-| `scripting` | Registers the page script that draws the score tags and the panel on eBay and Facebook pages (and injects it on demand when the "slim tab" setting is off), and reads eBay sold-price results from an open eBay tab when the user is on Facebook. |
+| `scripting` | Registers the page script that draws the score tags and the panel on eBay and Facebook pages, and on Craigslist pages once the user turns Craigslist on and grants that access (and injects it on demand when the "slim tab" setting is off), and reads eBay sold-price results from an open eBay tab when the user is on Facebook. |
 | `contextMenus` | Three entries: "Check this photo with Tirekick" on images on eBay and Facebook, "Look up “…” with Tirekick" on text the user selects (it opens the extension's own page with that text; nothing is read from the page), and "Open Tirekick in a tab" on the toolbar icon (the icon itself opens the same page as a popup off eBay and Marketplace). |
 | Host: `https://www.ebay.com/*`, `https://www.facebook.com/*` | The two sites it works on: reading the listings the user is viewing, and fetching eBay sold-listing pages for price comparison, once for a search the user is looking at or when the user asks (at most eight an hour, paused at the first sign of eBay's browser check). |
 | Host: `https://i.ebayimg.com/*`, `https://*.fbcdn.net/*` | Fetching a listing's photo when the user asks for a photo check, and Marketplace thumbnails already on screen (without cookies) to fingerprint them on the user's computer, for the "same photo as other listings" mark. |

@@ -13,7 +13,7 @@ add is under [addons.mozilla.org](#addonsmozillaorg-firefox) below); see the ROA
 - **Language:** English
 - **Privacy policy URL:** https://tirekick.app/privacy.html (the site's copy of `store/PRIVACY.md`; `site/privacy.html` here and the tirekick-site repo)
 - **Homepage URL:** https://tirekick.app (set in the manifest)
-- **Support contact:** support@tirekick.app (public; works once the tirekick.app mailbox is set up)
+- **Support contact:** support@tirekick.app (public; it forwards to the maintainer)
 
 ## Description
 

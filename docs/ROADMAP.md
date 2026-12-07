@@ -168,13 +168,29 @@ Steps, one PR each:
    its button opens Sell something with the form's title (`TK.sellTitle`, through `TK.formField`, which finds a field
    by its label rather than class names) and prices it (`hub.html?sell=`). Test: `tests/e2e/sell.ts` (hand-made forms
    until saved real pages replace them).
-1. **A price beside the price field:** the sell helper's prices in the panel on the form, from the same lookup, with
-   Use this price.
-2. **A Selling group in settings:** fees and the profit you want (now under Reseller wording) and a ship-from ZIP.
-3. **From the sell helper into the form:** List on eBay / Marketplace from Sell something and from a Listed row; the
-   panel fills the title, price, description and ship-from on your press.
-4. **Check eBay's autofill:** with no AI, eBay's filled-in details against your own words (128GB vs 64GB); with the AI
-   on, against your photos too.
+1. **A price beside the price field** (built 2026-12-07): Price it in the panel (words from the form's title until
+   you change them) runs the same lookup, pace and cache, and shows List at and Sell fast (`TKRules.sellPrices`, the
+   fee and profit from settings) with Use, which types the price into the form's price box (`TK.fillField`: the
+   browser's value setter and input/change events, so React sees it). A line just under the price box
+   (`.tirekick-sellhint`) has the same two, placed again if the page redraws its form.
+2. **A Selling group in settings** (built 2026-12-07): fees and the profit you want moved out of Judging, and a
+   ship-from ZIP (`shipFrom`, 5 digits or ZIP+4, `TKShared.cleanSetting`). On a sell form with an empty or different
+   location box, the panel offers to put it in.
+3. **From the sell helper into the form** (built 2026-12-07): List on eBay / List on Marketplace in Sell something
+   open the store's form (eBay at `/sl/prelist/suggest`), add the find as Listed and keep the plan for a day
+   (`sellDraft`: title, list and sell-fast prices, `TKRules.sellDescription` with [brackets] to fill in). On the
+   form, Fill the form puts in the title and price, and the description and ship-from where those boxes are empty
+   (the description is copied instead where there's no plain box, as on eBay's editor). The prices stay under the
+   price box with no new lookup.
+4. **Check what the store filled in** (built 2026-12-07): `TK.formDetails` reads the form's other labeled fields;
+   `TKRules.detailClashes` warns, with no AI, of a different storage size, a model number your words don't have while
+   they have another, or an accessories or parts category for the thing itself. With the AI on, Check it against my
+   photo sends the form's first photo (a store image address, or the page's preview made into a JPEG) with those
+   details to `checkDetails` (behind `needsAI`), which lists what the photo contradicts. Only warnings: nothing on
+   the form changes. Privacy policy, `store/LISTING.md` and the security review say so.
+
+Still to check on the real forms (hand-made fakes until dabloonery saves real pages): the field labels each store
+uses today, eBay's item specifics (they may not be plain labeled fields) and its description editor.
 
 ### What's new after an update
 

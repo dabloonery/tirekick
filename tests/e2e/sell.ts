@@ -93,4 +93,22 @@ ok("…says what it put in and to fill in the brackets", /Put in the title, \$\d
 ok("…with its prices under the price box, no new lookup", /List at \$\d+/.test(await g.ev(`document.querySelector('.tirekick-sellhint')?.textContent || ''`)));
 ok("…and the plan is used up", (await o.ev(`chrome.storage.local.get('sellDraft').then(x=>!x.sellDraft)`)) && await sh(g, `return r.querySelector('.sf-draft').hidden`));
 await o.ev(`chrome.storage.local.remove('shipFrom')`);
+// Step 4: check what the store filled in. Plain rules against your words, no AI; with the AI on, against the photo.
+await o.ev(`chrome.storage.local.set({useAI:false})`);
+const e = await open("https://www.ebay.com/lstng?draftId=2&mode=AddItem"); await sleep(1500);
+await sh(e, `r.querySelector('[data-act=tab]')?.click()`); await sleep(300);
+ok("AI off: no photo check button", await sh(e, `return r.querySelector('[data-act=sf-photo]').hidden`));
+await sh(e, `r.querySelector('[data-act=sf-check]').click()`); await sleep(300);
+const said = await sh(e, `return r.querySelector('.sf-check-out').textContent`);
+ok("the category for cases disagrees with a camera's title, and nothing else", /One detail disagrees/.test(said) && /Category: Camera Cases, Bags & Covers\./.test(said) && !/Brand|Color/.test(said), said);
+ok("…and it names the AI only as something you could add", /With an AI in settings/.test(said) && !/Your AI isn't used/.test(said), said);
+ok("the check changes nothing on the form", (await e.ev(`document.getElementById('c1').selectedOptions[0].textContent`)) === "Camera Cases, Bags & Covers");
+await o.ev(`chrome.storage.local.set({useAI:true, anthropicKey:'sk-ant-test', anthropicUrl:'http://localhost:1234'})`); await sleep(1800);
+ok("AI on: Check it against my photo shows", !(await sh(e, `return r.querySelector('[data-act=sf-photo]').hidden`)));
+// a photo just added to the form: the page's own preview (blob:)
+await e.ev(`new Promise(res=>{const c=document.createElement('canvas'); c.width=300; c.height=200; const x=c.getContext('2d'); x.fillStyle='#222'; x.fillRect(0,0,300,200); c.toBlob(b=>{const i=document.createElement('img'); i.src=URL.createObjectURL(b); i.onload=res; document.querySelector('form').prepend(i)},'image/png')})`);
+await sh(e, `r.querySelector('[data-act=sf-photo]').click()`); await sleep(2500);
+const ai = await sh(e, `return r.querySelector('.sf-check-out').textContent`);
+ok("your AI says the color doesn't match the photo", /doesn't match your first photo/.test(ai) && /Color: Silver\. Your photo shows a black body\./.test(ai) && /It sees: a black Pentax/.test(ai), ai);
+await o.ev(`chrome.storage.local.set({useAI:false})`);
 c.close();

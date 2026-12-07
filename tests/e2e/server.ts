@@ -142,6 +142,9 @@ const fbCreatePage = () => `<!doctype html><html><head><meta charset="utf-8"><ti
 const ebaySellPage = () => `<!doctype html><html><head><meta charset="utf-8"><title>Complete your listing | eBay</title></head><body><main><form>
 <label for="t1">Item title</label><input id="t1" name="title" type="text" value="Pentax K1000 35mm SLR film camera">
 <label for="p1">Item price</label><input id="p1" name="price" type="text" value="">
+<label for="b1">Brand</label><input id="b1" type="text" value="Pentax">
+<label for="k1">Color</label><input id="k1" type="text" value="Silver">
+<label for="c1">Category</label><select id="c1"><option>Film Cameras</option><option selected>Camera Cases, Bags &amp; Covers</option></select>
 </form></main></body></html>`;
 let photoHits = 0; // photo requests, to check they stay few
 const soldHits: Record<string, number> = {}; // sold searches asked for, by words and condition, to check they aren't repeated
@@ -230,6 +233,8 @@ Deno.serve({ port: 1234, onListen(){} }, async (req) => {
       { query: "pentax k 1000", kind: "typo", why: "Sellers often split the model number", maxPrice: 0, newest: true },
       { query: "pentax km", kind: "alt", why: "Near-identical later model", maxPrice: 120, newest: false }] }) }], usage: { input_tokens: 300, output_tokens: 100 } }), { headers: { ...cors, "content-type": "application/json" } });
     // Naming a thing to sell from a photo: the photo must arrive as an image, and an answer with a price in it has the price taken out.
+    // the sell form's "Check it against my photo": one clash when a JPEG photo came with the details
+    if (body.output_config?.format?.schema?.properties?.seen) { const img = body.messages?.[0]?.content?.find?.((c: any) => c.type === "image"); const txt = body.messages?.[0]?.content?.find?.((c: any) => c.type === "text")?.text || ""; return new Response(JSON.stringify({ model: body.model, stop_reason: "end_turn", content: [{ type: "text", text: JSON.stringify(img?.source?.media_type === "image/jpeg" && /Color: Silver/.test(txt) ? { seen: "a black Pentax film camera", clashes: [{ field: "Color", filled: "Silver", photo: "a black body" }] } : { seen: "", clashes: [] }) }], usage: { input_tokens: 1200, output_tokens: 60 } }), { headers: { ...cors, "content-type": "application/json" } }); }
     if (body.output_config?.format?.schema?.properties?.sure) { const img = body.messages?.[0]?.content?.find?.((c: any) => c.type === "image"); return new Response(JSON.stringify({ model: body.model, stop_reason: "end_turn", content: [{ type: "text", text: JSON.stringify(img?.source?.media_type === "image/jpeg" && img.source.data.length > 100 ? { name: "Pentax K1000 35mm film camera $85", details: ["50mm lens on it", "light seals not visible"], sure: "partly" } : { name: "", details: [], sure: "no" }) }], usage: { input_tokens: 1200, output_tokens: 60 } }), { headers: { ...cors, "content-type": "application/json" } }); }
     if (body.output_config?.format?.schema?.properties?.summary) return new Response(JSON.stringify({ model: body.model, stop_reason: "end_turn", content: [{ type: "text", text: JSON.stringify({ score: 64, verdict: "good", summary: "Mock summary of the camera.", flags: ["clear photos"], offerLow: 230, offerHigh: 260 }) }], usage: { input_tokens: 1500, output_tokens: 400 } }), { headers: { ...cors, "content-type": "application/json" } });
     const user = typeof body.messages[0].content === "string" ? body.messages[0].content : "";

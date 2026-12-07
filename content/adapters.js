@@ -834,6 +834,45 @@
     }
     return fields.find((f) => want(f.name)) || null;
   };
+  // What the form says about the thing beyond its title, price and description (eBay fills these in itself:
+  // brand, model, storage, category): each field's name and what's in it, by its label as TK.formField finds them.
+  // A select gives its chosen option's text. [[name, value], …], at most 40, empty ones left out.
+  const FORM_OWN = /^(title|item title|listing title|price|item price|buy it now price|buy it now|starting price|description|item description|location|zip code|zip|postal code|item location|search)$/;
+  TK.formDetails = (doc = document) => {
+    const out = [];
+    const clean = (t) => String(t || "").replace(/\s+/g, " ").trim();
+    const nameOf = (f) => {
+      const lab = f.closest("label") || (f.id && doc.querySelector(`label[for="${CSS.escape(f.id)}"]`));
+      const by = f.getAttribute("aria-labelledby");
+      return clean(f.getAttribute("aria-label")) || clean(lab?.querySelector("span")?.textContent || lab?.textContent) || (by ? clean(by.split(/\s+/).map((x) => doc.getElementById(x)?.textContent || "").join(" ")) : "") || clean(f.name);
+    };
+    for (const f of doc.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file]):not([type=password]), select, textarea")) {
+      const name = nameOf(f).slice(0, 60);
+      const value = clean(f.tagName === "SELECT" ? f.selectedOptions?.[0]?.textContent : f.value).slice(0, 120);
+      if (!name || !value || FORM_OWN.test(name.toLowerCase())) continue;
+      out.push([name, value]);
+      if (out.length >= 40) break;
+    }
+    return out;
+  };
+  // The photos put on the form so far: the store's own image addresses or the page's own previews (blob:), in order.
+  TK.formPhotos = (doc = document) => {
+    const hosts = TK.site()?.imageHosts;
+    const seen = new Set();
+    return [...doc.querySelectorAll("img")]
+      .map((i) => i.currentSrc || i.src)
+      .filter((u) => {
+        if (!u || seen.has(u)) return false;
+        seen.add(u);
+        if (u.startsWith("blob:")) return true;
+        try {
+          return !!hosts && hosts.test(new URL(u).hostname);
+        } catch {
+          return false;
+        }
+      })
+      .slice(0, 8);
+  };
   // Types a value into a form field the way typing would, so the store's own page code (React on both stores) sees
   // it: the browser's own value setter, then input and change events. Only ever on your press.
   TK.fillField = (el, value) => {

@@ -277,6 +277,10 @@
     .sf-form input { flex:1; min-width:0; }
     .sf-out:empty { display:none; }
     .sf-ship { color:var(--muted); font-size:12.5px; }
+    .sf-check { display:grid; gap:6px; }
+    .sf-check-out:empty { display:none; }
+    .sf-check-out ul { margin:4px 0 0; padding-left:18px; }
+    .sf-check-out .warn { color:var(--warn-fg); font-weight:600; }
     .sf-draft { display:grid; gap:6px; padding:10px 12px; border:1px solid var(--accent); border-radius:10px; }
     .sf-draft[hidden] { display:none !important; }
     .sf-draft p { margin:0; }
@@ -775,6 +779,7 @@
           <div class="sf-draft" hidden><p></p><div class="sf-acts"><button type="button" class="scan" data-act="sf-fill">Fill the form</button><button type="button" class="ghost" data-act="sf-drop">Not this one</button></div></div>
           <form class="sf-form"><input class="sf-q" type="search" autocomplete="off" aria-label="What you're selling" placeholder="e.g. iPhone 13 128GB unlocked"><button class="scan" type="submit">Price it</button></form>
           <div class="sf-out" aria-live="polite"></div>
+          <div class="sf-check"><div class="sf-acts"><button type="button" class="ghost" data-act="sf-check">Check what the store filled in</button><button type="button" class="ghost" data-act="sf-photo" hidden>Check it against my photo</button></div><div class="sf-check-out" aria-live="polite"></div></div>
           <div class="sf-ship" hidden><span></span> <button type="button" class="ghost" data-act="sf-ship">Put it in the location box</button></div>
           <button class="ghost" data-act="sell-price">More on Tirekick's page: a title, photos to take, your lowest</button>
         </div>
@@ -5190,6 +5195,67 @@
     sfDraftTick();
     sfPlaceHint();
   });
+  // Check what the store filled in (eBay fills in brand, model, storage and the category from your title and
+  // photos): plain rules against your words (TKRules.detailClashes), no AI; and with the AI on, "Check it against my
+  // photo" sends the form's first photo and those details to it (checkDetails). It only warns: nothing on the form
+  // changes.
+  const sfCheckOut = $(".sf-check-out");
+  const sfPhotoBtn = $('[data-act="sf-photo"]');
+  const sfWords = () => sfQ.value.trim() || TK.sellTitle();
+  const sfClashList = (rows) => h("ul", {}, rows.map((c) => h("li", {}, h("b", {}, `${c.field}: ${c.value ?? c.filled}. `), c.why ?? `Your photo shows ${c.photo}.`)));
+  $('[data-act="sf-check"]').addEventListener("click", () => {
+    const details = TK.formDetails();
+    if (!details.length) return sfCheckOut.replaceChildren(h("div", { class: "mnote" }, "The form has no details filled in yet. Check again once the store has filled them in."));
+    const words = sfWords();
+    if (!words) return sfCheckOut.replaceChildren(h("div", { class: "mnote" }, "Type a title first: the details are checked against it."));
+    const clashes = TKRules.detailClashes(words, details);
+    const more = aiOff() ? " With an AI in settings, Tirekick can also check them against your photo." : "";
+    sfCheckOut.replaceChildren(
+      clashes.length
+        ? h("div", { class: "mnote", role: "status" }, h("span", { class: "warn" }, `${clashes.length === 1 ? "One detail disagrees" : `${clashes.length} details disagree`} with \u201c${words}\u201d:`), sfClashList(clashes), `Change them on the form if they're wrong.${more}`)
+        : h("div", { class: "mnote", role: "status" }, `Nothing of the ${details.length} details the store filled in disagrees with your words.${noAINote(" Your AI isn't used.")}${more}`)
+    );
+  });
+  // A photo of the page's own (blob:) made into a JPEG of at most 1024 pixels on its long side, as From a photo does.
+  const sfShrink = (src) =>
+    new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, 1024 / Math.max(img.naturalWidth, img.naturalHeight));
+        const cv = document.createElement("canvas");
+        cv.width = Math.max(1, Math.round(img.naturalWidth * k));
+        cv.height = Math.max(1, Math.round(img.naturalHeight * k));
+        cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+        try {
+          resolve(cv.toDataURL("image/jpeg", 0.85));
+        } catch {
+          reject(new Error("Couldn't read that photo."));
+        }
+      };
+      img.onerror = () => reject(new Error("Couldn't read that photo."));
+      img.src = src;
+    });
+  sfPhotoBtn.addEventListener("click", async () => {
+    const details = TK.formDetails();
+    if (!details.length) return sfCheckOut.replaceChildren(h("div", { class: "mnote" }, "The form has no details filled in yet. Check again once the store has filled them in."));
+    const [photo] = TK.formPhotos();
+    if (!photo) return sfCheckOut.replaceChildren(h("div", { class: "mnote" }, "Add a photo to the form first."));
+    sfPhotoBtn.disabled = true;
+    sfCheckOut.replaceChildren(h("div", { class: "mnote" }, "Your AI is looking at your first photo\u2026"));
+    try {
+      const image = photo.startsWith("blob:") ? await sfShrink(photo) : photo;
+      const r = await send("checkDetails", { image, words: sfWords(), details });
+      sfCheckOut.replaceChildren(
+        h("div", { class: "mnote", role: "status" },
+          r.clashes.length ? [h("span", { class: "warn" }, `Your AI says ${r.clashes.length === 1 ? "one detail doesn't" : `${r.clashes.length} details don't`} match your first photo:`), sfClashList(r.clashes), "Check them on the form. Your AI can be wrong."] : "Your AI found nothing in the details that your first photo contradicts.",
+          r.seen ? h("div", {}, `It sees: ${r.seen}`) : null)
+      );
+    } catch (e) {
+      sfCheckOut.replaceChildren(h("div", { class: "mnote" }, e.message));
+    } finally {
+      sfPhotoBtn.disabled = false;
+    }
+  });
   // Ship from (settings, Selling): typed into the form's location box when you press.
   const sfShip = $(".sf-ship");
   const sfShipBox = () => TK.formField(["zip code", "zip", "postal code", "item location", "location", "ship from", "shipping from", "ships from"]);
@@ -5268,6 +5334,7 @@
     sfPlaceHint();
     sfShipTick();
     sfDraftTick();
+    if (sfPhotoBtn.hidden === !aiOff()) sfPhotoBtn.hidden = aiOff();
   };
 
   const tick = () => {

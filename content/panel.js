@@ -766,7 +766,7 @@
         <div class="hint other-note">Nothing to look over here. Open a search, a category or a listing. Your saved listings and searches are under Saved.</div>
         <div class="sell-note">
           <p><b>Selling something?</b> What to ask, from what it sold for on eBay. Free, and your AI isn't used.</p>
-          <form class="sf-form"><input class="sf-q" type="search" aria-label="What you're selling" placeholder="e.g. iPhone 13 128GB unlocked"><button class="scan" type="submit">Price it</button></form>
+          <form class="sf-form"><input class="sf-q" type="search" autocomplete="off" aria-label="What you're selling" placeholder="e.g. iPhone 13 128GB unlocked"><button class="scan" type="submit">Price it</button></form>
           <div class="sf-out" aria-live="polite"></div>
           <button class="ghost" data-act="sell-price">More on Tirekick's page: a title, photos to take, your lowest</button>
         </div>

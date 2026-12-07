@@ -1,9 +1,9 @@
-const FIELDS = ["provider", "anthropicKey", "anthropicModel", "anthropicScanModel", "oaiPreset", "oaiUrl", "oaiKey", "oaiModel", "oaiVisionModel", "oaiPriceIn", "oaiPriceOut", "ollamaUrl", "textModel", "visionModel", "batchSize", "useSoldComps", "interests", "feePct", "flipProfit",
+const FIELDS = ["provider", "anthropicKey", "anthropicModel", "anthropicScanModel", "oaiPreset", "oaiUrl", "oaiKey", "oaiModel", "oaiVisionModel", "oaiPriceIn", "oaiPriceOut", "ollamaUrl", "textModel", "visionModel", "batchSize", "useSoldComps", "interests", "feePct", "flipProfit", "shipFrom",
   "filterWords", "minSellerRatings", "minSellerPct", "markScams", "markPrices", "markOther", "markLimit", "useAI", "monthlyBudget", "showTab", "autoScan", "notifyGreat", "theme", "onCraigslist", "paused", "chatCheck"];
 // Not in a backup: restoring one shouldn't pause Tirekick, or turn it back on, behind your back.
 const NOT_BACKED_UP = ["paused"];
 // Fields that may be left empty on purpose (everything else goes back to its default when cleared).
-const MAY_BE_EMPTY = ["anthropicScanModel", "anthropicKey", "oaiKey", "oaiModel", "oaiVisionModel", "interests", "filterWords"];
+const MAY_BE_EMPTY = ["anthropicScanModel", "anthropicKey", "oaiKey", "oaiModel", "oaiVisionModel", "interests", "filterWords", "shipFrom"];
 
 // Services that speak the OpenAI chat API. Picking one fills in its address.
 const PRESETS = {
@@ -272,6 +272,7 @@ const valueOf = (f) => {
 let saving = Promise.resolve();
 async function saveField(f) {
   const v = valueOf(f);
+  if (f === "shipFrom" && TKShared.cleanSetting(f, v) === undefined) return note("Type a 5-digit ZIP code, or leave it empty.");
   // An emptied model or address field goes back to its default instead of breaking requests.
   if (v === "" && !MAY_BE_EMPTY.includes(f)) {
     await chrome.storage.local.remove(f);

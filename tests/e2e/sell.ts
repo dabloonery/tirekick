@@ -59,4 +59,19 @@ ok("its Sell fast button types that price instead", (await f.ev(`document.queryS
 await f.ev(`(()=>{const l=document.querySelectorAll('label')[1]; const n=l.cloneNode(true); document.querySelector('.tirekick-sellhint').remove(); l.replaceWith(n)})()`); await sleep(1600);
 ok("the line comes back when the page redraws its form", (await f.ev(`document.querySelectorAll('label')[1].nextElementSibling?.className`)) === "tirekick-sellhint");
 ok("nothing submitted the form", (await f.ev(`location.pathname`)) === "/marketplace/create/item");
+
+// Step 2: Ship from (settings, Selling). Nothing offered without one; with one, a button types it into the location box.
+ok("no Ship from line without one in settings", await sh(f, `return r.querySelector('.sf-ship').hidden`));
+await o.ev(`chrome.storage.local.set({shipFrom:'87106'})`); await sleep(1800);
+ok("with a ZIP code in settings, Ship from is offered", (await sh(f, `const s=r.querySelector('.sf-ship'); return !s.hidden && s.textContent`) || "").includes("87106"));
+await sh(f, `r.querySelector('[data-act=sf-ship]').click()`); await sleep(1200);
+ok("its button types it into the location box", (await f.ev(`document.querySelectorAll('label input')[2].value`)) === "87106");
+ok("…and the line goes once it's in", await sh(f, `return r.querySelector('.sf-ship').hidden`));
+await o.ev(`chrome.storage.local.remove('shipFrom')`);
+// The settings page: a ZIP code is kept, anything else isn't.
+await o.ev(`location.reload()`); await sleep(1200);
+await o.ev(`(()=>{const i=document.getElementById('shipFrom'); i.value='Albuquerque'; i.dispatchEvent(new Event('change'))})()`); await sleep(500);
+ok("settings won't keep a Ship from that isn't a ZIP code", (await o.ev(`chrome.storage.local.get('shipFrom').then(x=>x.shipFrom ?? '')`)) === "");
+await o.ev(`(()=>{const i=document.getElementById('shipFrom'); i.value='87106'; i.dispatchEvent(new Event('change'))})()`); await sleep(500);
+ok("…and keeps a ZIP code", (await o.ev(`chrome.storage.local.get('shipFrom').then(x=>x.shipFrom)`)) === "87106");
 c.close();

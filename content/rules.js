@@ -506,6 +506,36 @@
       local ? "Local pickup only." : "Ships within [1 to 2] business days, well packed.",
     ].join("\n\n");
   };
+  // Where the details a store filled in on its sell form (TK.formDetails) disagree with your own words, plain rules,
+  // no AI: a different storage size, a model number your words don't have while they have another, or a category
+  // for accessories or parts when your words are the thing itself. [{ field, value, why }]
+  const SIZE = /\b(\d+(?:\.\d+)?)\s?(gb|tb)\b/gi;
+  const ACCESSORY = /\b(?:cases?|covers?|skins?|chargers?|cables?|screen protectors?|accessor(?:y|ies)|parts|replacement|straps?|bags?|stands?|mounts?|adapters?)\b/i;
+  R.detailClashes = (words = "", details = []) => {
+    const w = String(words).toLowerCase();
+    const sizes = (t) => [...String(t).matchAll(SIZE)].map((m) => `${Number(m[1])}${m[2].toLowerCase()}`);
+    const nums = (t) => String(t).toLowerCase().match(/\b\d+[a-z]?\b/g) || [];
+    const mine = { sizes: sizes(w), nums: nums(w.replace(SIZE, " ")) };
+    const out = [];
+    for (const [field, value] of details) {
+      const f = String(field).toLowerCase();
+      const v = String(value);
+      const vs = sizes(v);
+      if (mine.sizes.length && vs.length && !vs.some((x) => mine.sizes.includes(x))) {
+        out.push({ field, value: v, why: `Your words say ${mine.sizes[0].toUpperCase()}; this says ${vs[0].toUpperCase()}.` });
+        continue;
+      }
+      if (/model|series|generation|version|mpn/.test(f) && mine.nums.length) {
+        const vn = nums(v.replace(SIZE, " "));
+        if (vn.length && !vn.some((x) => mine.nums.includes(x))) {
+          out.push({ field, value: v, why: `Your words say ${mine.nums.join(" ")}; this says ${vn.join(" ")}.` });
+          continue;
+        }
+      }
+      if (/categor|type/.test(f) && ACCESSORY.test(v) && !ACCESSORY.test(w)) out.push({ field, value: v, why: "This is a category for accessories or parts; your words are the thing itself." });
+    }
+    return out;
+  };
   // A listing title from the words and the details you settled, in eBay's 80 characters: each word once, brands
   // spelled their way ("iPhone"), sizes and short codes in capitals ("128GB", "PS5", "RTX"), other words capitalized
   // unless you typed capitals yourself.

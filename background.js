@@ -944,6 +944,51 @@ async function nameItem({ image, signal }) {
   return TKShared.photoName(p);
 }
 
+// The sell form's "Check against my photo": the first photo on a store's sell form beside what the store filled in
+// (brand, model, storage, category), and the AI says where they disagree. Pressed by you, behind needsAI. The photo
+// is the store's own image address (fetched like the photo check: those hosts only) or the page's preview, made into
+// a small JPEG on the page. Nothing is kept. The answer only warns; it changes nothing on the form.
+const DETAILS_SCHEMA = {
+  type: "object",
+  properties: {
+    clashes: { type: "array", items: { type: "object", properties: { field: { type: "string" }, filled: { type: "string" }, photo: { type: "string" } }, required: ["field", "filled", "photo"], additionalProperties: false } },
+    seen: { type: "string" },
+  },
+  required: ["clashes", "seen"],
+  additionalProperties: false,
+};
+const detailsPrompt = (words, details) => `Someone is listing the thing in this photo for sale. The store filled in these details for them:
+${details.map(([k, v]) => `- ${k}: ${v}`).join("\n")}
+${words ? `Their own title: ${words}\n` : ""}
+seen: what the photo shows, in a few words (brand, model, color, what's included), only what you can see or read.
+clashes: each detail above that the photo clearly contradicts (a different model, color, storage size or kind of thing). field and filled: that detail as written above; photo: what the photo shows instead, in a few words. Leave out details the photo can't show. If nothing clearly disagrees, an empty list.`;
+async function checkDetails({ image, words = "", details = [], signal }) {
+  const rows = (Array.isArray(details) ? details : []).filter((d) => Array.isArray(d) && d.length === 2).slice(0, 40).map(([k, v]) => [String(k).slice(0, 60), String(v).slice(0, 120)]);
+  if (!rows.length) throw new Error("The form has no details filled in to check yet.");
+  let b64, type;
+  const inline = /^data:(image\/(?:jpeg|png|webp|gif));base64,([A-Za-z0-9+/=]+)$/.exec(typeof image === "string" ? image : "");
+  if (inline) [, type, b64] = inline;
+  else {
+    if (!TKShared.isListingImage(image)) throw new Error("Only photos on the store's own form can be checked.");
+    const res = await fetchWithTimeout(image, { signal }, 30 * 1000, "The photo took too long to load.");
+    if (!res.ok || !TKShared.isListingImage(res.url)) throw new Error(`Couldn't load the photo${res.ok ? "" : ` (${res.status})`}.`);
+    const buf = await res.arrayBuffer();
+    if (buf.byteLength > 3.5 * 1024 * 1024) throw new Error("That photo is too large to check (over 3.5 MB).");
+    b64 = bufferToBase64(buf);
+    type = (res.headers.get("content-type") || "").split(";")[0];
+  }
+  if (b64.length > 4.7 * 1024 * 1024) throw new Error("That photo is too large to check (over 3.5 MB).");
+  const text = await visionText({ b64, type, prompt: detailsPrompt(String(words).slice(0, 200), rows), schema: DETAILS_SCHEMA, signal });
+  let p;
+  try {
+    p = JSON.parse(text);
+  } catch {
+    return { seen: text.trim().slice(0, 300), clashes: [] };
+  }
+  const clip = (t, n) => String(t ?? "").replace(/\s+/g, " ").trim().slice(0, n);
+  return { seen: clip(p.seen, 300), clashes: (Array.isArray(p.clashes) ? p.clashes : []).slice(0, 10).map((c) => ({ field: clip(c?.field, 60), filled: clip(c?.filled, 120), photo: clip(c?.photo, 160) })).filter((c) => c.field && c.photo) };
+}
+
 // ---------- eBay sold comps ----------
 // Only used from Facebook pages (on eBay the page makes this request itself). Returns the raw
 // status and HTML: the content script parses it (service workers have no DOMParser) and owns
@@ -1232,7 +1277,7 @@ const needsAI = (fn) => async (payload, sender) => {
   if (await firefoxSaysNo()) throw new Error(NO_CONSENT);
   return fn(payload, sender);
 };
-const HANDLERS = { storeEdit, soldSlot, rankBatch: needsAI(rankBatch), analyzeListing: needsAI(analyzeListing), suggestSearches: needsAI(suggestSearches), checkPhoto: needsAI(checkPhoto), nameItem: needsAI(nameItem), photoHashes, fetchSoldHtml, soldWorkerBlocked, soldDone, getFont, openOptions, openHome, openTabs, blockedSites, checkSavedSearches, searchSettled, abort, panelTab, getSettings: getPageSettings };
+const HANDLERS = { storeEdit, soldSlot, rankBatch: needsAI(rankBatch), analyzeListing: needsAI(analyzeListing), suggestSearches: needsAI(suggestSearches), checkPhoto: needsAI(checkPhoto), nameItem: needsAI(nameItem), checkDetails: needsAI(checkDetails), photoHashes, fetchSoldHtml, soldWorkerBlocked, soldDone, getFont, openOptions, openHome, openTabs, blockedSites, checkSavedSearches, searchSettled, abort, panelTab, getSettings: getPageSettings };
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   const handler = HANDLERS[msg?.type];

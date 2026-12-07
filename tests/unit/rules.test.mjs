@@ -1611,3 +1611,14 @@ test("sellerQuestions and the safety checklist: plain templates, asked to fit th
   assert.match(R.safetyText(), /^Before you meet:\n- Meet somewhere public/);
   assert.ok(R.SAFETY.some((s) => /gift card/.test(s)));
 });
+
+test("detailClashes: what a sell form filled in that disagrees with your words", () => {
+  const c = R.detailClashes("Apple iPhone 13 128GB unlocked", [["Brand", "Apple"], ["Model", "iPhone 12"], ["Storage Capacity", "64 GB"], ["Color", "Blue"], ["Category", "Cell Phones & Smartphones"]]);
+  assert.deepEqual(c.map((x) => x.field), ["Model", "Storage Capacity"]);
+  assert.equal(c[0].why, "Your words say 13; this says 12.");
+  assert.equal(c[1].why, "Your words say 128GB; this says 64GB.");
+  assert.deepEqual(R.detailClashes("Apple iPhone 13 128GB", [["Model", "iPhone 13"], ["Storage Capacity", "128 GB"]]), [], "agreeing details say nothing");
+  assert.deepEqual(R.detailClashes("Pentax K1000 camera", [["Category", "Camera Cases, Bags & Covers"]]).map((x) => x.field), ["Category"]);
+  assert.deepEqual(R.detailClashes("Pentax K1000 camera case", [["Category", "Camera Cases, Bags & Covers"]]), [], "a case listed as a case is fine");
+  assert.deepEqual(R.detailClashes("film camera", [["Model", "K1000"]]), [], "no number in your words: nothing to compare");
+});

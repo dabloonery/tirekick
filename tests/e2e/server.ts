@@ -135,7 +135,7 @@ ${card(24, `${t.split(/\s+/)[0]} strap and cap`, 8)}
 // <span> is its name; eBay's listing form has a <label for> and a name. Hand-made until saved real pages replace them.
 const fbCreatePage = () => `<!doctype html><html><head><meta charset="utf-8"><title>Marketplace | Create item</title></head><body><div role="main"><form>
 <label><span>Title</span><input type="text" value=""></label>
-<label><span>Price</span><input type="text" inputmode="numeric" value=""></label>
+<label><span>Price</span><input type="text" inputmode="numeric" value="" oninput="this.dataset.heard=this.value"></label>
 <label><span>Description</span><textarea></textarea></label>
 </form></div></body></html>`;
 const ebaySellPage = () => `<!doctype html><html><head><meta charset="utf-8"><title>Complete your listing | eBay</title></head><body><main><form>

@@ -272,7 +272,16 @@
     .wrap[data-page="sell"] .sell-note { display:grid; gap:8px; }
     .wrap[data-page="sell"] .controls > :not(.sell-note), .wrap[data-page="sell"] .view-page > :not(.controls) { display:none !important; }
     .sell-note p { margin:0; }
-    .sell-note button { justify-self:start; }
+    .sell-note > button { justify-self:start; }
+    .sf-form { display:flex; gap:6px; }
+    .sf-form input { flex:1; min-width:0; }
+    .sf-out:empty { display:none; }
+    .sf-out { display:grid; gap:6px; }
+    .sf-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .sf-cell { display:grid; gap:2px; padding:8px 10px; border:1px solid var(--line); border-radius:10px; }
+    .sf-cell b { font-size:18px; }
+    .sf-cell span { color:var(--muted); font-size:12px; }
+    .sf-cell button { justify-self:start; margin-top:4px; }
     .ideas-inline { display:grid; gap:2px; }
     .idea-row { display:flex; align-items:baseline; gap:8px; padding:6px 0; border-top:1px solid var(--rule); }
     .idea-row:first-child { border-top:0; }
@@ -756,8 +765,10 @@
       <div class="controls">
         <div class="hint other-note">Nothing to look over here. Open a search, a category or a listing. Your saved listings and searches are under Saved.</div>
         <div class="sell-note">
-          <p><b>Selling something?</b> Tirekick's sell helper prices it from what it sold for on eBay: a price to list at, one to sell fast and your lowest, with a title and the photos to take. Free, and your AI isn't used.</p>
-          <button class="scan" data-act="sell-price">Price it from eBay sales</button>
+          <p><b>Selling something?</b> What to ask, from what it sold for on eBay. Free, and your AI isn't used.</p>
+          <form class="sf-form"><input class="sf-q" type="search" aria-label="What you're selling" placeholder="e.g. iPhone 13 128GB unlocked"><button class="scan" type="submit">Price it</button></form>
+          <div class="sf-out" aria-live="polite"></div>
+          <button class="ghost" data-act="sell-price">More on Tirekick's page: a title, photos to take, your lowest</button>
         </div>
         <div class="welcome" hidden>
           <b>Welcome to Tirekick</b>
@@ -1455,9 +1466,10 @@
     introPending = false;
     if (alive()) chrome.storage.local.set({ introDone: true }).catch(storeFailed);
   });
-  // On the store's sell form: Tirekick's page opens on Sell something with the title typed so far, and prices it.
+  // On the store's sell form: Tirekick's page opens on Sell something with the words (or the title typed so far),
+  // and prices it there, with a title, the photos to take and your lowest.
   $('[data-act="sell-price"]').addEventListener("click", () => {
-    send("openHome", { sell: TK.sellTitle() }).catch((e) => setStatus(e.message));
+    send("openHome", { sell: $(".sf-q").value.trim() || TK.sellTitle() }).catch((e) => setStatus(e.message));
   });
   $('[data-act="help"]').addEventListener("click", () => {
     if (TK.pageType() === "other" || TK.pageType() === "sell") {
@@ -1714,8 +1726,16 @@
     };
     const DISPLAY = THEME.DISPLAY.replace(/\s*,\s*/g, ",");
     st.textContent = `
-      html[data-tk-theme="dark"] :is(.tirekick-sticker, .tirekick-marks, .tirekick-chatnote) { ${DK} }
-      html:not([data-tk-theme="dark"]) :is(.tirekick-sticker, .tirekick-marks, .tirekick-chatnote) { ${LT} }
+      html[data-tk-theme="dark"] :is(.tirekick-sticker, .tirekick-marks, .tirekick-chatnote, .tirekick-sellhint) { ${DK} }
+      html:not([data-tk-theme="dark"]) :is(.tirekick-sticker, .tirekick-marks, .tirekick-chatnote, .tirekick-sellhint) { ${LT} }
+      /* on a sell form, the sell helper's prices just under the price box */
+      .tirekick-sellhint { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; margin:6px 0; padding:7px 10px; box-sizing:border-box;
+        border-radius:10px; background:var(--tk-paper); color:var(--tk-ink); box-shadow:inset 0 0 0 1px var(--tk-line); font:400 13px/1.35 ${UI}; text-align:left; }
+      .tirekick-sellhint b { color:var(--tk-accent); font-weight:700; }
+      .tirekick-sellhint button { margin:0; padding:3px 9px; border:0; border-radius:999px; background:var(--tk-accent); color:var(--tk-on-accent); font:600 12.5px/1.3 ${UI}; cursor:pointer; }
+      .tirekick-sellhint button:focus-visible { outline:2px solid var(--tk-ink); outline-offset:1px; }
+      .tirekick-sellhint .tk-said { flex-basis:100%; color:var(--tk-muted); }
+      .tirekick-sellhint .tk-said:empty { display:none; }
       /* the chat check's warning, floating just above a Messenger chat docked on the page */
       .tirekick-chatnote { position:fixed; z-index:2147483000; box-sizing:border-box; display:flex; gap:8px; align-items:flex-start;
         padding:9px 10px 9px 12px; border-radius:10px; background:color-mix(in srgb, var(--v-suspicious) 16%, var(--tk-paper)); color:var(--tk-ink);
@@ -3714,7 +3734,7 @@
   // don't count; one coming off does (Facebook dropping it when it recycles a card).
   let pageVersion = 0;
   let keysMemo = null;
-  const ours = (n) => n.nodeType === 1 && (n.classList.contains("tirekick-sticker") || n.classList.contains("tirekick-marks") || n.classList.contains("tirekick-chatnote") || n.id === "tirekick-styles");
+  const ours = (n) => n.nodeType === 1 && (n.classList.contains("tirekick-sticker") || n.classList.contains("tirekick-marks") || n.classList.contains("tirekick-chatnote") || n.classList.contains("tirekick-sellhint") || n.id === "tirekick-styles");
   const pageWatch = new MutationObserver((recs) => {
     if (recs.some((r) => r.type === "attributes" || r.removedNodes.length || [...r.addedNodes].some((n) => !ours(n)))) (pageVersion++, (keysMemo = null));
   });
@@ -5097,6 +5117,83 @@
   // listings, and Facebook dropping our stickers when it recycles cards.
   let ticks = 0;
   const ranAt = { fb: -1, pass: -1, health: -1, href: "" }; // the pageVersion each check last ran at
+  // ---------- the store's sell form (ROADMAP "On the stores' sell forms") ----------
+  // The sell helper's prices (TKRules.sellPrices, from the same eBay lookup, pace and cache) in the panel and in a
+  // line just under the form's price box, each with Use, which types it into that box. Nothing changes on the form
+  // until you press, and nothing is ever submitted. The words start as the form's title, until you change them.
+  const sfQ = $(".sf-q");
+  const sfOut = $(".sf-out");
+  let sfTyped = false; // words changed by you: the form's title no longer replaces them
+  let sfLook = null; // { q, prices } from the last Price it
+  let sfHint = null; // the line under the price box
+  sfQ.addEventListener("input", () => (sfTyped = !!sfQ.value.trim()));
+  const sfPriceBox = () => TK.formField(["price", "item price", "buy it now price", "buy it now", "starting price"]);
+  const sfUse = (price, say) => {
+    const box = sfPriceBox();
+    if (!box) return say(`Couldn't find the price box on this page. Type ${money(price)} there.`);
+    TK.fillField(box, String(price));
+    box.focus({ preventScroll: true });
+    say(`${money(price)} is in the price box. Check it before you post.`);
+  };
+  const sfDropHint = () => (sfHint?.remove(), (sfHint = null));
+  // The line under the price box: placed again if the page redraws its form and drops it.
+  const sfPlaceHint = () => {
+    if (!sfLook || TK.pageType() !== "sell") return sfDropHint();
+    const box = sfPriceBox();
+    if (!box) return sfDropHint();
+    const after = box.closest("label") || box;
+    if (sfHint?.isConnected && sfHint.previousElementSibling === after) return;
+    sfDropHint();
+    const { listAt, fast } = sfLook.prices;
+    const say = h("span", { class: "tk-said", role: "status" });
+    const use = (label, x) => h("button", { type: "button", onclick: () => sfUse(x.price, (t) => (say.textContent = t)) }, `${label} ${money(x.price)}`);
+    sfHint = h("div", { class: "tirekick-sellhint" }, h("b", {}, "Tirekick"), h("span", {}, `From eBay sales of \u201c${sfLook.q}\u201d:`), use("List at", listAt), use("Sell fast", fast), say);
+    after.after(sfHint);
+  };
+  const sfPriceIt = async () => {
+    const q = sfQ.value.trim() || TK.sellTitle();
+    if (!q) return sfQ.focus();
+    sfQ.value = q;
+    sfLook = null;
+    sfDropHint();
+    if (TKRules.vehicleQuery(q)) return sfOut.replaceChildren(h("div", { class: "mnote" }, TKRules.VEHICLE_NOTE));
+    const epoch = pageEpoch;
+    sfOut.replaceChildren(h("div", { class: "mnote" }, `Looking up eBay sales of \u201c${q}\u201d\u2026`));
+    try {
+      bump("soldLookups");
+      const market = (await soldMarket(q, "used")) || (await soldMarket(q, "any"));
+      if (epoch !== pageEpoch) return;
+      const prices = market && TKRules.sellPrices({ ...market, query: market.query || q }, { title: q, feePct: cfg.feePct ?? 13.6, profit: cfg.flipProfit ?? 20 });
+      if (!prices) return sfOut.replaceChildren(h("div", { class: "mnote" }, `Not enough eBay sales of \u201c${q}\u201d to price it. Try fewer or more general words.`));
+      sfLook = { q, prices };
+      const say = h("div", { class: "mnote", role: "status" });
+      const keepLine = (x) => (x.keep >= 0 ? `You keep ~${money(x.keep)}` : `A ~${money(-x.keep)} loss`);
+      const cell = (label, x, sub) => h("div", { class: "sf-cell" }, h("span", {}, label), h("b", {}, money(x.price)), h("span", {}, `${keepLine(x)}. ${sub}`), h("button", { type: "button", class: "ghost", onclick: () => sfUse(x.price, (t) => (say.textContent = t)) }, `Use ${money(x.price)}`));
+      sfOut.replaceChildren(
+        h("div", { class: "sf-grid" }, cell("List at", prices.listAt, "Room for offers."), cell("Sell fast", prices.fast, "Priced to go.")),
+        h("div", { class: "mnote" }, `${prices.basis}${prices.rough ? " Few sales: a rough guide." : ""} Prices include shipping, as sold prices do.`),
+        say
+      );
+      sfPlaceHint();
+    } catch (e) {
+      if (epoch !== pageEpoch) return;
+      sfOut.replaceChildren(h("div", { class: "mnote" }, `${e.message} `, h("a", { href: TK.soldUrl(q, TK.SOLD_CONDITION.used), target: "_blank", rel: "noopener" }, "See its eBay sales")));
+    }
+  };
+  $(".sf-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    sfPriceIt();
+  });
+  // Every second on a sell page: the words follow the form's title until you change them, and the line stays put.
+  const sfTick = () => {
+    if (TK.pageType() !== "sell") return sfLook || sfHint ? ((sfLook = null), sfDropHint(), sfOut.replaceChildren()) : undefined;
+    if (!sfTyped && root.activeElement !== sfQ) {
+      const t = TK.sellTitle();
+      if (t && t !== sfQ.value) sfQ.value = t;
+    }
+    sfPlaceHint();
+  };
+
   const tick = () => {
     if (!alive()) return retire();
     sync();
@@ -5108,6 +5205,7 @@
     if (ticks % 3 === 0 && ranAt.health !== pageVersion) (ranAt.health = pageVersion), checkHealth().catch(() => {});
     if (++ticks % 2 === 0) refreshPending();
     if ((cfg.chatCheck || chatNotes.size) && chatAt !== pageVersion) (chatAt = pageVersion), chatPass();
+    sfTick();
   };
   // ---------- the chat check (opt in: settings, "Watch my Marketplace chats for scam lines") ----------
   // A Messenger chat docked on a Marketplace page is read on the screen when it changes, with the same plain rules
@@ -5185,6 +5283,7 @@
     } catch {}
     host.remove();
     toastRoot?.host.remove();
+    sfDropHint();
     window.removeEventListener("tirekick-toggle", toggleOpen);
     window.__tirekickPanel = false;
   };

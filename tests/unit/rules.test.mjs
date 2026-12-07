@@ -1566,6 +1566,15 @@ test("sellWhere, sellAsks, sellTips and sellTitle: the rest of the sell helper",
   assert.ok(R.sellTitle("a".repeat(50), ["b".repeat(40)]).length <= R.SELL_TITLE_MAX);
 });
 
+test("sellDescription: a plain start for the form, with brackets where only you know", () => {
+  const ps5 = R.sellDescription("Sony PS5 Slim");
+  assert.equal(ps5.split("\n\n")[0], "Sony PS5 Slim.");
+  assert.match(ps5, /Works as it should: \[how you tested it\]/);
+  assert.match(ps5, /Ships within/);
+  assert.match(R.sellDescription("Oak dresser", { local: true }), /Condition: \[[^\n]+\n\nIncluded: [^\n]+\n\nLocal pickup only\.$/);
+  assert.match(R.sellDescription("Sony PS5", { broken: true }), /sold as is, for parts or repair/);
+});
+
 test("askingRead: version words price it against sales of that version, and say so", () => {
   const market = { median: 200, n: 52, confidence: "fair", ship: 14, variants: { "lite/*/*": { median: 95, p10: 80, p25: 88, p75: 100, n: 14, confidence: "fair" }, "/*/*": { median: 165, p10: 140, p25: 155, p75: 175, n: 22, confidence: "good" } } };
   const lite = R.askingRead(85, market, { title: "nintendo switch lite" });

@@ -280,6 +280,8 @@
     });
   }
   const sellQ = $("#sell-q");
+  // Where each store's own form for listing something starts
+  const SELL_FORMS = { ebay: "https://www.ebay.com/sl/prelist/suggest", facebook: "https://www.facebook.com/marketplace/create/item" };
   const sellPaid = $("#sell-paid");
   const sellBroken = $("#sell-broken");
   const sellLocal = $("#sell-local");
@@ -308,7 +310,7 @@
     copyBtn.addEventListener("click", () => copyText(copyBtn, title));
     const keepBtn2 = h("button", { type: "button" }, "Add to workbench");
     const keptSay = h("span", { class: "hint", role: "status" });
-    keepBtn2.addEventListener("click", async () => {
+    const keepListed = async () => {
       const m = p.broken ? { median: market.parts.median, ship: market.parts.ship ?? market.ship, n: market.parts.n, confidence: "rough" } : TKRules.forVariant(market, { title: q });
       const was = Object.entries(finds).find(([, r]) => r.t.toLowerCase() === q.toLowerCase());
       // Listed at the list price, with the sell-fast and lowest prices; what you paid only if you said (your own
@@ -322,7 +324,16 @@
       } catch (e) {
         keptSay.textContent = e.message;
       }
-    });
+    };
+    keepBtn2.addEventListener("click", keepListed);
+    // List it: the store's sell form opens, where the panel offers to fill in this title, the list price, a
+    // description to finish and your ship-from (content/panel.js, "the store's sell form"). It goes on the workbench
+    // as Listed too. The plan waits in this browser's storage for a day (sellDraft); nothing is sent anywhere.
+    const listOn = (name, url) =>
+      h("a", { class: "btn", href: url, target: "_blank", rel: "noopener", onclick: () => {
+        chrome.storage.local.set({ sellDraft: { t: title, lp: p.listAt.price, fp: p.fast.price, d: TKRules.sellDescription(title, { broken: !!p.broken, local: !!p.local }), at: Date.now() } }).catch(() => {});
+        keepListed();
+      } }, `List on ${name}`);
     sellOut.replaceChildren(
       ...[
         sellBroken.checked && !p.broken ? h("p", { class: "warn" }, "Too few sales of broken ones to price it as it is: these are for a working one.") : null,
@@ -338,7 +349,7 @@
         h("p", {}, h("b", {}, "Where: "), where.why),
         h("div", { class: "sell-title" }, h("b", {}, "Title:"), h("code", {}, title), copyBtn),
         h("div", { class: "sell-tips" }, h("b", {}, "Photos and what to say:"), h("ul", {}, TKRules.sellTips(q).map((t) => h("li", {}, t)))),
-        h("div", { class: "acts" }, keepBtn2, keptSay),
+        h("div", { class: "acts" }, listOn("eBay", SELL_FORMS.ebay), listOn("Marketplace", SELL_FORMS.facebook), keepBtn2, keptSay),
       ].filter(Boolean)
     );
   };

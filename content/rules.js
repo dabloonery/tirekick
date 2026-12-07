@@ -495,6 +495,17 @@
       `Say ${powered ? "what works and what doesn't" : "its condition plainly"}, what's included and why you're selling: it's what buyers ask first.`,
     ];
   };
+  // A plain description to start from, for the store's form: what it is, then its condition, what's included and
+  // how it gets to the buyer, with [brackets] where only you know (the form's own text, so you fill them in there).
+  R.sellDescription = (title = "", { broken = false, local = false } = {}) => {
+    const powered = R.POWERED.test(String(title));
+    return [
+      `${String(title).trim()}.`,
+      broken ? "Doesn't fully work, so it's sold as is, for parts or repair: [what works and what doesn't]." : powered ? "Works as it should: [how you tested it]." : "Condition: [any wear or damage, or none].",
+      "Included: [everything that comes with it].",
+      local ? "Local pickup only." : "Ships within [1 to 2] business days, well packed.",
+    ].join("\n\n");
+  };
   // A listing title from the words and the details you settled, in eBay's 80 characters: each word once, brands
   // spelled their way ("iPhone"), sizes and short codes in capitals ("128GB", "PS5", "RTX"), other words capitalized
   // unless you typed capitals yourself.

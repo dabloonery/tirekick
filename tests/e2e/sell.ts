@@ -74,4 +74,23 @@ await o.ev(`(()=>{const i=document.getElementById('shipFrom'); i.value='Albuquer
 ok("settings won't keep a Ship from that isn't a ZIP code", (await o.ev(`chrome.storage.local.get('shipFrom').then(x=>x.shipFrom ?? '')`)) === "");
 await o.ev(`(()=>{const i=document.getElementById('shipFrom'); i.value='87106'; i.dispatchEvent(new Event('change'))})()`); await sleep(500);
 ok("…and keeps a ZIP code", (await o.ev(`chrome.storage.local.get('shipFrom').then(x=>x.shipFrom)`)) === "87106");
+// Step 3: from Sell something into the form. List on Marketplace keeps the plan (and the find, as Listed); the form's
+// panel offers it, and Fill the form puts in the title, the list price, a description to finish and the ship-from.
+await o.ev(`chrome.storage.local.set({shipFrom:'87106'})`);
+const hp = await open(`chrome-extension://${EXT}/hub/hub.html?sell=pentax%20k1000`); await sleep(3500);
+const links = await hp.ev(`[...document.querySelectorAll('#sell-out a.btn')].map(a=>a.textContent+' '+a.href)`);
+ok("Sell something offers List on eBay and List on Marketplace", links.length === 2 && /List on eBay https:\/\/www\.ebay\.com\/sl\//.test(links[0]) && /List on Marketplace https:\/\/www\.facebook\.com\/marketplace\/create/.test(links[1]), links);
+await hp.ev(`document.querySelectorAll('#sell-out a.btn')[1].click()`); await sleep(2500);
+const draft = await hp.ev(`chrome.storage.local.get(['sellDraft','finds']).then(x=>({d:x.sellDraft, listed:Object.values(x.finds||{}).filter(f=>f.st==='listed').map(f=>f.t)}))`);
+ok("…which keeps the plan for the form, and the find as Listed", draft.d?.t === "Pentax K1000" && draft.d.lp > 0 && /\[/.test(draft.d.d) && draft.listed.includes("pentax k1000"), draft);
+const g = await open("https://www.facebook.com/marketplace/create/item"); await sleep(1500);
+await sh(g, `r.querySelector('[data-act=tab]')?.click()`); await sleep(300);
+ok("the form's panel offers it", /From Sell something: “Pentax K1000” at \$\d+/.test(await sh(g, `const d=r.querySelector('.sf-draft'); return d.hidden ? '' : d.textContent`)));
+await sh(g, `r.querySelector('[data-act=sf-fill]').click()`); await sleep(500);
+const vals = await g.ev(`[...document.querySelectorAll('label input, label textarea')].map(i=>i.value)`);
+ok("Fill the form puts in the title, price, description and ship-from", vals[0] === "Pentax K1000" && vals[1] === String(draft.d.lp) && vals[2] === draft.d.d && vals[3] === "87106", vals);
+ok("…says what it put in and to fill in the brackets", /Put in the title, \$\d+ as the price, a description and ship from 87106\..*\[brackets\]/.test(await sh(g, `return r.querySelector('.sf-out').textContent`)));
+ok("…with its prices under the price box, no new lookup", /List at \$\d+/.test(await g.ev(`document.querySelector('.tirekick-sellhint')?.textContent || ''`)));
+ok("…and the plan is used up", (await o.ev(`chrome.storage.local.get('sellDraft').then(x=>!x.sellDraft)`)) && await sh(g, `return r.querySelector('.sf-draft').hidden`));
+await o.ev(`chrome.storage.local.remove('shipFrom')`);
 c.close();

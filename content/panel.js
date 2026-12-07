@@ -277,6 +277,10 @@
     .sf-form input { flex:1; min-width:0; }
     .sf-out:empty { display:none; }
     .sf-ship { color:var(--muted); font-size:12.5px; }
+    .sf-draft { display:grid; gap:6px; padding:10px 12px; border:1px solid var(--accent); border-radius:10px; }
+    .sf-draft[hidden] { display:none !important; }
+    .sf-draft p { margin:0; }
+    .sf-acts { display:flex; gap:6px; flex-wrap:wrap; }
     .sf-ship[hidden] { display:none !important; }
     .sf-out { display:grid; gap:6px; }
     .sf-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
@@ -768,6 +772,7 @@
         <div class="hint other-note">Nothing to look over here. Open a search, a category or a listing. Your saved listings and searches are under Saved.</div>
         <div class="sell-note">
           <p><b>Selling something?</b> What to ask, from what it sold for on eBay. Free, and your AI isn't used.</p>
+          <div class="sf-draft" hidden><p></p><div class="sf-acts"><button type="button" class="scan" data-act="sf-fill">Fill the form</button><button type="button" class="ghost" data-act="sf-drop">Not this one</button></div></div>
           <form class="sf-form"><input class="sf-q" type="search" autocomplete="off" aria-label="What you're selling" placeholder="e.g. iPhone 13 128GB unlocked"><button class="scan" type="submit">Price it</button></form>
           <div class="sf-out" aria-live="polite"></div>
           <div class="sf-ship" hidden><span></span> <button type="button" class="ghost" data-act="sf-ship">Put it in the location box</button></div>
@@ -5138,6 +5143,53 @@
     box.focus({ preventScroll: true });
     say(`${money(price)} is in the price box. Check it before you post.`);
   };
+  // From Sell something's List on eBay / Marketplace (hub/hub.js): its title, list price, a description to finish
+  // and your ship-from, put in the form when you press Fill the form. The title and price replace what's there;
+  // the description and location only go in empty boxes, so nothing you wrote is lost. Kept for a day.
+  const sfDraftBox = $(".sf-draft");
+  let sfDraft = null;
+  const SF_DRAFT_MS = 24 * 3600e3;
+  const sfReadDraft = (d) => (sfDraft = d && typeof d.t === "string" && d.lp > 0 && Date.now() - (d.at || 0) < SF_DRAFT_MS ? d : null);
+  chrome.storage.local.get("sellDraft").then(({ sellDraft }) => sfReadDraft(sellDraft)).catch(() => {});
+  onChrome(chrome.storage.onChanged, (c) => alive() && c.sellDraft && sfReadDraft(c.sellDraft.newValue));
+  const sfDraftTick = () => {
+    const show = !!sfDraft && TK.pageType() === "sell";
+    if (show && sfDraftBox.dataset.at !== String(sfDraft.at)) {
+      sfDraftBox.dataset.at = String(sfDraft.at);
+      sfDraftBox.firstChild.replaceChildren(h("b", {}, "From Sell something: "), `\u201c${sfDraft.t}\u201d at ${money(sfDraft.lp)}, with a description to finish${cfg.shipFrom ? ` and ship from ${cfg.shipFrom}` : ""}.`);
+    }
+    if (sfDraftBox.hidden === show) sfDraftBox.hidden = !show;
+  };
+  const sfDone = () => ((sfDraft = null), (sfDraftBox.dataset.at = ""), alive() && chrome.storage.local.remove("sellDraft").catch(() => {}));
+  $('[data-act="sf-drop"]').addEventListener("click", () => (sfDone(), sfDraftTick()));
+  $('[data-act="sf-fill"]').addEventListener("click", async () => {
+    const d = sfDraft;
+    if (!d) return;
+    const said = [];
+    const titleBox = TK.formField(["title", "item title", "listing title"]);
+    if (titleBox) TK.fillField(titleBox, d.t), said.push("the title");
+    const priceBox = sfPriceBox();
+    if (priceBox) TK.fillField(priceBox, String(d.lp)), said.push(`${money(d.lp)} as the price`);
+    const descBox = TK.formField(["description", "item description"]);
+    let copied = false;
+    if (descBox && !descBox.value.trim()) TK.fillField(descBox, d.d || ""), said.push("a description");
+    else if (!descBox && d.d) copied = await navigator.clipboard.writeText(d.d).then(() => true, () => false);
+    const shipBox = cfg.shipFrom && sfShipBox();
+    if (shipBox && !shipBox.value.trim()) TK.fillField(shipBox, cfg.shipFrom), said.push(`ship from ${cfg.shipFrom}`);
+    // Its prices stay beside the price box, with no new lookup
+    sfQ.value = d.t;
+    sfTyped = true;
+    sfLook = { q: d.t, prices: { listAt: { price: d.lp }, fast: { price: d.fp > 0 ? d.fp : d.lp } } };
+    sfOut.replaceChildren(
+      h("div", { class: "mnote", role: "status" },
+        said.length ? `Put in ${said.join(", ").replace(/, ([^,]*)$/, " and $1")}.` : "Couldn't find the form's boxes on this page.",
+        copied ? " The description is copied: paste it into the description box." : "",
+        d.d ? " Fill in the [brackets] in the description, then check everything before you post." : " Check everything before you post.")
+    );
+    sfDone();
+    sfDraftTick();
+    sfPlaceHint();
+  });
   // Ship from (settings, Selling): typed into the form's location box when you press.
   const sfShip = $(".sf-ship");
   const sfShipBox = () => TK.formField(["zip code", "zip", "postal code", "item location", "location", "ship from", "shipping from", "ships from"]);
@@ -5215,6 +5267,7 @@
     }
     sfPlaceHint();
     sfShipTick();
+    sfDraftTick();
   };
 
   const tick = () => {

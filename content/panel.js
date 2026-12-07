@@ -276,6 +276,8 @@
     .sf-form { display:flex; gap:6px; }
     .sf-form input { flex:1; min-width:0; }
     .sf-out:empty { display:none; }
+    .sf-ship { color:var(--muted); font-size:12.5px; }
+    .sf-ship[hidden] { display:none !important; }
     .sf-out { display:grid; gap:6px; }
     .sf-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
     .sf-cell { display:grid; gap:2px; padding:8px 10px; border:1px solid var(--line); border-radius:10px; }
@@ -768,6 +770,7 @@
           <p><b>Selling something?</b> What to ask, from what it sold for on eBay. Free, and your AI isn't used.</p>
           <form class="sf-form"><input class="sf-q" type="search" autocomplete="off" aria-label="What you're selling" placeholder="e.g. iPhone 13 128GB unlocked"><button class="scan" type="submit">Price it</button></form>
           <div class="sf-out" aria-live="polite"></div>
+          <div class="sf-ship" hidden><span></span> <button type="button" class="ghost" data-act="sf-ship">Put it in the location box</button></div>
           <button class="ghost" data-act="sell-price">More on Tirekick's page: a title, photos to take, your lowest</button>
         </div>
         <div class="welcome" hidden>
@@ -1443,7 +1446,7 @@
   onChrome(chrome.storage.onChanged, (changes) => {
     if (!alive()) return;
     if (changes.usage) renderSpend(changes.usage.newValue);
-    if (["provider", "anthropicModel", "anthropicScanModel", "textModel", "anthropicKey", "oaiModel", "oaiKey", "oaiUrl", "oaiPriceIn", "oaiPriceOut", "monthlyBudget", "rankRate", "batchSize", "autoScan", "useAI", "chatCheck"].some((k) => changes[k])) loadFooter().then(() => (refreshPending(), chatPass()));
+    if (["provider", "anthropicModel", "anthropicScanModel", "textModel", "anthropicKey", "oaiModel", "oaiKey", "oaiUrl", "oaiPriceIn", "oaiPriceOut", "monthlyBudget", "rankRate", "batchSize", "autoScan", "useAI", "chatCheck", "shipFrom", "feePct", "flipProfit"].some((k) => changes[k])) loadFooter().then(() => (refreshPending(), chatPass()));
   });
 
 
@@ -5135,6 +5138,25 @@
     box.focus({ preventScroll: true });
     say(`${money(price)} is in the price box. Check it before you post.`);
   };
+  // Ship from (settings, Selling): typed into the form's location box when you press.
+  const sfShip = $(".sf-ship");
+  const sfShipBox = () => TK.formField(["zip code", "zip", "postal code", "item location", "location", "ship from", "shipping from", "ships from"]);
+  $('[data-act="sf-ship"]').addEventListener("click", () => {
+    const box = sfShipBox();
+    const zip = cfg.shipFrom || "";
+    if (!box || !zip) return;
+    TK.fillField(box, zip);
+    box.focus({ preventScroll: true });
+    // Marketplace's location box offers places as you type: the right one is yours to pick
+    sfShip.firstChild.textContent = `${zip} is in the location box. If the page offers places, pick yours.`;
+  });
+  const sfShipTick = () => {
+    const zip = cfg.shipFrom || "";
+    const box = zip && sfShipBox();
+    const show = !!box && box.value.trim() !== zip;
+    if (show && sfShip.hidden) sfShip.firstChild.textContent = `Ship from ${zip} (your settings).`;
+    if (sfShip.hidden === show) sfShip.hidden = !show;
+  };
   const sfDropHint = () => (sfHint?.remove(), (sfHint = null));
   // The line under the price box: placed again if the page redraws its form and drops it.
   const sfPlaceHint = () => {
@@ -5192,6 +5214,7 @@
       if (t && t !== sfQ.value) sfQ.value = t;
     }
     sfPlaceHint();
+    sfShipTick();
   };
 
   const tick = () => {

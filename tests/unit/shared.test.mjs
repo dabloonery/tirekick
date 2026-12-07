@@ -74,6 +74,10 @@ test("isListingImage: only the two sites' own image hosts, over https", () => {
 
 test("cleanSetting: what a settings value may be", () => {
   assert.equal(S.cleanSetting("feePct", 12.5), 12.5);
+  assert.equal(S.cleanSetting("shipFrom", " 87106 "), "87106");
+  assert.equal(S.cleanSetting("shipFrom", "87106-1234"), "87106-1234");
+  assert.equal(S.cleanSetting("shipFrom", ""), "", "may be empty");
+  assert.equal(S.cleanSetting("shipFrom", "Albuquerque"), undefined, "a ZIP code only");
   assert.equal(S.cleanSetting("feePct", 90), 50, "clamped");
   assert.equal(S.cleanSetting("feePct", "12"), undefined, "a number setting holds a number");
   assert.equal(S.cleanSetting("feePct", NaN), undefined);

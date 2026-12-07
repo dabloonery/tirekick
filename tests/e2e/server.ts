@@ -137,6 +137,7 @@ const fbCreatePage = () => `<!doctype html><html><head><meta charset="utf-8"><ti
 <label><span>Title</span><input type="text" value=""></label>
 <label><span>Price</span><input type="text" inputmode="numeric" value="" oninput="this.dataset.heard=this.value"></label>
 <label><span>Description</span><textarea></textarea></label>
+<label><span>Location</span><input type="text" value=""></label>
 </form></div></body></html>`;
 const ebaySellPage = () => `<!doctype html><html><head><meta charset="utf-8"><title>Complete your listing | eBay</title></head><body><main><form>
 <label for="t1">Item title</label><input id="t1" name="title" type="text" value="Pentax K1000 35mm SLR film camera">

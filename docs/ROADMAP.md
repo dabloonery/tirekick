@@ -148,6 +148,34 @@ Accuracy risks and what answers them: the wrong version (the settle step), thin 
 sales, a rough guide"), condition a photo can't show (prices are for a working one unless you say it isn't), clothes
 (size and brand drive the price, eBay's sales are noisy: show the range).
 
+### On the stores' sell forms
+
+*dabloonery, 2026-12-07, after listing on Marketplace and eBay: the panel opened on Marketplace's create page with only
+buyer tools. Wanted: a price from eBay sales next to the price field, a warning when eBay's autofill disagrees with the
+photos, a saved default ship-from, and a way to send listing data straight into the forms.*
+
+One seller flow rather than more pieces: **Sell something** on Tirekick's page plans it (prices, title, what to show)
+and keeps it on the workbench as Listed; on the store's own form the panel picks it up, puts it in the form when you
+press, and checks what the store filled in. The sell helper's rule holds: every price from real eBay sales. Nothing is
+ever submitted, and no field changes until you press. No new permissions: the forms are on www.ebay.com and
+www.facebook.com.
+
+Steps, one PR each:
+
+0. **Know the sell forms** (built 2026-12-07): `pageType` is `"sell"` on eBay's listing form (`/sl/…`, `/lstng`) and
+   Marketplace's create and edit pages (they used to read as results and get scanned); Your listings
+   (`/marketplace/you/selling`) is `"other"`. There the panel shows a seller's note instead of the buyer's tools, and
+   its button opens Sell something with the form's title (`TK.sellTitle`, through `TK.formField`, which finds a field
+   by its label rather than class names) and prices it (`hub.html?sell=`). Test: `tests/e2e/sell.ts` (hand-made forms
+   until saved real pages replace them).
+1. **A price beside the price field:** the sell helper's prices in the panel on the form, from the same lookup, with
+   Use this price.
+2. **A Selling group in settings:** fees and the profit you want (now under Reseller wording) and a ship-from ZIP.
+3. **From the sell helper into the form:** List on eBay / Marketplace from Sell something and from a Listed row; the
+   panel fills the title, price, description and ship-from on your press.
+4. **Check eBay's autofill:** with no AI, eBay's filled-in details against your own words (128GB vs 64GB); with the AI
+   on, against your photos too.
+
 ### What's new after an update
 
 *Asked for 2026-11-21 (dabloonery): make it easier to notice that an update arrived and that it brought things to

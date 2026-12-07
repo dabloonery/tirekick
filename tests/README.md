@@ -41,6 +41,7 @@ it) and a fake Claude API that keeps every request, so tests can check the model
 | `e2e/ai-off.ts` | the AI turned off in settings: no AI buttons or menus in the panel, the free price check leads, auto-scan stays off, the background refuses an AI call, nothing reaches the fake AI, and turning it back on brings Scan back |
 | `e2e/focus.ts` | What should Tirekick do: each focus sets its switches, open tabs follow (Scam check only leaves only scam marks and no Scan), the banner says so, and a switch changed by hand reads as Custom |
 | `e2e/first-run.ts` | the welcome opens the panel once; Got it puts it away; ? brings it back |
+| `e2e/sell.ts` | the stores' sell forms: the seller's note in place of the buyer's tools, and its button opens Sell something priced from the form's title |
 | `e2e/rename.ts` | a tab left open across the Second Look → Tirekick update loses the old panel and tags |
 | `e2e/states.ts` | every way things can go wrong, on the real panel: rejected key, rate limit, answer cut off, no connection, budget used up, a scan under way and stopped, a page with nothing to scan, empty Saved and Home, Delete everything. Checks the message, that it's on screen, and that it offers the way out (`STATES_OUT=dir` saves screenshots) |
 | `e2e/a11y.ts` | not a test: the browser's accessibility tree (controls with no name), the keyboard tab order and focus rings, forced colors (Windows high contrast) and 200% zoom, as screenshots and `a11y.json` (`A11Y_OUT=dir`) |

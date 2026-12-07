@@ -682,7 +682,14 @@
 
   // ---------- started with words (right-click "Look up …", or a link) ----------
   const start = new URLSearchParams(location.search).get("q");
-  if (start) {
+  // From a store's sell form (?sell=words): Sell something, priced from the title typed there.
+  const sellStart = new URLSearchParams(location.search).get("sell");
+  if (sellStart !== null) {
+    $("#sell").scrollIntoView({ block: "start" });
+    sellQ.value = sellStart.slice(0, 200);
+    if (sellQ.value.trim()) sellQ.closest("form").requestSubmit();
+    else sellQ.focus();
+  } else if (start) {
     qEl.value = start.slice(0, 200);
     syncLinks();
     lookUp();

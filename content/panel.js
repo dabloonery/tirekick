@@ -1482,7 +1482,7 @@
   // On the store's sell form: Tirekick's page opens on Sell something with the words (or the title typed so far),
   // and prices it there, with a title, the photos to take and your lowest.
   $('[data-act="sell-price"]').addEventListener("click", () => {
-    send("openHome", { sell: $(".sf-q").value.trim() || TK.sellTitle() }).catch((e) => setStatus(e.message));
+    send("openHome", { sell: $(".sf-q").value.trim() || TK.titleToQuery(TK.sellTitle()) }).catch((e) => setStatus(e.message));
   });
   $('[data-act="help"]').addEventListener("click", () => {
     if (TK.pageType() === "other" || TK.pageType() === "sell") {
@@ -5177,8 +5177,8 @@
     if (priceBox) TK.fillField(priceBox, String(d.lp)), said.push(`${money(d.lp)} as the price`);
     const descBox = TK.formField(["description", "item description"]);
     let copied = false;
-    if (descBox && !descBox.value.trim()) TK.fillField(descBox, d.d || ""), said.push("a description");
-    else if (!descBox && d.d) copied = await navigator.clipboard.writeText(d.d).then(() => true, () => false);
+    if (descBox && TK.plainBox(descBox) && !descBox.value.trim()) TK.fillField(descBox, d.d || ""), said.push("a description");
+    else if ((!descBox || !TK.plainBox(descBox)) && d.d) copied = await navigator.clipboard.writeText(d.d).then(() => true, () => false);
     const shipBox = cfg.shipFrom && sfShipBox();
     if (shipBox && !shipBox.value.trim()) TK.fillField(shipBox, cfg.shipFrom), said.push(`ship from ${cfg.shipFrom}`);
     // Its prices stay beside the price box, with no new lookup
@@ -5201,7 +5201,7 @@
   // changes.
   const sfCheckOut = $(".sf-check-out");
   const sfPhotoBtn = $('[data-act="sf-photo"]');
-  const sfWords = () => sfQ.value.trim() || TK.sellTitle();
+  const sfWords = () => TK.sellTitle() || sfQ.value.trim(); // the form's whole title: more to compare than the search words
   const sfClashList = (rows) => h("ul", {}, rows.map((c) => h("li", {}, h("b", {}, `${c.field}: ${c.value ?? c.filled}. `), c.why ?? `Your photo shows ${c.photo}.`)));
   $('[data-act="sf-check"]').addEventListener("click", () => {
     const details = TK.formDetails();
@@ -5291,7 +5291,7 @@
     after.after(sfHint);
   };
   const sfPriceIt = async () => {
-    const q = sfQ.value.trim() || TK.sellTitle();
+    const q = sfQ.value.trim() || TK.titleToQuery(TK.sellTitle());
     if (!q) return sfQ.focus();
     sfQ.value = q;
     sfLook = null;
@@ -5328,7 +5328,8 @@
   const sfTick = () => {
     if (TK.pageType() !== "sell") return sfLook || sfHint ? ((sfLook = null), sfDropHint(), sfOut.replaceChildren()) : undefined;
     if (!sfTyped && root.activeElement !== sfQ) {
-      const t = TK.sellTitle();
+      // the title's search words (a listing title's extras, like "Tested No Remote", would find too few sales)
+      const t = TK.titleToQuery(TK.sellTitle());
       if (t && t !== sfQ.value) sfQ.value = t;
     }
     sfPlaceHint();

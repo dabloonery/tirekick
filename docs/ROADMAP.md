@@ -189,8 +189,14 @@ Steps, one PR each:
    details to `checkDetails` (behind `needsAI`), which lists what the photo contradicts. Only warnings: nothing on
    the form changes. Privacy policy, `store/LISTING.md` and the security review say so.
 
-Still to check on the real forms (hand-made fakes until dabloonery saves real pages): the field labels each store
-uses today, eBay's item specifics (they may not be plain labeled fields) and its description editor.
+Checked on real eBay forms (three saved "Revise your listing" pages, 2026-12-07; trimmed into
+`tests/fixtures/ebay-sell-real.html`): the title and price boxes have plain labels ("Item title", aria-label "Item
+price"); the category is a button (`categoryId`) with its path under it; each item specific is a menu button named
+`attributes.<Name>` showing its value; photos are background pictures (`uploader-thumbnails-ux__image`, small sizes,
+so the photo check asks for `$_57`); the description's box is hidden behind eBay's own editor, so Fill copies the
+description instead; there's no item location box on the form, so Ship from isn't offered on eBay. Model numbers
+like DVD-N501 count as numbers. Still to check: Marketplace's create page (the saved Marketplace page was Your
+listings, which now gets no buyer tools).
 
 ### What's new after an update
 

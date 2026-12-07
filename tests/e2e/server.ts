@@ -146,6 +146,7 @@ const ebaySellPage = () => `<!doctype html><html><head><meta charset="utf-8"><ti
 <label for="k1">Color</label><input id="k1" type="text" value="Silver">
 <label for="c1">Category</label><select id="c1"><option>Film Cameras</option><option selected>Camera Cases, Bags &amp; Covers</option></select>
 </form></main></body></html>`;
+const ebayImgs: string[] = []; // photos asked for from eBay's image host (the sell form's photo check)
 let photoHits = 0; // photo requests, to check they stay few
 const soldHits: Record<string, number> = {}; // sold searches asked for, by words and condition, to check they aren't repeated
 const fixturePage = (name: string) => {
@@ -157,6 +158,10 @@ Deno.serve({ port: 8443, cert: Deno.readTextFileSync(Deno.env.get("E2E_TMP") + "
   const u = new URL(req.url);
   if (u.searchParams.has("fixture")) return fixturePage(u.searchParams.get("fixture")!);
   if (u.hostname === "www.facebook.com" && u.pathname.startsWith("/marketplace/create")) return new Response(fbCreatePage(), { headers: { "content-type": "text/html" } });
+  // the real listing form, trimmed (tests/fixtures/ebay-sell-real.html), and its photos on eBay's image host
+  if (u.hostname === "www.ebay.com" && u.pathname === "/lstng" && u.searchParams.has("real")) return new Response(Deno.readTextFileSync(new URL("tests/fixtures/ebay-sell-real.html", ROOT)), { headers: { "content-type": "text/html; charset=utf-8" } });
+  if (u.hostname === "i.ebayimg.com") { ebayImgs.push(u.pathname); return new Response(bmp("a1"), { headers: { "content-type": "image/jpeg" } }); }
+  if (u.pathname === "/ebayimg-hits") return new Response(JSON.stringify(ebayImgs), { headers: { "content-type": "application/json" } });
   if (u.hostname === "www.ebay.com" && /^\/(sl|lstng)(\/|$)/.test(u.pathname)) return new Response(ebaySellPage(), { headers: { "content-type": "text/html" } });
   if (u.hostname === "www.facebook.com" && u.searchParams.has("bench")) return new Response(benchPage(+u.searchParams.get("bench")!, u.searchParams.get("churn") !== "0", u.searchParams.get("img") === "1"), { headers: { "content-type": "text/html" } });
   if (u.hostname === "scontent.test.fbcdn.net") { photoHits++; return new Response(bmp(u.pathname.match(/\/(\w+)_n\.bmp$/)?.[1] || "a1"), { headers: { "content-type": "image/bmp" } }); }

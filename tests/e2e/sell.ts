@@ -111,4 +111,32 @@ await sh(e, `r.querySelector('[data-act=sf-photo]').click()`); await sleep(2500)
 const ai = await sh(e, `return r.querySelector('.sf-check-out').textContent`);
 ok("your AI says the color doesn't match the photo", /doesn't match your first photo/.test(ai) && /Color: Silver\. Your photo shows a black body\./.test(ai) && /It sees: a black Pentax/.test(ai), ai);
 await o.ev(`chrome.storage.local.set({useAI:false})`);
+// eBay's real listing form (trimmed from a saved page, tests/fixtures/ebay-sell-real.html): the readers find its title,
+// price box, category and item specifics (menu buttons, not text boxes), and its photos (background pictures).
+await o.ev(`chrome.storage.local.set({useAI:false})`);
+const re = await open("https://www.ebay.com/lstng?real=1&mode=ReviseItem"); await sleep(1500);
+await sh(re, `r.querySelector('[data-act=tab]')?.click()`); await sleep(300);
+ok("real eBay form: the words are the title's search words", (await sh(re, `return r.querySelector('.sf-q').value`)) === "Samsung DVD-N501 NUON Enhanced DVD Player", await sh(re, `return r.querySelector('.sf-q').value`));
+await sh(re, `r.querySelector('.sf-form button').click()`); await sleep(3000);
+await sh(re, `r.querySelector('.sf-cell button').click()`); await sleep(300);
+ok("real eBay form: Use types into its price box", /^\d+$/.test(await re.ev(`document.querySelector('input[name=price]').value`)));
+ok("real eBay form: the line sits under the price box", (await re.ev(`document.querySelector('input[name=price]').nextElementSibling?.className`)) === "tirekick-sellhint");
+await sh(re, `r.querySelector('[data-act=sf-check]').click()`); await sleep(300);
+const rsaid = await sh(re, `return r.querySelector('.sf-check-out').textContent`);
+ok("real eBay form: its category and item specifics are read, and agree with the title", /Nothing of the (\d+) details/.test(rsaid) && Number(rsaid.match(/of the (\d+)/)?.[1]) >= 7, rsaid);
+// a model number eBay got wrong: the check says so
+await re.ev(`document.querySelector('button[name="attributes.Model"] .se-expand-button__button-text').textContent='Samsung DVD-N505'`);
+await sh(re, `r.querySelector('[data-act=sf-check]').click()`); await sleep(300);
+ok("real eBay form: a wrong model in the item specifics is flagged", /Model: Samsung DVD-N505\./.test(await sh(re, `return r.querySelector('.sf-check-out').textContent`)), await sh(re, `return r.querySelector('.sf-check-out').textContent`));
+await o.ev(`chrome.storage.local.set({useAI:true, anthropicKey:'sk-ant-test', anthropicUrl:'http://localhost:1234'})`); await sleep(1800);
+await sh(re, `r.querySelector('[data-act=sf-photo]').click()`); await sleep(2500);
+const hits = await o.ev(`fetch("https://www.ebay.com/ebayimg-hits").then(r=>r.json()).catch(()=>null)`);
+const rai = await sh(re, `return r.querySelector('.sf-check-out').textContent`);
+ok("real eBay form: the photo check sends its first photo, at eBay's large size", /doesn't match your first photo|found nothing/.test(rai), rai);
+ok("…fetched once from eBay's image host at the large size ($_57; the page itself shows $_2)", Array.isArray(hits) && hits.filter((x: string) => x.includes("$_57")).join() === "/00/s/FAKE0/z/fake0/$_57.JPG", hits);
+// Fill the form: eBay's description box is hidden behind its own editor, so it's left alone (copied instead)
+await o.ev(`chrome.storage.local.set({useAI:false, sellDraft:{t:'Samsung DVD-N501 DVD Player', lp:60, fp:45, d:'Samsung DVD-N501 DVD Player. Works as it should: [how you tested it].', at:Date.now()}})`); await sleep(1500);
+await sh(re, `r.querySelector('[data-act=sf-fill]').click()`); await sleep(500);
+const rv = await re.ev(`({t:document.querySelector('input[name=title]').value, p:document.querySelector('input[name=price]').value, d:document.querySelector('textarea[name=description]').value})`);
+ok("real eBay form: Fill puts in the title and price, and leaves the hidden description box alone", rv.t === "Samsung DVD-N501 DVD Player" && rv.p === "60" && rv.d === "<p>A short description.</p>", rv);
 c.close();

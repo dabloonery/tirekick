@@ -1506,15 +1506,17 @@ chrome.storage.onChanged.addListener((changes) => {
 
 // Tirekick's own page (hub/hub.html): look something up, saved listings and searches, Home. One tab:
 // an open one comes to the front (with new words, if there are any).
-async function openHome({ q = "" } = {}) {
+// From a store's sell form, `sell` opens it on Sell something (with the words typed there, if any).
+async function openHome({ q = "", sell } = {}) {
   const base = chrome.runtime.getURL("hub/hub.html");
-  const url = q ? `${base}?q=${encodeURIComponent(q.trim().slice(0, 200))}` : base;
+  const words = (w) => encodeURIComponent(String(w).trim().slice(0, 200));
+  const url = typeof sell === "string" ? `${base}?sell=${words(sell)}#sell` : q ? `${base}?q=${words(q)}` : base;
   // Our own pages are found through getContexts (tabs.query can't see extension URLs without the "tabs" permission).
   // A browser without it (older Firefox) opens a new tab.
   const contexts = chrome.runtime.getContexts ? chrome.runtime.getContexts({ contextTypes: ["TAB"] }).catch(() => []) : Promise.resolve([]);
   const [open] = (await contexts).filter((x) => x.documentUrl?.startsWith(base) && x.tabId >= 0);
   if (open) {
-    await chrome.tabs.update(open.tabId, { active: true, ...(q ? { url } : {}) });
+    await chrome.tabs.update(open.tabId, { active: true, ...(q || typeof sell === "string" ? { url } : {}) });
     await chrome.windows.update(open.windowId, { focused: true });
     return;
   }

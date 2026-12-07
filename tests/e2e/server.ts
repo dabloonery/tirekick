@@ -131,6 +131,17 @@ ${card(23, `${t} museum piece`, 900)}
 ${card(24, `${t.split(/\s+/)[0]} strap and cap`, 8)}
 </ul></div></body></html>`;
 };
+// The stores' sell forms (sell.ts), shaped as each names its fields: Marketplace wraps each in a <label> whose first
+// <span> is its name; eBay's listing form has a <label for> and a name. Hand-made until saved real pages replace them.
+const fbCreatePage = () => `<!doctype html><html><head><meta charset="utf-8"><title>Marketplace | Create item</title></head><body><div role="main"><form>
+<label><span>Title</span><input type="text" value=""></label>
+<label><span>Price</span><input type="text" inputmode="numeric" value=""></label>
+<label><span>Description</span><textarea></textarea></label>
+</form></div></body></html>`;
+const ebaySellPage = () => `<!doctype html><html><head><meta charset="utf-8"><title>Complete your listing | eBay</title></head><body><main><form>
+<label for="t1">Item title</label><input id="t1" name="title" type="text" value="Pentax K1000 35mm SLR film camera">
+<label for="p1">Item price</label><input id="p1" name="price" type="text" value="">
+</form></main></body></html>`;
 let photoHits = 0; // photo requests, to check they stay few
 const soldHits: Record<string, number> = {}; // sold searches asked for, by words and condition, to check they aren't repeated
 const fixturePage = (name: string) => {
@@ -141,6 +152,8 @@ const fixturePage = (name: string) => {
 Deno.serve({ port: 8443, cert: Deno.readTextFileSync(Deno.env.get("E2E_TMP") + "/cert.pem"), key: Deno.readTextFileSync(Deno.env.get("E2E_TMP") + "/key.pem"), onListen(){} }, (req) => {
   const u = new URL(req.url);
   if (u.searchParams.has("fixture")) return fixturePage(u.searchParams.get("fixture")!);
+  if (u.hostname === "www.facebook.com" && u.pathname.startsWith("/marketplace/create")) return new Response(fbCreatePage(), { headers: { "content-type": "text/html" } });
+  if (u.hostname === "www.ebay.com" && /^\/(sl|lstng)(\/|$)/.test(u.pathname)) return new Response(ebaySellPage(), { headers: { "content-type": "text/html" } });
   if (u.hostname === "www.facebook.com" && u.searchParams.has("bench")) return new Response(benchPage(+u.searchParams.get("bench")!, u.searchParams.get("churn") !== "0", u.searchParams.get("img") === "1"), { headers: { "content-type": "text/html" } });
   if (u.hostname === "scontent.test.fbcdn.net") { photoHits++; return new Response(bmp(u.pathname.match(/\/(\w+)_n\.bmp$/)?.[1] || "a1"), { headers: { "content-type": "image/bmp" } }); }
   if (u.hostname === "www.facebook.com" && u.searchParams.has("photos")) return new Response(fbPhotosPage(u.searchParams.get("photos")!), { headers: { "content-type": "text/html" } });

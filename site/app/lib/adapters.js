@@ -813,8 +813,29 @@
   TK.site = () => Sites.here(location);
 
   // "results" = search results or a category, "item" = one listing, "home" = eBay's front page,
-  // "other" = any other eBay page (the panel still has Saved), null = not ours.
+  // "sell" = the store's form for listing something, "other" = any other eBay page (the panel still has Saved),
+  // null = not ours.
   TK.pageType = () => TK.site()?.pageType(location) ?? null;
+
+  // ---------- the store's sell form ----------
+  // A field on the listing form, found by what it's called rather than by the store's class names, which change:
+  // its aria-label, a <label> around it or pointing at it, an aria-labelledby, then its name. `names` are the
+  // field's names in lower case ("title"); the first field whose own name is one of them wins.
+  TK.formField = (names, doc = document) => {
+    const want = (t) => names.includes(String(t || "").replace(/\s+/g, " ").trim().toLowerCase());
+    const fields = [...doc.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file]), textarea")];
+    const textOf = (id) => id.split(/\s+/).map((x) => doc.getElementById(x)?.textContent || "").join(" ");
+    for (const f of fields) {
+      if (want(f.getAttribute("aria-label")) || want(f.getAttribute("placeholder"))) return f;
+      const lab = f.closest("label") || (f.id && doc.querySelector(`label[for="${CSS.escape(f.id)}"]`));
+      // A label that wraps the field also holds the field's text: its first line is the name
+      if (lab && (want(lab.textContent) || want(lab.querySelector("span")?.textContent))) return f;
+      if (f.getAttribute("aria-labelledby") && want(textOf(f.getAttribute("aria-labelledby")))) return f;
+    }
+    return fields.find((f) => want(f.name)) || null;
+  };
+  // The words of the title typed on the sell form, "" if there's none yet.
+  TK.sellTitle = (doc = document) => String(TK.formField(["title", "item title", "listing title"], doc)?.value || "").replace(/\s+/g, " ").trim().slice(0, 200);
 
   // Each site's card reader, by site id: a new site adds its own here.
   TK.READERS = { ebay: (root) => TK.extractEbay(root), facebook: (root) => TK.extractFacebook(root), craigslist: (root) => TK.extractCraigslist(root) };

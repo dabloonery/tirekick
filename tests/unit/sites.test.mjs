@@ -52,8 +52,8 @@ test("which page is which", () => {
   assert.equal(Sites.here(at("https://www.facebook.com/marketplace/")).id, "facebook");
   assert.equal(Sites.here(at("https://www.facebook.com/groups/1")), null, "Facebook outside Marketplace isn't ours");
   assert.equal(Sites.here(at("https://example.com/")), null);
-  assert.deepEqual(["/", "/itm/1", "/sch/i.html", "/b/Cameras/1", "/help"].map((p) => ebay.pageType(at(`https://www.ebay.com${p}`))), ["home", "item", "results", "results", "other"]);
-  assert.deepEqual(["/marketplace/item/1/", "/marketplace/search?query=x", "/marketplace/"].map((p) => fb.pageType(at(`https://www.facebook.com${p}`))), ["item", "results", "results"]);
+  assert.deepEqual(["/", "/itm/1", "/sch/i.html", "/b/Cameras/1", "/help", "/sl/list?mode=AddItem", "/lstng?draftId=1", "/slider"].map((p) => ebay.pageType(at(`https://www.ebay.com${p}`))), ["home", "item", "results", "results", "other", "sell", "sell", "other"]);
+  assert.deepEqual(["/marketplace/item/1/", "/marketplace/search?query=x", "/marketplace/", "/marketplace/create/item", "/marketplace/edit/?listing_id=1", "/marketplace/you/selling", "/marketplace/creator"].map((p) => fb.pageType(at(`https://www.facebook.com${p}`))), ["item", "results", "results", "sell", "sell", "other", "results"]);
   assert.equal(ebay.queryOf(at("https://www.ebay.com/sch/i.html?_nkw=pentax+k1000")), "pentax k1000");
   assert.equal(fb.queryOf(at("https://www.facebook.com/marketplace/search?query=game%20boy")), "game boy");
 });

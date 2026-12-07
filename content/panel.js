@@ -267,6 +267,12 @@
     .other-note { display:none; }
     .wrap[data-page="other"] .other-note { display:block; }
     .wrap[data-page="other"] .controls > :not(.other-note), .wrap[data-page="other"] .view-page > :not(.controls) { display:none !important; }
+    /* the store's sell form: the seller's note in place of the buyer's tools */
+    .sell-note { display:none; }
+    .wrap[data-page="sell"] .sell-note { display:grid; gap:8px; }
+    .wrap[data-page="sell"] .controls > :not(.sell-note), .wrap[data-page="sell"] .view-page > :not(.controls) { display:none !important; }
+    .sell-note p { margin:0; }
+    .sell-note button { justify-self:start; }
     .ideas-inline { display:grid; gap:2px; }
     .idea-row { display:flex; align-items:baseline; gap:8px; padding:6px 0; border-top:1px solid var(--rule); }
     .idea-row:first-child { border-top:0; }
@@ -749,6 +755,10 @@
       <div class="view view-page">
       <div class="controls">
         <div class="hint other-note">Nothing to look over here. Open a search, a category or a listing. Your saved listings and searches are under Saved.</div>
+        <div class="sell-note">
+          <p><b>Selling something?</b> Tirekick's sell helper prices it from what it sold for on eBay: a price to list at, one to sell fast and your lowest, with a title and the photos to take. Free, and your AI isn't used.</p>
+          <button class="scan" data-act="sell-price">Price it from eBay sales</button>
+        </div>
         <div class="welcome" hidden>
           <b>Welcome to Tirekick</b>
           <ul class="w-points">
@@ -1445,8 +1455,12 @@
     introPending = false;
     if (alive()) chrome.storage.local.set({ introDone: true }).catch(storeFailed);
   });
+  // On the store's sell form: Tirekick's page opens on Sell something with the title typed so far, and prices it.
+  $('[data-act="sell-price"]').addEventListener("click", () => {
+    send("openHome", { sell: TK.sellTitle() }).catch((e) => setStatus(e.message));
+  });
   $('[data-act="help"]').addEventListener("click", () => {
-    if (TK.pageType() === "other") {
+    if (TK.pageType() === "other" || TK.pageType() === "sell") {
       const names = TKSites.inUse(cfg || {}).map((s) => s.name); // Craigslist too, once it's on
       return setStatus(`Open a search on ${names.length > 1 ? `${names.slice(0, -1).join(", ")} or ${names.at(-1)}` : names[0]} to try it. Your saved listings and searches are under Saved, and what changed is on Home.`);
     }
@@ -1457,7 +1471,7 @@
   let introOpened = false;
   // Called on every page change: the card only appears where there is something to try it on.
   const applyIntro = () => {
-    if (!introPending || TK.pageType() === "other") return;
+    if (!introPending || TK.pageType() === "other" || TK.pageType() === "sell") return;
     showIntro(true);
     if (!touched && !introOpened) showOpen(true);
     introOpened = true;

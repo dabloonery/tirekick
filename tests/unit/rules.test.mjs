@@ -1621,4 +1621,8 @@ test("detailClashes: what a sell form filled in that disagrees with your words",
   assert.deepEqual(R.detailClashes("Pentax K1000 camera", [["Category", "Camera Cases, Bags & Covers"]]).map((x) => x.field), ["Category"]);
   assert.deepEqual(R.detailClashes("Pentax K1000 camera case", [["Category", "Camera Cases, Bags & Covers"]]), [], "a case listed as a case is fine");
   assert.deepEqual(R.detailClashes("film camera", [["Model", "K1000"]]), [], "no number in your words: nothing to compare");
+  // model codes from real eBay forms (2026-12)
+  assert.deepEqual(R.detailClashes("Samsung DVD-N501 NUON Enhanced DVD Player", [["Model", "Samsung DVD-N501"]]), []);
+  assert.deepEqual(R.detailClashes("Samsung DVD-N501 NUON Enhanced DVD Player", [["Model", "Samsung DVD-N505"]]).map((x) => x.why), ["Your words say N501; this says N505."]);
+  assert.deepEqual(R.detailClashes("Logitech THX Dolby DTS 5.1 Control Pod Part 901319-0345A", [["Model", "901319-0345A"], ["System Configuration", "5.1 Channel"]]), []);
 });

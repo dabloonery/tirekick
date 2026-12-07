@@ -19,6 +19,20 @@ for (const [name, url] of [["Marketplace", "https://www.facebook.com/marketplace
   await p.close();
 }
 
+// Facebook changes pages without loading a new one, and can keep the last page's listings in the page: moving from
+// a feed to the create form (or to Your listings) takes every tag, mark and hover button off them, and none come back.
+{
+  const fb = await open("https://www.facebook.com/marketplace/?feed=1"); await sleep(2500);
+  const marks = () => fb.ev(`document.querySelectorAll('.tirekick-sticker,.tirekick-marks,[data-tirekick-key]').length`);
+  const before = await marks();
+  for (const path of ["/marketplace/create/item", "/marketplace/you/selling"]) {
+    await fb.ev(`history.pushState({}, '', '${path}')`); await sleep(3500);
+    ok(`Facebook feed -> ${path}: the feed's tags and hover buttons are gone`, before > 0 && (await marks()) === 0, { before, after: await marks() });
+    await fb.ev(`history.pushState({}, '', '/marketplace/?feed=1')`); await sleep(3000);
+  }
+  await fb.close();
+}
+
 // The button: Tirekick's page opens on Sell something with the form's title and prices it.
 const p = await open("https://www.ebay.com/lstng?draftId=1&mode=AddItem"); await sleep(1500);
 await sh(p, `r.querySelector('[data-act=tab]')?.click()`); await sleep(300);

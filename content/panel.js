@@ -2268,6 +2268,7 @@
   // the pass that puts tags back on recycled cards finds every link to a listing, the chat's too.
   const inChat = (el) => TK.currentSite() === "facebook" && !!el.getClientRects().length && TK.inChatBox(el);
   const decorateAll = (pairs) => {
+    if (TK.pageType() === "sell") return; // a seller's own form: no buyer's tags or hover buttons on it
     ensureStickerStyles();
     // Cards already dressed for what they show are skipped before anything is measured: the page pass
     // runs whenever more listings load, and measuring hundreds of unchanged cards each time showed.
@@ -2281,7 +2282,7 @@
     live.forEach(([key, el, base], i) => decorate(key, el, { ...ms[i], base }));
   };
   const redecorate = (key, linkEl, m = measure(linkEl)) => {
-    if (!linkEl?.isConnected) return;
+    if (!linkEl?.isConnected || TK.pageType() === "sell") return;
     ensureStickerStyles();
     const { host, cell } = m;
     const f = facts.get(key) || {};

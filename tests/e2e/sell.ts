@@ -32,4 +32,31 @@ if (hub) {
   const v = r.result.value;
   ok("…and prices it from eBay sales", v.q === "Pentax K1000 35mm SLR film camera" && /List at/.test(v.out), v);
 }
+
+// Step 1: the prices beside the price box. The words follow the title typed on the form; Price it gives List at and
+// Sell fast from eBay sales; Use types one into the price box the way typing would (the page hears it); a line under
+// the price box has the same two.
+const f = await open("https://www.facebook.com/marketplace/create/item"); await sleep(1200);
+await f.ev(`(()=>{const i=document.querySelector('label input'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(i,'Pentax K1000 camera'); i.dispatchEvent(new Event('input',{bubbles:true}))})()`);
+await sleep(1500);
+await sh(f, `r.querySelector('[data-act=tab]')?.click()`); await sleep(300);
+ok("the words follow the title typed on the form", (await sh(f, `return r.querySelector('.sf-q').value`)) === "Pentax K1000 camera");
+ok("no line under the price box before Price it", (await f.ev(`document.querySelectorAll('.tirekick-sellhint').length`)) === 0);
+await sh(f, `r.querySelector('.sf-form button').click()`); await sleep(3000);
+const cells = await sh(f, `return [...r.querySelectorAll('.sf-cell')].map(c=>c.textContent)`);
+ok("Price it: List at and Sell fast from eBay sales", Array.isArray(cells) && cells.length === 2 && /List at\$\d+/.test(cells[0]) && /Sell fast\$\d+/.test(cells[1]), cells);
+const listAt = (cells[0] || "").match(/\$(\d+)/)?.[1];
+await sh(f, `r.querySelector('.sf-cell button').click()`); await sleep(300);
+const box = await f.ev(`(()=>{const i=document.querySelectorAll('label input')[1]; return {v:i.value, heard:i.dataset.heard}})()`);
+ok("Use types the list price into the price box, and the page hears it", box.v === listAt && box.heard === listAt, { box, listAt });
+ok("…and says so", /in the price box/.test(await sh(f, `return r.querySelector('.sf-out [role=status]').textContent`)));
+const hint = await f.ev(`(()=>{const n=document.querySelector('.tirekick-sellhint'); return n && {after: n.previousElementSibling?.textContent, text:n.textContent}})()`);
+ok("a line under the price box has List at and Sell fast", !!hint && /^Price/.test(hint.after) && /List at \$\d+/.test(hint.text) && /Sell fast \$\d+/.test(hint.text), hint);
+await f.ev(`document.querySelector('.tirekick-sellhint').querySelectorAll('button')[1].click()`); await sleep(200);
+const fast = (cells[1] || "").match(/\$(\d+)/)?.[1];
+ok("its Sell fast button types that price instead", (await f.ev(`document.querySelectorAll('label input')[1].value`)) === fast, fast);
+// The page redraws its form: the line comes back under the new price box.
+await f.ev(`(()=>{const l=document.querySelectorAll('label')[1]; const n=l.cloneNode(true); document.querySelector('.tirekick-sellhint').remove(); l.replaceWith(n)})()`); await sleep(1600);
+ok("the line comes back when the page redraws its form", (await f.ev(`document.querySelectorAll('label')[1].nextElementSibling?.className`)) === "tirekick-sellhint");
+ok("nothing submitted the form", (await f.ev(`location.pathname`)) === "/marketplace/create/item");
 c.close();

@@ -834,6 +834,14 @@
     }
     return fields.find((f) => want(f.name)) || null;
   };
+  // Types a value into a form field the way typing would, so the store's own page code (React on both stores) sees
+  // it: the browser's own value setter, then input and change events. Only ever on your press.
+  TK.fillField = (el, value) => {
+    const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+    Object.getOwnPropertyDescriptor(proto, "value").set.call(el, value);
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+  };
   // The words of the title typed on the sell form, "" if there's none yet.
   TK.sellTitle = (doc = document) => String(TK.formField(["title", "item title", "listing title"], doc)?.value || "").replace(/\s+/g, " ").trim().slice(0, 200);
 

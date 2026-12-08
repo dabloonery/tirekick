@@ -68,7 +68,7 @@ below). Saved and Home work on any eBay or Marketplace page.
 - **At a glance**: saved listings, price drops, saved searches and listings at your price.
 - **Spent on paid AI, 30 days** (only once something was spent; folded): a bar per day, with
   **Table view** for the numbers and the cost per model.
-- **Getting started**: four steps with a check beside each one done; **Hide** folds it away.
+- **Getting started**: up to five steps (pin the icon, where the browser can tell; look at a search; price something to sell; save something; the AI, optional) with a check beside each one done; **Hide** folds it away.
 - On a page Tirekick doesn't work on, the toolbar icon opens **Tirekick's own page as a popup**: a lookup,
   your saved listings and searches, and Home. **Open in a tab ↗** at its top (or right-click the icon,
   **Open Tirekick in a tab**) gives it a whole tab. On eBay and Marketplace the icon opens the panel instead.

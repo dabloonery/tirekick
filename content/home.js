@@ -68,12 +68,16 @@
     function start(d) {
       // Ticked once the AI is on and set up: a key kept from before, with the AI turned off, isn't this step done.
       const keyed = d.useAI === true && (d.provider === "ollama" || (d.provider === "openai" && !!d.oaiModel) || (d.provider === "anthropic" && !!d.hasKey));
+      // For buyers and for sellers (2026-12-08 review): a seller who never searches still has a first step, and a
+      // find on the workbench (Sell something, the flip check) counts. Pinning comes first where the browser can tell.
+      const sites = TKSites.inUse().map((s) => s.name);
       const steps = [
-        { done: Object.keys(d.listingMemory).length > 0, title: "Look at a search", text: `Search ${TKSites.inUse().map((s) => s.name).join(" or ")}. Tirekick marks likely scams and odd prices on the cards as they load.`, acts: TKSites.inUse().map((s) => link(s.home, s.name, { class: "hm-btn" })) },
-        { done: (d.stats.scans || 0) + (d.stats.soldLookups || 0) > 0, title: "Check the typical price", text: "“Typical price” in the panel compares every listing with recent eBay sales." },
+        d.pinned == null ? null : { done: d.pinned, title: "Pin Tirekick to your toolbar", text: "Your browser hides new extensions under the puzzle-piece icon by the address bar: open it and press the pin next to Tirekick. Its icon then opens this page from any site, and the panel on a store page." },
+        { done: Object.keys(d.listingMemory).length > 0, title: "Look at a search", text: `Search ${sites.join(" or ")}. Tirekick marks likely scams and odd prices on the cards as they load, and the panel shows the typical price from recent eBay sales.`, acts: TKSites.inUse().map((s) => link(s.home, s.name, { class: "hm-btn" })) },
+        { done: Object.keys(d.finds).length > 0, title: "Price something to sell", text: "Sell something, on Tirekick's page, gives what to ask from what it sold for on eBay, then List on eBay or Marketplace fills in the store's form.", acts: [h("button", { class: "hm-btn", onclick: () => send("openHome", { sell: "" }).catch(() => {}) }, "Sell something")] },
         { done: Object.keys(d.saved).length + Object.keys(d.savedSearches).length > 0, title: "Save a listing or a search", text: "Hover a card and press Save, or use Save search in the panel. Price drops show up here and as a number on the toolbar icon." },
-        { done: keyed, title: "Add AI scores", text: "Scan scores every listing on a search and says why, and Analyze reads one listing in full. Use any AI service you have a key for, or a free model on your own computer.", acts: [h("button", { class: "hm-btn", onclick: () => send("openOptions", { section: "model" }).catch(() => {}) }, "Open settings")] },
-      ];
+        { done: keyed, title: "Add AI scores (optional)", text: "Scan scores every listing on a search and says why, and Analyze reads one listing in full. Use any AI service you have a key for, or a free model on your own computer.", acts: [h("button", { class: "hm-btn", onclick: () => send("openOptions", { section: "model" }).catch(() => {}) }, "Open settings")] },
+      ].filter(Boolean);
       const n = steps.filter((s) => s.done).length;
       const show = !d.startHidden && n < steps.length;
       if (!show) {
@@ -234,11 +238,13 @@
     let refresh = async function () {
       const d = await chrome.storage.local.get({
         provider: "anthropic", oaiModel: "",
-        saved: {}, savedSearches: {}, listingMemory: {}, usage: { days: {} }, stats: {}, alertsAck: {}, startHidden: false, siteHealth: {}, marksBack: false, useAI: false, loadedAt: 0, checkEnd: null,
+        saved: {}, savedSearches: {}, listingMemory: {}, usage: { days: {} }, stats: {}, alertsAck: {}, startHidden: false, siteHealth: {}, marksBack: false, useAI: false, loadedAt: 0, checkEnd: null, finds: {},
       });
       // The API key stays in the background script; the page only learns whether there is one.
       d.hasKey = await send("getSettings").then((s) => !!s.hasKey).catch(() => false);
       d.blocked = await send("blockedSites").then((x) => (Array.isArray(x) ? x : [])).catch(() => []);
+      d.pinned = await send("isPinned").then((x) => (typeof x?.pinned === "boolean" ? x.pinned : null)).catch(() => null);
+      if (!d.finds || typeof d.finds !== "object") d.finds = {};
       D = d;
       const list = alertsOf(d.saved, d.savedSearches, d.alertsAck);
       lastAlerts = list;
@@ -281,7 +287,7 @@
         countTimer = setTimeout(() => count().catch(() => {}), 300);
       }
       if (c.alertsAck && Object.keys(c).length === 1) return;
-      if (!["saved", "savedSearches", "listingMemory", "usage", "stats", "startHidden", "provider", "anthropicKey", "oaiModel", "useAI", "checkEnd"].some((k) => c[k])) return;
+      if (!["saved", "savedSearches", "listingMemory", "usage", "stats", "startHidden", "provider", "anthropicKey", "oaiModel", "useAI", "checkEnd", "finds"].some((k) => c[k])) return;
       if (!isShown()) return void (stale = true);
       clearTimeout(timer);
       timer = setTimeout(() => refresh().then(seen).catch(() => {}), 400);

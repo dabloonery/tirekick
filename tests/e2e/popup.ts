@@ -1,0 +1,37 @@
+// The toolbar popup stays short (2026-12-08 review): empty sections are left out, each find is one line until you
+// press Edit, the newest five show with a link to the rest in a tab, and the workbench totals are a line each.
+import { start, EXT, sleep } from "./lib.ts";
+const { open, c } = await start();
+const ok = (n: string, v: boolean, why = "") => { console.log((v ? "PASS " : "FAIL ") + n + (v ? "" : ": " + why)); if (!v) Deno.exitCode = 1; };
+const NOW = Date.now(), DAY = 864e5;
+const o = await open(`chrome-extension://${EXT}/options/options.html`);
+const popup = async (seed: Record<string, unknown>) => {
+  await o.ev(`chrome.storage.local.clear().then(()=>chrome.storage.local.set(${JSON.stringify({ introDone: true, useSoldComps: false, ...seed })}))`);
+  const p = await open(`chrome-extension://${EXT}/hub/hub.html?popup`);
+  await c.send("Emulation.setDeviceMetricsOverride", { width: 400, height: 600, deviceScaleFactor: 1, mobile: false }, p.sessionId);
+  await sleep(1500);
+  return p;
+};
+const shown = (p: any, sel: string) => p.ev(`[...document.querySelectorAll(${JSON.stringify(sel)})].filter((e) => e.offsetParent).length`);
+
+// nothing kept yet
+let p = await popup({});
+ok("empty: Saved, Worth another look and At a glance are left out", (await shown(p, "#saved")) === 0 && !/At a glance|Worth another look/.test(await p.ev(`document.body.innerText`)), await p.ev(`document.body.innerText.slice(0, 300)`));
+const tab = await open(`chrome-extension://${EXT}/hub/hub.html`); await sleep(1500);
+ok("…the tab still shows them", (await shown(tab, "#saved")) === 1 && /At a glance/.test(await tab.ev(`document.body.innerText`)));
+tab.close(); p.close();
+
+// seven finds
+const finds: Record<string, unknown> = {};
+const names = ["Pentax K1000 with 50mm", "Herman Miller Aeron size B", "Game Boy Advance SP AGS-101", "Canon AE-1 Program", "Weber Spirit II grill", "Bose QC35", "Kindle Paperwhite"];
+names.forEach((t, i) => (finds["fr" + i] = { t, a0: NOW - i * DAY, ask: 60 + i * 20, ...([{ st: "bought", paid: 40 }, { st: "listed", paid: 150, lp: 420 }, { st: "sold", paid: 45, out: 120 }][i] || {}) }));
+p = await popup({ finds });
+ok("finds: the newest five, one line each, with a link to all of them", (await p.ev(`document.querySelectorAll('#bench .find').length`)) === 5 && (await shown(p, "#bench .fx")) === 0 && /All 7 finds/.test(await p.ev(`document.querySelector('.bench-more')?.textContent || ''`)));
+ok("…the totals are a line each", (await p.ev(`document.querySelectorAll('#bench-sum span').length`)) === 3, await p.ev(`document.getElementById('bench-sum').innerText`));
+await p.ev(`document.querySelector('#bench button.edit').click()`); await sleep(400);
+ok("Edit opens that find's boxes and keeps focus on its button", (await shown(p, "#bench .fx")) === 1 && (await p.ev(`document.activeElement.getAttribute('aria-expanded')`)) === "true");
+await p.ev(`document.querySelector('#bench button.edit').click()`); await sleep(400);
+ok("…Done folds them again", (await shown(p, "#bench .fx")) === 0);
+const full = await open(`chrome-extension://${EXT}/hub/hub.html`); await sleep(1500);
+ok("the tab shows every find with its boxes and no Edit", (await full.ev(`document.querySelectorAll('#bench .find').length`)) === 7 && (await shown(full, "#bench .fx")) === 7 && (await full.ev(`document.querySelectorAll('#bench button.edit').length`)) === 0);
+c.close();

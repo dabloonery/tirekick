@@ -166,7 +166,9 @@
               : h("div", { class: `hm-alert${a.isNew ? " new" : ""}` }, h("span", { class: "hm-tag" }, a.isNew ? "New" : "At your price"), h("div", { class: "t" }, link(searchUrl(D.savedSearches[a.key] || {}), `“${a.title}”`), h("small", {}, `${plural(a.n, "listing")} at your ${money(a.deal)} when you last looked, ${ago(a.when)}`)))
           )
         : [h("div", { class: "hm-empty", title: "Checked when those listings are on your screen, never in the background" }, "Nothing new. Saved listings that get cheaper, and saved searches with a great find or listings at your price, show up here.")];
-      return h("section", { class: "hm-sec" }, h("h3", {}, "Worth another look"), h("div", { class: "hm-alerts" }, rows), checkButton(D));
+      // empty and nothing to check: the popup leaves it out (hub.html .is-empty); the panel and the tab show it
+      const check = checkButton(D);
+      return h("section", { class: `hm-sec${!list.length && !check ? " is-empty" : ""}` }, h("h3", {}, "Worth another look"), h("div", { class: "hm-alerts" }, rows), check);
     }
 
     function numbers(d) {
@@ -182,7 +184,8 @@
         ["At your price", atPrice, "across your saved searches, last time you looked"],
       ];
       const nodes = tiles.map(([label, value, note]) => h("button", { class: "hm-tile", onclick: () => go("saved"), title: "Open Saved" }, h("span", {}, label), h("b", {}, String(value)), note ? h("small", {}, note) : null));
-      return h("section", { class: "hm-sec" }, h("h3", {}, "At a glance"), h("div", { class: "hm-tiles" }, nodes));
+      const none = !savedRows.length && !searches.length;
+      return h("section", { class: `hm-sec${none ? " is-empty" : ""}` }, h("h3", {}, "At a glance"), h("div", { class: "hm-tiles" }, nodes));
     }
 
     function spend(d) {

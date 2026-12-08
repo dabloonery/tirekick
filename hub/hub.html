@@ -109,6 +109,10 @@
   .find[data-call="bought"] { --v:var(--accent, var(--ink)); } .find[data-call="listed"] { --v:var(--v-fair); } .find[data-call="sold"] { --v:var(--v-good); }
   .find .open { color:var(--muted); font-size:13px; white-space:nowrap; }
   .bench-sum { margin:0 0 4px; font-weight:600; }
+  .bench-sum span { display:block; }
+  .bench-more { margin:10px 0 0; font-size:14px; }
+  .find .pr { display:flex; flex-direction:column; align-items:flex-end; gap:4px; }
+  .find .pr button.edit { min-height:28px; padding:2px 10px; font:600 13px/1.2 var(--ui); }
   .bench-sum:empty { display:none; }
   /* a find just removed: a few seconds to take it back */
   .bench-undo { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:10px 0 0; color:var(--muted); font-size:13px; }
@@ -183,6 +187,9 @@
   html.popup .legal { margin-top:22px; }
   .tab-link { display:none; }
   html.popup .tab-link { display:inline; }
+  /* empty sections take more room than the tools in the popup (2026-12-08 review): they show only in the tab */
+  html.popup :is(#saved, .hm-sec).is-empty { display:none; }
+  html.popup .find { padding:8px 0; }
   /* the Sell section in the popup: folded to its heading until opened (remembered), so the workbench stays near */
   html.popup #sell .fold { all:unset; cursor:pointer; display:flex; align-items:center; gap:8px; width:100%; }
   html.popup #sell .fold::after { content:""; width:8px; height:8px; margin-left:auto; border:solid var(--muted); border-width:0 2px 2px 0; transform:rotate(45deg); }

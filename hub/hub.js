@@ -460,6 +460,8 @@
   });
 
   const benchBody = $("#bench-body");
+  const openFinds = new Set(); // finds whose boxes are open in the popup
+  const POPUP_FINDS = 5; // the popup shows the newest few; the tab has them all
   // One find: its call (Buy, Offer or Pass) while you weigh it up, then Bought, Listed and Sold with what you paid,
   // the price it's listed at and what it sold for, and the profit (TKShared.findProfit). Something of your own has
   // nothing paid: it shows what it brings in after fees instead (TKShared.findNet). Every box is kept when you leave
@@ -534,15 +536,25 @@
         : f ? `${f.maxPay > 0 ? `Pay up to ${money(f.maxPay)}` : `No price leaves ${money(profit)}`} · ${typical}` : "No typical price: press it to look it up again.";
     const shown = st === "sold" ? r.out : st === "listed" ? r.lp : st === "bought" ? r.paid : r.ask;
     const link = r.k && r.u ? h("a", { href: S.safeUrl(r.u, S.itemUrl(r.k)), target: "_blank", rel: "noopener", class: "open" }, `${siteName(r.k)} ↗`) : null;
+    // In the popup a find is one line (its call, name and price) until you open its boxes with Edit, so five finds
+    // don't make the popup thousands of pixels tall (2026-12-08 review). The tab always shows them.
+    const fxId = `fx-${k}`;
+    const isOpen = !isPopup || openFinds.has(k);
+    const toggle = isPopup ? h("button", { type: "button", class: "edit", "aria-expanded": String(isOpen), "aria-controls": fxId, "aria-label": `Edit ${name}` }, isOpen ? "Done" : "Edit") : null;
+    toggle?.addEventListener("click", () => {
+      openFinds.has(k) ? openFinds.delete(k) : openFinds.add(k);
+      drawBench();
+      $(`#${CSS.escape(fxId)}`)?.closest(".find")?.querySelector("button.edit")?.focus({ preventScroll: true });
+    });
     return h(
       "div",
-      { class: "find", "data-call": st || f?.call || "" },
+      { class: `find${isOpen ? " open" : ""}`, "data-call": st || f?.call || "" },
       h("span", { class: "call" }, st ? STATE_WORD[st] : f?.call ? f.word : "No price"),
       h("div", { class: "ft" }, again, link ? [" ", link] : null, h("small", {}, line)),
-      Number.isFinite(shown) ? h("div", { class: "pr" }, money(shown)) : h("span", {}),
+      h("div", { class: "pr" }, Number.isFinite(shown) ? money(shown) : null, toggle),
       h(
         "div",
-        { class: "fx" },
+        { class: "fx", id: fxId, ...(!isOpen && { hidden: true }) },
         stateIn,
         st ? h("label", {}, "Paid $", paidIn) : h("label", {}, "Asking $", askIn),
         st === "listed" ? h("label", {}, "Listed at $", lpIn) : null,
@@ -596,8 +608,14 @@
     ].filter(Boolean);
     // at the cap a new find drops the oldest one you're only weighing up (bought, listed and sold ones stay)
     if (list.length >= S.FIND_MAX) bits.push(`${list.length} finds is the most kept: a new one takes the place of the oldest you're only weighing up`);
-    benchSum.textContent = bits.join(" · ");
-    benchBody.replaceChildren(...list.map(([k, r]) => findRow(k, r)));
+    // one line each (sold, waiting, weighing up), not one long sentence (2026-12-08 review)
+    benchSum.replaceChildren(...bits.map((b) => h("span", {}, b)));
+    const shownList = isPopup ? list.slice(0, POPUP_FINDS) : list;
+    const more = list.length - shownList.length;
+    benchBody.replaceChildren(
+      ...shownList.map(([k, r]) => findRow(k, r)),
+      more > 0 ? h("p", { class: "bench-more" }, h("a", { href: "hub.html#bench", target: "_blank" }, `All ${list.length} finds, in a tab ↗`)) : null
+    );
     drawSaved(); // each saved listing says whether it's on the workbench
   };
   chrome.storage.local.get("finds").then(({ finds: f }) => {
@@ -625,6 +643,7 @@
     const items = Object.entries(saved).sort((a, b) => (b[1].a0 || 0) - (a[1].a0 || 0));
     const searches = Object.entries(savedSearches).sort((a, b) => (b[1].v || 0) - (a[1].v || 0));
     const body = $("#saved-body");
+    $("#saved").classList.toggle("is-empty", !items.length && !searches.length);
     if (!items.length && !searches.length) {
       return body.replaceChildren(h("p", { class: "empty" }, `Nothing saved yet. On ${sites.map((s) => s.name).join(" or ")}, hover a card and press Save, or use Save search in the panel.`));
     }

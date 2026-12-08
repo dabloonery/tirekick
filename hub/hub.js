@@ -249,7 +249,7 @@
     if (!find) return;
     if (!(ask >= 0)) delete find.ask;
     try {
-      await edit({ set: { [was ? was[0] : S.newFindKey()]: find }, cap: { max: S.FIND_MAX, by: "a0" } });
+      await edit({ set: { [was ? was[0] : S.newFindKey()]: find }, cap: { max: S.FIND_MAX, by: "a0", keep: "st" } });
       keptEl.textContent = was ? "Updated on the workbench" : "Added to the workbench";
     } catch (e) {
       keptEl.textContent = e.message;
@@ -319,7 +319,7 @@
       if (!find) return;
       if (!(pl.floor?.price > 0)) delete find.lo;
       try {
-        await edit({ set: { [was ? was[0] : S.newFindKey()]: find }, cap: { max: S.FIND_MAX, by: "a0" } });
+        await edit({ set: { [was ? was[0] : S.newFindKey()]: find }, cap: { max: S.FIND_MAX, by: "a0", keep: "st" } });
         keptSay.textContent = was ? "Updated on the workbench" : "Added to the workbench, as Listed";
       } catch (e) {
         keptSay.textContent = e.message;
@@ -564,7 +564,7 @@
     back.addEventListener("click", () => {
       clearTimeout(undoTimer);
       undoEl.hidden = true;
-      edit({ set: { [k]: r }, cap: { max: S.FIND_MAX, by: "a0" } }).catch(() => {});
+      edit({ set: { [k]: r }, cap: { max: S.FIND_MAX, by: "a0", keep: "st" } }).catch(() => {});
     });
     undoEl.replaceChildren(h("span", {}, `Removed \u201c${r.t.slice(0, 60)}\u201d from the workbench.`), back);
     undoEl.hidden = false;
@@ -594,6 +594,8 @@
       waiting ? `${waiting} ${t.held && t.listed ? "bought or listed" : t.listed ? "listed" : "bought"} and not sold yet${waitBits.length ? `: ${waitBits.join(", ")}` : ""}${t.listed ? " at their prices" : " at typical prices"}` : null,
       t.weighing ? `${t.weighing} you're weighing up` : null,
     ].filter(Boolean);
+    // at the cap a new find drops the oldest one you're only weighing up (bought, listed and sold ones stay)
+    if (list.length >= S.FIND_MAX) bits.push(`${list.length} finds is the most kept: a new one takes the place of the oldest you're only weighing up`);
     benchSum.textContent = bits.join(" · ");
     benchBody.replaceChildren(...list.map(([k, r]) => findRow(k, r)));
     drawSaved(); // each saved listing says whether it's on the workbench
@@ -632,7 +634,7 @@
     const toBench = (k, r) => {
       const ref = S.savedSold(k, {}, r);
       const find = S.cleanFind({ t: r.t || siteName(k), ask: r.p, parts: r.parts, note: r.note, ...(ref && { sold: ref.sold, ship: ref.ship, sa: ref.at || Date.now() }), k, u: r.u, a0: Date.now() });
-      if (find) edit({ set: { [S.newFindKey()]: find }, cap: { max: S.FIND_MAX, by: "a0" } }).catch(() => {});
+      if (find) edit({ set: { [S.newFindKey()]: find }, cap: { max: S.FIND_MAX, by: "a0", keep: "st" } }).catch(() => {});
     };
     const listRows = items.map(([k, r]) => {
       const cheaper = S.dropped(r);

@@ -142,6 +142,11 @@ test("applyEdit: changes to a shared record, described rather than written whole
   const many = Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`k${i}`, { a: i }]));
   assert.deepEqual(Object.keys(S.applyEdit(many, { cap: { max: 3, by: "a" } }, now)), ["k7", "k8", "k9"], "keeps the newest");
   assert.deepEqual(Object.keys(S.applyEdit({ old: { at: now - 100 }, young: { at: now - 5 } }, { cap: { max: 9, by: "at", maxAge: 50 } }, now)), ["young"]);
+  // finds: one with a step (bought, listed, sold) is never dropped to make room, however old
+  const finds = { f1: { a0: 1, st: "sold" }, f2: { a0: 2 }, f3: { a0: 3, st: "bought" }, f4: { a0: 4 }, f5: { a0: 5 } };
+  assert.deepEqual(Object.keys(S.applyEdit(finds, { cap: { max: 4, by: "a0", keep: "st" } }, now)).sort(), ["f1", "f3", "f4", "f5"], "the oldest unkept one goes, not the sold one");
+  assert.deepEqual(Object.keys(S.applyEdit(finds, { cap: { max: 2, by: "a0", keep: "st" } }, now)).sort(), ["f1", "f3"], "kept ones fill it: every other goes");
+  assert.deepEqual(Object.keys(S.applyEdit(finds, { cap: { max: 1, by: "a0", keep: "st" } }, now)).sort(), ["f1", "f3"], "more kept than max: none of them goes");
   assert.deepEqual(S.applyEdit(null, { set: { x: 1 } }, now), { x: 1 }, "nothing stored yet");
   assert.deepEqual(S.applyEdit(["junk"], {}, now), {}, "something that isn't a record is replaced");
 });

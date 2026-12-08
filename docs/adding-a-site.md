@@ -55,4 +55,4 @@ Add the site's function to each per-site map (they are next to each other and sa
 
 ## 6. Everywhere it shows
 
-Saved, Home, the hub's search buttons and "Try on …" read the table already. Update the README, `store/PRIVACY.md` (what is read on the new site), `store/LISTING.md` (the permission and why) and `docs/ux-spec.md`.
+Saved, Home, the hub's search buttons (and, for an opt-in store that's off, its "+ Name" button there that asks for access and turns it on) and "Try on …" read the table already. Update the README, `store/PRIVACY.md` (what is read on the new site), `store/LISTING.md` (the permission and why) and `docs/ux-spec.md`.

@@ -21,6 +21,16 @@ ok("empty: Saved, Worth another look and At a glance are left out", (await shown
 const steps = await p.ev(`[...document.querySelectorAll('.hm-steps li')].map((li) => li.querySelector('b').textContent + (li.classList.contains('done') ? ' (done)' : ''))`);
 // the pin step is ticked where the browser already shows the icon (it does on GitHub's runner), so only its title counts
 ok("a first run points sellers somewhere: pin the icon and Price something to sell", steps.some((t: string) => t.startsWith("Pin Tirekick to your toolbar")) && steps.includes("Price something to sell"), JSON.stringify(steps));
+// an opt-in store that's off is offered where you'd search, not only in settings
+ok("Craigslist is offered beside the search buttons while it's off", (await p.ev(`document.getElementById('add-cl')?.textContent || ''`)) === "+ Craigslist", await p.ev(`document.querySelector('.sites').innerText`));
+await p.ev(`chrome.permissions.request = () => Promise.resolve(false)`);
+await p.ev(`document.getElementById('add-cl').click()`); await sleep(500);
+ok("…refused: it stays off and says so", (await o.ev(`chrome.storage.local.get('onCraigslist')`)).onCraigslist !== true && /Craigslist stays off/.test(await p.ev(`document.getElementById('answer').innerText`)));
+await p.ev(`chrome.permissions.request = () => Promise.resolve(true)`);
+await p.ev(`document.getElementById('add-cl').click()`); await sleep(800);
+ok("…allowed: it's on, with its own search button and no + button", (await o.ev(`chrome.storage.local.get('onCraigslist')`)).onCraigslist === true && /Search Craigslist/.test(await p.ev(`document.querySelector('.sites').innerText`)) && !(await p.ev(`!!document.getElementById('add-cl')`)), await p.ev(`document.querySelector('.sites').innerText`));
+await o.ev(`chrome.storage.local.set({onCraigslist:false})`); await sleep(500);
+ok("…turned off in settings: the + button comes back", await p.ev(`!!document.getElementById('add-cl')`));
 const tab = await open(`chrome-extension://${EXT}/hub/hub.html`); await sleep(1500);
 ok("…the tab still shows them", (await shown(tab, "#saved")) === 1 && /At a glance/.test(await tab.ev(`document.body.innerText`)));
 tab.close(); p.close();

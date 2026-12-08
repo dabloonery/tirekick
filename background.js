@@ -1277,7 +1277,7 @@ const needsAI = (fn) => async (payload, sender) => {
   if (await firefoxSaysNo()) throw new Error(NO_CONSENT);
   return fn(payload, sender);
 };
-const HANDLERS = { storeEdit, soldSlot, rankBatch: needsAI(rankBatch), analyzeListing: needsAI(analyzeListing), suggestSearches: needsAI(suggestSearches), checkPhoto: needsAI(checkPhoto), nameItem: needsAI(nameItem), checkDetails: needsAI(checkDetails), photoHashes, fetchSoldHtml, soldWorkerBlocked, soldDone, getFont, openOptions, openHome, openTabs, blockedSites, checkSavedSearches, searchSettled, abort, panelTab, getSettings: getPageSettings };
+const HANDLERS = { storeEdit, soldSlot, rankBatch: needsAI(rankBatch), analyzeListing: needsAI(analyzeListing), suggestSearches: needsAI(suggestSearches), checkPhoto: needsAI(checkPhoto), nameItem: needsAI(nameItem), checkDetails: needsAI(checkDetails), photoHashes, fetchSoldHtml, soldWorkerBlocked, soldDone, getFont, openOptions, openHome, isPinned, openTabs, blockedSites, checkSavedSearches, searchSettled, abort, panelTab, getSettings: getPageSettings };
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   const handler = HANDLERS[msg?.type];
@@ -1567,6 +1567,14 @@ async function openHome({ q = "", sell } = {}) {
     return;
   }
   await chrome.tabs.create({ url });
+}
+
+// Whether Tirekick's icon is pinned to the toolbar, for Getting started (new extensions are hidden under the puzzle
+// piece until pinned, so someone who installed it to price their own things may never find the popup; 2026-11-28
+// audit item 8). null where the browser can't say (Firefox): the step is left out there.
+async function isPinned() {
+  const s = await chrome.action.getUserSettings?.().catch(() => null);
+  return typeof s?.isOnToolbar === "boolean" ? { pinned: s.isOnToolbar } : { pinned: null };
 }
 
 // Everywhere else the icon opens Tirekick's own page as a popup (manifest default_popup). On a store page

@@ -88,7 +88,7 @@ Every message names what happened and what to do; where the fix is somewhere els
 | Partial success | Status line | *Ranked 4 of 6 new listings…*; the ones not scored are offered again on the next Scan | Scan (Implemented) |
 | Nothing to scan here | Panel opens on **Home**; This page says *Nothing to scan on this page. Open a search, a category or a listing…* | Open a search |
 | Empty Saved | Saved | *Hover any card and press Save to keep it here, or save a search…* | — |
-| Empty Home | Home | Getting started (n of 4) and *Nothing new. Saved listings that get cheaper, and saved searches with listings at your price, show up here.* | The step's button |
+| Empty Home | Home | Getting started (n of 4, or 5 with "Pin Tirekick to your toolbar" where the browser can tell; one step is for sellers) and *Nothing new. Saved listings that get cheaper, and saved searches with listings at your price, show up here.* | The step's button |
 | eBay pushes back on sold lookups | Status / note | Sold prices pause for an hour; scans continue without them (Verified, `features.ts`) | — |
 | Extension updated under an open page | Status line | *Tirekick was updated. Reload this page to keep using it.* | **Reload the page** (Implemented) |
 | Photo can't be checked | Photo card | *Only listing photos from the stores Tirekick works on can be checked.* / *That photo is too large…* | — |

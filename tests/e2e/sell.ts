@@ -60,11 +60,15 @@ await sh(f, `r.querySelector('.sf-form button').click()`); await sleep(3000);
 const cells = await sh(f, `return [...r.querySelectorAll('.sf-cell')].map(c=>c.textContent)`);
 ok("Price it: List at and Sell fast from eBay sales", Array.isArray(cells) && cells.length === 2 && /List at\$\d+/.test(cells[0]) && /Sell fast\$\d+/.test(cells[1]), cells);
 const listAt = (cells[0] || "").match(/\$(\d+)/)?.[1];
+const fbNote = await sh(f, `return r.querySelector('.sf-out').textContent`);
+ok("on Marketplace it's priced for local pickup: no eBay fee or shipping", /local pickup/.test(fbNote) && !/Prices include shipping/.test(fbNote) && !/% fees/.test(fbNote), fbNote);
+ok("no Buyer/Reseller switch on a sell form", await sh(f, `const m=r.querySelector('.modebar'); return !m || getComputedStyle(m).display==='none'`));
 await sh(f, `r.querySelector('.sf-cell button').click()`); await sleep(300);
 const box = await f.ev(`(()=>{const i=document.querySelectorAll('label input')[1]; return {v:i.value, heard:i.dataset.heard}})()`);
 ok("Use types the list price into the price box, and the page hears it", box.v === listAt && box.heard === listAt, { box, listAt });
 ok("…and says so", /in the price box/.test(await sh(f, `return r.querySelector('.sf-out [role=status]').textContent`)));
 const hint = await f.ev(`(()=>{const n=document.querySelector('.tirekick-sellhint'); return n && {after: n.previousElementSibling?.textContent, text:n.textContent}})()`);
+ok("the line has its own styles (orange buttons), on a page with no tags", await f.ev(`(()=>{const b=document.querySelector('.tirekick-sellhint button'); return !!document.getElementById('tirekick-styles') && b && getComputedStyle(b).borderRadius==='999px'})()`));
 ok("a line under the price box has List at and Sell fast", !!hint && /^Price/.test(hint.after) && /List at \$\d+/.test(hint.text) && /Sell fast \$\d+/.test(hint.text), hint);
 await f.ev(`document.querySelector('.tirekick-sellhint').querySelectorAll('button')[1].click()`); await sleep(200);
 const fast = (cells[1] || "").match(/\$(\d+)/)?.[1];
@@ -73,6 +77,9 @@ ok("its Sell fast button types that price instead", (await f.ev(`document.queryS
 await f.ev(`(()=>{const l=document.querySelectorAll('label')[1]; const n=l.cloneNode(true); document.querySelector('.tirekick-sellhint').remove(); l.replaceWith(n)})()`); await sleep(1600);
 ok("the line comes back when the page redraws its form", (await f.ev(`document.querySelectorAll('label')[1].nextElementSibling?.className`)) === "tirekick-sellhint");
 ok("nothing submitted the form", (await f.ev(`location.pathname`)) === "/marketplace/create/item");
+await sh(f, `r.querySelector('[data-act=help]').click()`); await sleep(200);
+const help = await sh(f, `return r.querySelector('.sf-out').textContent`);
+ok("? on a sell form explains the seller tools, not a search", /Price it/.test(help) && /Fill the form/.test(help) && !/Open a search/.test(help), help);
 
 // Step 2: Ship from (settings, Selling). Nothing offered without one; with one, a button types it into the location box.
 ok("no Ship from line without one in settings", await sh(f, `return r.querySelector('.sf-ship').hidden`));

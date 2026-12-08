@@ -195,8 +195,14 @@ price"); the category is a button (`categoryId`) with its path under it; each it
 `attributes.<Name>` showing its value; photos are background pictures (`uploader-thumbnails-ux__image`, small sizes,
 so the photo check asks for `$_57`); the description's box is hidden behind eBay's own editor, so Fill copies the
 description instead; there's no item location box on the form, so Ship from isn't offered on eBay. Model numbers
-like DVD-N501 count as numbers. Still to check: Marketplace's create page (the saved Marketplace page was Your
-listings, which now gets no buyer tools).
+like DVD-N501 count as numbers.
+
+Checked on Marketplace's real create page (2026-12-08): the seller note shows, no buyer tags, Price it works; the form
+has Title, Price, Category, Condition and Description, no location box, so Ship from isn't offered there either.
+Fixed after it: Marketplace is priced as a pickup sale (no eBay fee or shipping) in the panel and in Sell something's
+List on Marketplace plan; the line under the price box adds its own styles and goes below Facebook's clipping field
+boxes; no Buyer/Reseller switch on a sell form; ? explains the seller tools; when Price it disagrees with a Sell
+something plan for the same thing, the panel says why and offers the plan's price.
 
 ### What's new after an update
 

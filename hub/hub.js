@@ -310,14 +310,14 @@
     copyBtn.addEventListener("click", () => copyText(copyBtn, title));
     const keepBtn2 = h("button", { type: "button" }, "Add to workbench");
     const keptSay = h("span", { class: "hint", role: "status" });
-    const keepListed = async () => {
-      const m = p.broken ? { median: market.parts.median, ship: market.parts.ship ?? market.ship, n: market.parts.n, confidence: "rough" } : TKRules.forVariant(market, { title: q });
+    const keepListed = async (pl = p) => {
+      const m = pl.broken ? { median: market.parts.median, ship: market.parts.ship ?? market.ship, n: market.parts.n, confidence: "rough" } : TKRules.forVariant(market, { title: q });
       const was = Object.entries(finds).find(([, r]) => r.t.toLowerCase() === q.toLowerCase());
       // Listed at the list price, with the sell-fast and lowest prices; what you paid only if you said (your own
       // things have none, and show what they bring in instead of a profit)
-      const find = S.cleanFind({ ...(was ? was[1] : {}), t: q, st: "listed", paid: paid ?? was?.[1].paid ?? null, lt: was?.[1].lt || Date.now(), lp: p.listAt.price, fp: p.fast.price, lo: p.floor?.price ?? null, lc: p.local, sold: m.median, ship: p.local ? 0 : m.ship, sa: Date.now(), n: m.n, r: m.confidence === "rough", a0: was?.[1].a0 || Date.now() });
+      const find = S.cleanFind({ ...(was ? was[1] : {}), t: q, st: "listed", paid: paid ?? was?.[1].paid ?? null, lt: was?.[1].lt || Date.now(), lp: pl.listAt.price, fp: pl.fast.price, lo: pl.floor?.price ?? null, lc: pl.local, sold: m.median, ship: pl.local ? 0 : m.ship, sa: Date.now(), n: m.n, r: m.confidence === "rough", a0: was?.[1].a0 || Date.now() });
       if (!find) return;
-      if (!(p.floor?.price > 0)) delete find.lo;
+      if (!(pl.floor?.price > 0)) delete find.lo;
       try {
         await edit({ set: { [was ? was[0] : S.newFindKey()]: find }, cap: { max: S.FIND_MAX, by: "a0" } });
         keptSay.textContent = was ? "Updated on the workbench" : "Added to the workbench, as Listed";
@@ -325,14 +325,16 @@
         keptSay.textContent = e.message;
       }
     };
-    keepBtn2.addEventListener("click", keepListed);
+    keepBtn2.addEventListener("click", () => keepListed());
     // List it: the store's sell form opens, where the panel offers to fill in this title, the list price, a
     // description to finish and your ship-from (content/panel.js, "the store's sell form"). It goes on the workbench
     // as Listed too. The plan waits in this browser's storage for a day (sellDraft); nothing is sent anywhere.
-    const listOn = (name, url) =>
+    // Marketplace is a local sale: its plan is priced for pickup (no eBay fee, no shipping), whatever the tick box says.
+    const pickup = p.local ? p : TKRules.sellPrices(market, { title: q, feePct: lastFee, paid, profit, broken: sellBroken.checked, local: true }) || p;
+    const listOn = (name, url, plan = p) =>
       h("a", { class: "btn", href: url, target: "_blank", rel: "noopener", onclick: () => {
-        chrome.storage.local.set({ sellDraft: { t: title, lp: p.listAt.price, fp: p.fast.price, d: TKRules.sellDescription(title, { broken: !!p.broken, local: !!p.local }), at: Date.now() } }).catch(() => {});
-        keepListed();
+        chrome.storage.local.set({ sellDraft: { t: title, lp: plan.listAt.price, fp: plan.fast.price, d: TKRules.sellDescription(title, { broken: !!plan.broken, local: !!plan.local }), at: Date.now() } }).catch(() => {});
+        keepListed(plan);
       } }, `List on ${name}`);
     sellOut.replaceChildren(
       ...[
@@ -349,7 +351,7 @@
         h("p", {}, h("b", {}, "Where: "), where.why),
         h("div", { class: "sell-title" }, h("b", {}, "Title:"), h("code", {}, title), copyBtn),
         h("div", { class: "sell-tips" }, h("b", {}, "Photos and what to say:"), h("ul", {}, TKRules.sellTips(q).map((t) => h("li", {}, t)))),
-        h("div", { class: "acts" }, listOn("eBay", SELL_FORMS.ebay), listOn("Marketplace", SELL_FORMS.facebook), keepBtn2, keptSay),
+        h("div", { class: "acts" }, listOn("eBay", SELL_FORMS.ebay), listOn("Marketplace", SELL_FORMS.facebook, pickup), keepBtn2, keptSay),
       ].filter(Boolean)
     );
   };

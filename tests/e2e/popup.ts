@@ -19,7 +19,8 @@ const shown = (p: any, sel: string) => p.ev(`[...document.querySelectorAll(${JSO
 let p = await popup({});
 ok("empty: Saved, Worth another look and At a glance are left out", (await shown(p, "#saved")) === 0 && !/At a glance|Worth another look/.test(await p.ev(`document.body.innerText`)), await p.ev(`document.body.innerText.slice(0, 300)`));
 const steps = await p.ev(`[...document.querySelectorAll('.hm-steps li')].map((li) => li.querySelector('b').textContent + (li.classList.contains('done') ? ' (done)' : ''))`);
-ok("a first run points sellers somewhere: pin the icon and Price something to sell", steps.includes("Pin Tirekick to your toolbar") && steps.includes("Price something to sell"), JSON.stringify(steps));
+// the pin step is ticked where the browser already shows the icon (it does on GitHub's runner), so only its title counts
+ok("a first run points sellers somewhere: pin the icon and Price something to sell", steps.some((t: string) => t.startsWith("Pin Tirekick to your toolbar")) && steps.includes("Price something to sell"), JSON.stringify(steps));
 const tab = await open(`chrome-extension://${EXT}/hub/hub.html`); await sleep(1500);
 ok("…the tab still shows them", (await shown(tab, "#saved")) === 1 && /At a glance/.test(await tab.ev(`document.body.innerText`)));
 tab.close(); p.close();

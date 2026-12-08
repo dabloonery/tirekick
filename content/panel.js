@@ -270,7 +270,7 @@
     /* the store's sell form: the seller's note in place of the buyer's tools */
     .sell-note { display:none; }
     .wrap[data-page="sell"] .sell-note { display:grid; gap:8px; }
-    .wrap[data-page="sell"] .controls > :not(.sell-note), .wrap[data-page="sell"] .view-page > :not(.controls) { display:none !important; }
+    .wrap[data-page="sell"] .controls > :not(.sell-note), .wrap[data-page="sell"] .view-page > :not(.controls), .wrap[data-page="sell"] .modebar { display:none !important; }
     .sell-note p { margin:0; }
     .sell-note > button { justify-self:start; }
     .sf-form { display:flex; gap:6px; }
@@ -1485,7 +1485,15 @@
     send("openHome", { sell: $(".sf-q").value.trim() || TK.titleToQuery(TK.sellTitle()) }).catch((e) => setStatus(e.message));
   });
   $('[data-act="help"]').addEventListener("click", () => {
-    if (TK.pageType() === "other" || TK.pageType() === "sell") {
+    if (TK.pageType() === "sell") {
+      setView("page");
+      return $(".sf-out").replaceChildren(h("div", { class: "mnote", role: "status" },
+        h("b", {}, "On a sell form: "),
+        `Price it looks up what it sold for on eBay and puts List at and Sell fast beside the price box${TK.currentSite() === "facebook" ? ", priced for local pickup (no fees or shipping)" : ""}; Use types one in. `,
+        "Check what the store filled in compares the form's details with your title. ",
+        "List on eBay or Marketplace in Sell something, on Tirekick's page, plans the sale first, and Fill the form puts it in here. Nothing is ever posted for you."));
+    }
+    if (TK.pageType() === "other") {
       const names = TKSites.inUse(cfg || {}).map((s) => s.name); // Craigslist too, once it's on
       return setStatus(`Open a search on ${names.length > 1 ? `${names.slice(0, -1).join(", ")} or ${names.at(-1)}` : names[0]} to try it. Your saved listings and searches are under Saved, and what changed is on Home.`);
     }
@@ -5154,8 +5162,12 @@
   // the description and location only go in empty boxes, so nothing you wrote is lost. Kept for a day.
   const sfDraftBox = $(".sf-draft");
   let sfDraft = null;
+  let sfPlan = null; // { t, lp, fp } of the last plan waiting or filled in (sfPlanNote)
   const SF_DRAFT_MS = 24 * 3600e3;
-  const sfReadDraft = (d) => (sfDraft = d && typeof d.t === "string" && d.lp > 0 && Date.now() - (d.at || 0) < SF_DRAFT_MS ? d : null);
+  const sfReadDraft = (d) => {
+    sfDraft = d && typeof d.t === "string" && d.lp > 0 && Date.now() - (d.at || 0) < SF_DRAFT_MS ? d : null;
+    if (sfDraft) sfPlan = { t: sfDraft.t, lp: sfDraft.lp, fp: sfDraft.fp };
+  };
   chrome.storage.local.get("sellDraft").then(({ sellDraft }) => sfReadDraft(sellDraft)).catch(() => {});
   onChrome(chrome.storage.onChanged, (c) => alive() && c.sellDraft && sfReadDraft(c.sellDraft.newValue));
   const sfDraftTick = () => {
@@ -5282,14 +5294,33 @@
     if (!sfLook || TK.pageType() !== "sell") return sfDropHint();
     const box = sfPriceBox();
     if (!box) return sfDropHint();
-    const after = box.closest("label") || box;
+    // Below the whole field, not inside it: Facebook wraps its label in boxes of a fixed height that cut off
+    // anything put in them, so climb out of wrappers that hold only the field, and out of short clipping boxes.
+    let after = box.closest("label") || box;
+    for (let i = 0; i < 5; i++) {
+      const up = after.parentElement;
+      if (!up || up === document.body || up.matches("form")) break;
+      const cs = getComputedStyle(up);
+      if (up.children.length === 1 || (cs.overflow !== "visible" && up.getBoundingClientRect().height < 120)) after = up;
+      else break;
+    }
     if (sfHint?.isConnected && sfHint.previousElementSibling === after) return;
     sfDropHint();
+    ensureStickerStyles(); // the line's own styles (on a sell form no tags are put on, so nothing else adds them)
     const { listAt, fast } = sfLook.prices;
     const say = h("span", { class: "tk-said", role: "status" });
     const use = (label, x) => h("button", { type: "button", onclick: () => sfUse(x.price, (t) => (say.textContent = t)) }, `${label} ${money(x.price)}`);
     sfHint = h("div", { class: "tirekick-sellhint" }, h("b", {}, "Tirekick"), h("span", {}, `From eBay sales of \u201c${sfLook.q}\u201d:`), use("List at", listAt), use("Sell fast", fast), say);
     after.after(sfHint);
+  };
+  const sfLocal = () => TK.currentSite() === "facebook";
+  // A plan from Sell something counts what you paid, a broken one and pickup, which the words alone can't: when
+  // Price it gives other numbers for the same thing, say which is which instead of leaving two answers.
+  const sfPlanNote = (q, prices) => {
+    const pl = sfPlan;
+    if (!pl || pl.t.toLowerCase() !== q.toLowerCase() || pl.lp === prices.listAt.price) return null;
+    return h("div", { class: "mnote" }, `Your plan from Sell something lists it at ${money(pl.lp)}: it counted what you said there (what you paid, broken, pickup). These are from the words alone. `,
+      h("button", { type: "button", class: "ghost", onclick: () => sfUse(pl.lp, (t) => (sfOut.lastElementChild.textContent = t)) }, `Use ${money(pl.lp)}`));
   };
   const sfPriceIt = async () => {
     const q = sfQ.value.trim() || TK.titleToQuery(TK.sellTitle());
@@ -5304,7 +5335,9 @@
       bump("soldLookups");
       const market = (await soldMarket(q, "used")) || (await soldMarket(q, "any"));
       if (epoch !== pageEpoch) return;
-      const prices = market && TKRules.sellPrices({ ...market, query: market.query || q }, { title: q, feePct: cfg.feePct ?? 13.6, profit: cfg.flipProfit ?? 20 });
+      // Marketplace is a local sale: no eBay fee and no shipping in what you ask or keep (TKRules.sellPrices' pickup)
+      const local = sfLocal() || null;
+      const prices = market && TKRules.sellPrices({ ...market, query: market.query || q }, { title: q, feePct: cfg.feePct ?? 13.6, profit: cfg.flipProfit ?? 20, local });
       if (!prices) return sfOut.replaceChildren(h("div", { class: "mnote" }, `Not enough eBay sales of \u201c${q}\u201d to price it. Try fewer or more general words.`));
       sfLook = { q, prices };
       const say = h("div", { class: "mnote", role: "status" });
@@ -5312,7 +5345,8 @@
       const cell = (label, x, sub) => h("div", { class: "sf-cell" }, h("span", {}, label), h("b", {}, money(x.price)), h("span", {}, `${keepLine(x)}. ${sub}`), h("button", { type: "button", class: "ghost", onclick: () => sfUse(x.price, (t) => (say.textContent = t)) }, `Use ${money(x.price)}`));
       sfOut.replaceChildren(
         h("div", { class: "sf-grid" }, cell("List at", prices.listAt, "Room for offers."), cell("Sell fast", prices.fast, "Priced to go.")),
-        h("div", { class: "mnote" }, `${prices.basis}${prices.rough ? " Few sales: a rough guide." : ""} Prices include shipping, as sold prices do.`),
+        h("div", { class: "mnote" }, `${prices.basis}${prices.rough ? " Few sales: a rough guide." : ""}${prices.local ? "" : " Prices include shipping, as sold prices do."}`),
+        sfPlanNote(q, prices),
         say
       );
       sfPlaceHint();

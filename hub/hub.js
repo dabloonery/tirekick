@@ -70,10 +70,26 @@
   // ("Both" while there are two).
   const sitesBox = $(".sites");
   let sites = TKSites.inUse();
+  // An opt-in store that's off (Craigslist) gets a button here too, so it's offered where you'd use it rather than
+  // only in settings (2026-12-08). Its hosts stay optional: required ones would make Chrome turn Tirekick off for
+  // everyone on update until each person accepts a new warning (docs/adding-a-site.md). The click asks the browser
+  // for them first (no await before it, or Firefox drops the prompt), then turns the store on, as settings does.
+  const offSites = () => TKSites.all.filter((s) => s.setting && !sites.includes(s));
+  const turnOn = async (s) => {
+    const granted = await chrome.permissions.request({ origins: TKSites.originsOf(s) }).catch(() => false);
+    if (!granted) return say(`${s.name} stays off: the browser wasn't given access to it. You can turn it on later here or in settings.`);
+    await chrome.storage.local.set({ [s.setting]: true });
+    sites = TKSites.inUse({ ...Object.fromEntries(sites.filter((x) => x.setting).map((x) => [x.setting, true])), [s.setting]: true });
+    drawSites();
+    const q = qEl.value.trim();
+    say(`Tirekick works on ${s.name} now: the same price checks and scam marks on the searches and posts you open. Turn it off in settings (On the page).`);
+    if (q) chrome.tabs.create({ url: s.searchUrl(q) });
+  };
   const drawSites = () => {
     sitesBox.replaceChildren(
       ...sites.map((s) => h("a", { class: "btn", id: `on-${s.key}`, target: "_blank", rel: "noopener", href: s.home }, `Search ${s.name} \u2197`)),
-      h("button", { type: "button", id: "on-both" }, sites.length === 2 ? "Both" : "All")
+      h("button", { type: "button", id: "on-both" }, sites.length === 2 ? "Both" : "All"),
+      ...offSites().map((s) => h("button", { type: "button", class: "add-site", id: `add-${s.key}`, title: `Use Tirekick on ${s.name} too: your browser asks once to let it read ${s.name} pages`, onclick: () => turnOn(s) }, `+ ${s.name}`))
     );
     syncLinks();
   };
@@ -83,6 +99,11 @@
   };
   drawSites();
   chrome.storage.local.get(TKSites.all.map((s) => s.setting).filter(Boolean)).then((on) => (sites = TKSites.inUse(on)).length > 2 && drawSites());
+  // turned on or off in settings while this page is open
+  chrome.storage.onChanged.addListener((c) => {
+    if (!TKSites.all.some((s) => s.setting && c[s.setting])) return;
+    chrome.storage.local.get(TKSites.all.map((s) => s.setting).filter(Boolean)).then((on) => ((sites = TKSites.inUse(on)), drawSites()));
+  });
   qEl.addEventListener("input", syncLinks);
   sitesBox.addEventListener("click", (e) => {
     if (!e.target.closest("#on-both")) return;

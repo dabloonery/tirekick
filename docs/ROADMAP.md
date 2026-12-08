@@ -1102,6 +1102,13 @@ escrow or a payment guarantee, gift cards and overpaid checks are Likely scam ("
 first is a "Money first?" chip, and a sign right after "no"/"not" doesn't count. The AI's scam rule says the same.
 The hub's Search buttons include it once on (www.craigslist.org, which sends you to your nearest city).
 
+Offered where it's used (2026-12-08; dabloonery asked whether it needs to be a settings switch while nobody uses it
+yet): it stays opt in, because required hosts would make Chrome turn Tirekick off for every 0.58.0 user on update
+until each accepts a new warning, and broad hosts nobody asked for weigh on store review. But it's no longer only in
+settings: while it's off, Tirekick's page and popup show a **+ Craigslist** button beside the Search buttons that
+asks the browser in the click and turns it on (and searches it, with words typed); updaters also get it on the What's
+new card. Any future opt-in store (a `setting` in lib/sites.js) gets the same button with no extra code.
+
 Real saved pages (an Albuquerque electronics search and a post, trimmed by `tests/helpers/trim-page.py craigslist`)
 are `tests/fixtures/craigslist-*-real.html`; the hand-made ones stay for the older layouts and the scam signs. Left: no page test of the panel on Craigslist, since e2e can't grant an
 optional host; remembering the last city for the hub's search.

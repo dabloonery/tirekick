@@ -28,6 +28,7 @@ and briefs for new features. Voice, the rename plan and the security review are 
   - [Brief 11: Side panel mode](#brief-11-side-panel-mode) (idea from the 2026-10-15 UI audit)
   - [Brief 12: Choose what Tirekick shows](#brief-12-choose-what-tirekick-shows) (2026-10-23: Without the AI, Scam check only, Everything; built 2026-10-23)
   - [Brief 13: Filters that set the store's own](#brief-13-filters-that-set-the-stores-own) (2026-10-23: price, condition and more set the store's filters; built, dabloonery to check on the real stores)
+  - [Brief 14: Recall check](#brief-14-recall-check) (2026-12-10: check CPSC's public recall list for baby gear and other risky things; plan)
 
 ---
 
@@ -786,6 +787,7 @@ The briefs (1 to 7 written 2026-10-14, 8 to 10 on 2026-10-15) are written so ano
 | 11 | [Side panel mode](#brief-11-side-panel-mode) | Medium | Nothing new; must keep the drawer for Vivaldi |
 | 12 | [Choose what Tirekick shows](#brief-12-choose-what-tirekick-shows) | Small to medium (3 PRs) | Nothing new; waits on dabloonery's answers |
 | 13 | [Filters that set the store's own](#brief-13-filters-that-set-the-stores-own) | Small to medium (3 PRs) | Nothing new |
+| 14 | [Recall check](#brief-14-recall-check) | Small to medium (2 PRs) | Nothing new; a check on 30 real titles first |
 
 Suggested order: 2 → 3 → 4 → 6 (export) → 5 (Craigslist first) → 1.
 
@@ -1735,3 +1737,59 @@ Small to medium. No new permission, nothing new read or sent, so `store/PRIVACY.
   shows settings already in an address, and a saved search reopens with them.
 - Tirekick's own filters behave as before, and filtered listings are still never sent to a model.
 - `deno task test` green, and dabloonery checks on the real stores in Vivaldi that each setting narrows the results.
+
+### Brief 14: Recall check
+
+Added 2026-12-10. dabloonery liked the idea on 2026-12-10 ("sounds great"). Plan only; nothing built.
+
+#### Why
+
+Secondhand baby gear, space heaters, dressers and kids' toys are where a recall matters most, and a listing never
+says it was recalled. The US Consumer Product Safety Commission (CPSC) keeps a free public recall database with a
+web service anyone can call, no key or account needed. A button that checks it answers a question the price
+check and scam marks can't: is this thing safe to buy at all?
+
+#### What it does
+
+- On a listing's own page, or a card's hover card, for things in recall-prone categories (a pure
+  `TKRules.recallProne(title)`: cribs, bassinets, strollers, car seats, high chairs, baby carriers, play yards,
+  dressers, space heaters, kids' toys, e-bikes, scooters and the like), a **Check recalls** button.
+- One press sends the search words (the same words as "Compare prices against", trimmed to the brand and model)
+  to `https://www.saferproducts.gov/RestWebServices/Recall?format=json&ProductName=<words>`. It shows up to three
+  matches: title, date, hazard and remedy, each linking to the recall notice through `TKShared.safeUrl`.
+  With no match it says "No CPSC recall found for these words" and never "Safe".
+- Results are cached a week per set of words in `soldCache`-style storage, so the same search costs nothing.
+- Also on Tirekick's own page (`hub/`), beside the look-up, and in Sell something (selling a recalled
+  item is often illegal, so the seller should know too).
+
+#### Ground rules and privacy
+
+- This adds a third place data goes besides the chosen AI and eBay's search. Only the search words go, only when
+  the person presses the button, and never in the background. Off until turned on in settings ("Check recalls on
+  baby gear and other risky things").
+- `https://www.saferproducts.gov/*` goes under `optional_host_permissions`, asked for when the setting is turned
+  on (it's also a "New in this version" feature with **Turn on**). No new required permission.
+- Update `store/PRIVACY.md`, `store/LISTING.md`, the security review and the README's Privacy section in the
+  same PR.
+
+#### Open questions (check before building)
+
+- Matching: CPSC's `ProductName` is a wildcard match, so "graco stroller" may miss or flood. Try 30 real titles
+  and pick the words that work (brand plus product type is the likely answer). Show "Possible match" wording.
+- Car seats are recalled by NHTSA, not CPSC. Check whether NHTSA's public recall API covers child seats by
+  brand and model; if so, add it as a second source in a later PR.
+- The phone web app: check whether saferproducts.gov allows cross-origin requests. If not, the phone gets a
+  link that opens CPSC's own search with the words filled in.
+- Timeouts: the service can be slow. Five seconds, then "CPSC didn't answer; try again".
+
+#### Size and files
+
+Small to medium, two PRs. 1: `content/rules.js` (`recallProne`, `recallWords`, unit tested), a `checkRecalls`
+handler in `background.js` (the fetch, cache and timeout), the setting in `options/`. 2: the button and results in
+`content/panel.js`, `hub/` and the phone app, with `tests/e2e/` against a fake recall server and an `ai-off.ts`
+check that nothing is sent with the setting off.
+
+#### Done when
+
+- `deno task test` green; the fake server shows nothing is sent until the button is pressed.
+- dabloonery checks one real recalled stroller or crib listing in Vivaldi.

@@ -8,7 +8,7 @@ add is under [addons.mozilla.org](#addonsmozillaorg-firefox) below); see the ROA
 
 - **Name:** Tirekick
 - **Summary** (132 characters at most; this is the manifest's description, checked by `deno task pack`):
-  Beta. Good price or scam? Price checks and scam warnings for secondhand marketplaces, starting with eBay and Facebook Marketplace.
+  Beta. Checks prices against recent eBay sales and points out likely scams on eBay, Facebook Marketplace and Craigslist.
 - **Category:** Shopping
 - **Language:** English
 - **Privacy policy URL:** https://tirekick.app/privacy.html (the site's copy of `store/PRIVACY.md`; `site/privacy.html` here and the tirekick-site repo)
@@ -19,32 +19,23 @@ add is under [addons.mozilla.org](#addonsmozillaorg-firefox) below); see the ROA
 
 Don't list AI services by name here: the store rejected 0.50.0 for keyword spam over that list (2026-10-16). The site and README can name them.
 
-**Beta:** Tirekick is new and still improving. If something looks wrong on a page, or a store changes and Tirekick stops reading it, write to support@tirekick.app.
+Tirekick is in beta. If it gets something wrong, or a store changes and Tirekick stops reading its pages, email support@tirekick.app and I'll take a look.
 
-**Kick the tires before you buy.** Is it a good price? Is it a scam?
+Tirekick helps with two questions when you shop secondhand: is this a fair price, and is it a scam? It works on eBay and Facebook Marketplace, and on Craigslist if you switch it on in settings.
 
-Tirekick looks over listings with you on secondhand marketplaces, where you already shop. It works on eBay and Facebook Marketplace, and on Craigslist if you turn it on in settings, with more stores to come. Every listing gets a small score dot, prices are checked against what similar items recently sold for, common scam patterns are pointed out, and it remembers what you've already seen.
+As you scroll a search, each listing gets a small colored dot. Once sold prices load, the cards say how far each one is above or below what the same thing recently sold for on eBay ("$53 below typical"). It marks the usual scam patterns: the same listing reposted under a new code, a code stuck onto the title, and sellers who ask you to message them off the site. It also notes price drops, listings you haven't seen yet and auctions about to end.
 
-Tirekick has optional AI features. The checks below work without them; turn on an AI only if you want scores and write-ups.
+Tirekick has optional AI features, but none of this needs them, or an account. Without the AI you can also:
+• Filter a search the way eBay does (dmg -case -game), by price, or down to just the broken ones
+• Save listings and searches, and see on the Home tab which ones got cheaper
+• Select a thing's name on any page, right-click, and look up what it sold for on eBay
+• Switch between Buyer and Reseller modes, and dock the panel left or right
 
-**Works without the AI, no account needed**
-• Scam marks: the same listing reposted under new codes, a code tacked onto the title, and "message me off the site" tricks
-• How far below or above the typical price each card is ("$53 below typical", from recent eBay sales) once sold prices are in, plus price drops, "new to you" and auctions ending soon
-• Filter a search the way eBay does (dmg -case -game), by price, or to just the broken ones
-• Save listings and searches; the Home tab shows what got cheaper
-• From any page: select a thing's name, right-click, "Look up": what it has sold for on eBay, and a search on eBay, Marketplace or both
-• Dock the panel left or right in three widths; Buyer and Reseller modes, each with its own tools
+If you want the AI, bring your own API key from a major AI service or point Tirekick at a model on your own computer. Then it can score every listing with a one-line reason, go through a single listing for red flags and suggest an offer and a message to send, and check the photos. In Reseller mode it guesses the likely fault, how hard it is to fix, and what's left after eBay fees. It can suggest search terms too, like the misspellings sellers make. With a small model, a scan of 50 listings usually costs less than a cent.
 
-**Optional: add an AI you choose** (with your own API key from a major AI service, or a model running on your own computer)
-• A score and verdict for every listing, one line on the price, and the reasons on hover
-• Analyze one listing: red flags, a fair offer and a ready-to-send message, plus a photo check
-• Selling things on? Reseller mode adds the likely fault, how hard it is to fix, parts, and the price gap after eBay fees
-• Search ideas: the misspellings sellers make, other model names, tighter or looser words
-• Optional: scan new listings automatically as a search page you're looking at loads them, up to your monthly budget
+Tirekick only looks at the page you have open, when you ask (or as a search loads, if you turn on automatic scanning). It doesn't browse or check prices in the background. What it keeps stays in your browser. The only things it sends go to the AI service you picked and to eBay's sold-listings search, and only after you press a button.
 
-**It only looks when you do.** Tirekick works on the page in front of you, when you ask (or, if you turn on automatic scanning, as the search you're looking at loads). Nothing browses or checks prices in the background. Everything it keeps stays in your browser, and the only things sent anywhere go to the AI service you picked and to eBay's own sold-listings search, because you pressed a button. Bring your own API key: a scan of 50 listings with a small model usually costs less than a cent.
-
-Scores, prices, price gaps and warnings are estimates to help you decide, not advice or a guarantee: a model can be wrong and sold prices are approximate, so check the listing and the seller yourself.
+Scores, prices and warnings are estimates, not advice. Models get things wrong and sold prices are approximate, so check the listing and the seller yourself.
 
 Not affiliated with or endorsed by eBay or Meta. eBay and Facebook are trademarks of their owners.
 
@@ -110,7 +101,7 @@ Checked before each upload: `tests/e2e/firefox.sh` passes (CI runs it), then the
   generated file is `manifest.json`, which `scripts/pack.mjs` writes from the folder's manifest (Firefox's background
   scripts and `browser_specific_settings` in place of Chrome's service worker); it's plain JSON.
 - **Name:** Tirekick. **Add-on URL:** `tirekick` (addons.mozilla.org/firefox/addon/tirekick).
-- **Summary** (250 characters at most; AMO fills it from the manifest's description, which is shorter): Beta. Good price or scam? Price checks and scam warnings for secondhand marketplaces, starting with eBay and Facebook Marketplace. The price checks and scam marks work without an AI; AI scores are optional, with your own key.
+- **Summary** (250 characters at most; AMO fills it from the manifest's description, which is shorter): Beta. Checks prices against recent eBay sales and points out likely scams on eBay, Facebook Marketplace and Craigslist. The price checks and scam marks work without an AI; AI scores are optional, with your own key.
 - **Description:** the Description above, as it is. AMO allows a little Markdown: the bold lines carry over.
 - **Experimental:** leave unticked; the description already starts with "Beta".
 - **Categories:** Shopping (the second choice, if asked: Search Tools).

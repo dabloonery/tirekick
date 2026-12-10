@@ -40,6 +40,7 @@ const manifest = JSON.parse(read("manifest.json"));
 // version_name ("0.59.0-dev") marks a build loaded from the folder; the store zip leaves it out, so the store shows
 // the plain version.
 if (manifest.version_name && !manifest.version_name.startsWith(manifest.version)) fail(`version_name ${manifest.version_name} doesn't start with the version ${manifest.version}`);
+if (manifest.name.length > 75) fail(`the name is ${manifest.name.length} characters; the Chrome Web Store allows 75`);
 if (manifest.description.length > 132) fail(`the description is ${manifest.description.length} characters; the Chrome Web Store allows 132`);
 for (const size of Object.keys(manifest.icons || {})) if (!files.includes(manifest.icons[size])) fail(`icon not found: ${manifest.icons[size]}`);
 for (const f of [manifest.background?.service_worker, manifest.options_ui?.page]) if (f && !files.includes(f)) fail(`not found: ${f}`);
@@ -91,6 +92,9 @@ const storeManifest = (browser) => {
     delete m.minimum_chrome_version;
     m.background = { scripts: [...imported, "background.js"] }; // an event page, in place of the worker
     m.browser_specific_settings = { gecko: GECKO };
+    // addons.mozilla.org allows 45 characters for the name, so the Firefox zip uses short_name ("Tirekick"),
+    // the name its listing already has.
+    if (m.name.length > 45) m.name = m.short_name;
   }
   return Buffer.from(`${JSON.stringify(m, null, 2)}\n`, "utf8");
 };

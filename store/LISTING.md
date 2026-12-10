@@ -6,7 +6,7 @@ add is under [addons.mozilla.org](#addonsmozillaorg-firefox) below); see the ROA
 
 ## Basics
 
-- **Name:** Tirekick
+- **Name** (the manifest's name; 75 characters at most): Tirekick: Spot Fair Prices, Scams and Flips Secondhand
 - **Summary** (132 characters at most; this is the manifest's description, checked by `deno task pack`):
   Beta. Checks prices against recent eBay sales and points out likely scams on eBay, Facebook Marketplace and Craigslist.
 - **Category:** Shopping

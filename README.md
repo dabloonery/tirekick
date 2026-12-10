@@ -1,6 +1,6 @@
 # Tirekick
 
-Kick the tires before you buy.
+Spot fair prices, scams and flips secondhand.
 
 > Want to help? [CONTRIBUTING.md](CONTRIBUTING.md) covers setup, the tests and the house rules. Agents: read
 > [AGENTS.md](AGENTS.md) first.

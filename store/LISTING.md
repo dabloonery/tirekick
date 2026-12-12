@@ -8,7 +8,7 @@ add is under [addons.mozilla.org](#addonsmozillaorg-firefox) below); see the ROA
 
 - **Name** (the manifest's name; 75 characters at most): Tirekick: Spot Fair Prices, Scams and Flips Secondhand
 - **Summary** (132 characters at most; this is the manifest's description, checked by `deno task pack`):
-  Beta. Checks prices against recent eBay sales and points out likely scams on eBay, Facebook Marketplace and Craigslist.
+  Checks prices against recent eBay sales and points out likely scams on eBay, Facebook Marketplace and Craigslist. Free, in beta.
 - **Category:** Shopping
 - **Language:** English
 - **Privacy policy URL:** https://tirekick.app/privacy.html (the site's copy of `store/PRIVACY.md`; `site/privacy.html` here and the tirekick-site repo)
@@ -19,9 +19,9 @@ add is under [addons.mozilla.org](#addonsmozillaorg-firefox) below); see the ROA
 
 Don't list AI services by name here: the store rejected 0.50.0 for keyword spam over that list (2026-10-16). The site and README can name them.
 
-Tirekick is in beta. If it gets something wrong, or a store changes and Tirekick stops reading its pages, email support@tirekick.app and I'll take a look.
-
 Tirekick helps with two questions when you shop secondhand: is this a fair price, and is it a scam? It works on eBay and Facebook Marketplace, and on Craigslist if you switch it on in settings.
+
+Tirekick is in beta. If it gets something wrong, or a store changes and Tirekick stops reading its pages, email support@tirekick.app and I'll take a look.
 
 As you scroll a search, each listing gets a small colored dot. Once sold prices load, the cards say how far each one is above or below what the same thing recently sold for on eBay ("$53 below typical"). It marks the usual scam patterns: the same listing reposted under a new code, a code stuck onto the title, and sellers who ask you to message them off the site. It also notes price drops, listings you haven't seen yet and auctions about to end.
 

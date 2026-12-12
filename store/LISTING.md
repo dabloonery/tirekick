@@ -8,7 +8,7 @@ add is under [addons.mozilla.org](#addonsmozillaorg-firefox) below); see the ROA
 
 - **Name** (the manifest's name; 75 characters at most): Tirekick: Spot Fair Prices, Scams and Flips Secondhand
 - **Summary** (132 characters at most; this is the manifest's description, checked by `deno task pack`):
-  Checks prices against recent eBay sales and points out likely scams on eBay, Facebook Marketplace and Craigslist. Free, in beta.
+  Checks prices against recent eBay sales and points out likely scams on eBay, Facebook Marketplace, and Craigslist. Free, in beta.
 - **Category:** Shopping
 - **Language:** English
 - **Privacy policy URL:** https://tirekick.app/privacy.html (the site's copy of `store/PRIVACY.md`; `site/privacy.html` here and the tirekick-site repo)

@@ -672,8 +672,7 @@
     // (TKShared.savedSold) and its parts and note, with the link back to it. Once there, it says so.
     const onBench = new Set(Object.values(finds).map((f) => f?.k).filter(Boolean));
     const toBench = (k, r) => {
-      const ref = S.savedSold(k, {}, r);
-      const find = S.cleanFind({ t: r.t || siteName(k), ask: r.p, parts: r.parts, note: r.note, ...(ref && { sold: ref.sold, ship: ref.ship, sa: ref.at || Date.now() }), k, u: r.u, a0: Date.now() });
+      const find = S.findFromSaved(k, r);
       if (find) edit({ set: { [S.newFindKey()]: find }, cap: { max: S.FIND_MAX, by: "a0", keep: "st" } }).catch(() => {});
     };
     const listRows = items.map(([k, r]) => {

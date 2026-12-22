@@ -180,7 +180,9 @@ Craigslist** button (your nearest city, as Craigslist picks it).
   with its asking price, parts, a note and the typical price it had then, and checks it again as you change them.
   Mark a find **Bought** (what you paid), **Listed** (the price it's listed at) and **Sold** (what it sold for) and the workbench keeps the profit, with
   totals over the top: sold and the profit made, bought and what's in them. A saved listing goes there with **To
-  workbench**, keeping its link. **Questions for the seller, and a safety checklist** under the flip check (and
+  workbench** (here, or under the listing in the panel's Saved in Reseller mode), keeping its link. There's one
+  workbench: the parts and note under a saved listing in the panel are the ones on its find, so a change in either
+  place shows in both. **Questions for the seller, and a safety checklist** under the flip check (and
   **Copy questions** on each find) are plain templates to copy into a message; your AI isn't used. Add a version word after the lookup ("lite",
   "2nd gen", "m2", "2017", "ti", "slim digital", "128gb", "verizon", "iii", "f/1.8", "psa 10") and it compares with sales of that version, without looking up again.
 - **Sell something** (Tirekick's own page): describe a thing you're selling ("iPhone 13 128GB unlocked") and it lists

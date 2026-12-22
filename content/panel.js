@@ -685,6 +685,8 @@
     .bench .b-parts { width:64px; }
     .bench .b-note { flex:1 1 180px; width:auto; }
     .bench output { color:var(--ink); font-weight:600; font-variant-numeric:tabular-nums; }
+    .bench .on-bench { font-size:12px; }
+    .bench .to-bench { min-height:28px; padding:5px 10px; font-size:13px; }
     .srow .down { color:var(--v-great); font-weight:600; }
     .sv-acts { margin:4px 0 10px; }
     .hidden-box { margin-top:12px; border-top:var(--bw) solid var(--rule); padding-top:4px; }
@@ -1901,9 +1903,11 @@
   let photoSeen = {}; // listing key -> { h: photo hash, f: photo file name, t: title, a: last seen } (photoTwins sites)
   let saved = {}; // key -> { t: title, u: url, img, p0: price when saved, a0: when, p: last price seen, a: last seen }
   let savedSearches = {}; // "site|query" -> { site, q, url, a0: when saved, v: last visit, n: listings then, fresh: new to you then }
+  let finds = {}; // the workbench (TKShared.cleanFind): where a saved listing's parts and note live, by its key (f.k)
   const dirtyMemory = new Set();
   const dirtyStems = new Set();
-  const memoryReady = chrome.storage.local.get(["listingMemory", "notInterested", "codeStems", "saved", "savedSearches", "photoSeen"]).then((v) => {
+  const memoryReady = chrome.storage.local.get(["listingMemory", "notInterested", "codeStems", "saved", "savedSearches", "photoSeen", "finds"]).then((v) => {
+    finds = v.finds || {};
     memory = v.listingMemory || {};
     codeStems = v.codeStems || {};
     photoSeen = v.photoSeen || {};
@@ -2565,14 +2569,23 @@
     return line ? h("div", { class: "spark" }, line) : null;
   };
   let hiddenOpen = false; // the folded "Hidden" section stays as you left it while the list redraws
-  // Reseller's workbench under a saved listing: what you paid for parts and a note, kept on the saved record
-  // (storeEdit patch, so another tab's price update doesn't undo them), and the net they leave at the sold median
-  // (TKShared.savedNet), worked out as you type. Saved when you leave the box or press Enter.
+  // Reseller's workbench under a saved listing. One workbench (2026-12-20 review): the parts and note are the ones on
+  // its find, the same record Tirekick's page shows, edited here with a storeEdit patch on finds (so another tab's
+  // change isn't undone). Not on the workbench yet: a To workbench button makes its find (TKShared.findFromSaved).
+  // The net at the sold median (TKShared.savedNet) is worked out as you type. Saved when you leave the box or press Enter.
   const bench = (k, r) => {
+    const on = TKShared.benchOf(k, finds);
+    if (!on) {
+      return h("div", { class: "bench" }, h("button", { class: "ghost to-bench", title: "Put it on the workbench (Tirekick's page) for parts, notes, and Bought and Sold", onclick: () => {
+        const f = TKShared.findFromSaved(k, r);
+        if (f) writeStored("finds", { set: { [TKShared.newFindKey()]: f }, cap: { max: TKShared.FIND_MAX, by: "a0", keep: "st" } }).then((next) => ((finds = next || finds), renderSaved())).catch(() => {});
+      } }, "To workbench"));
+    }
+    const [fk, fr] = on;
     const ref = TKShared.savedSold(k, scansCache || {}, r);
     const out = h("output", {});
-    const partsEl = h("input", { class: "b-parts", type: "number", min: "0", step: "any", inputmode: "decimal", value: Number.isFinite(r.parts) ? String(r.parts) : null, "aria-label": `Parts cost for ${(r.t || "this listing").slice(0, 60)}` });
-    const noteEl = h("input", { class: "b-note", type: "text", maxlength: String(TKShared.NOTE_MAX), placeholder: "Repair notes, fault…", value: r.note || null, "aria-label": `Notes for ${(r.t || "this listing").slice(0, 60)}` });
+    const partsEl = h("input", { class: "b-parts", type: "number", min: "0", step: "any", inputmode: "decimal", value: Number.isFinite(fr.parts) ? String(fr.parts) : null, "aria-label": `Parts cost for ${(r.t || "this listing").slice(0, 60)}` });
+    const noteEl = h("input", { class: "b-note", type: "text", maxlength: String(TKShared.NOTE_MAX), placeholder: "Repair notes, fault…", value: fr.note || null, "aria-label": `Notes for ${(r.t || "this listing").slice(0, 60)}` });
     const partsNow = () => (partsEl.value.trim() === "" ? null : Math.max(0, Number(partsEl.value)) || 0);
     const showNet = () => {
       const net = TKShared.savedNet({ ...r, parts: partsNow() ?? undefined }, ref, cfg.feePct ?? 13.6);
@@ -2582,8 +2595,8 @@
     const keep = () => {
       const parts = partsNow();
       const note = noteEl.value.trim().slice(0, TKShared.NOTE_MAX);
-      if (parts === (Number.isFinite(r.parts) ? r.parts : null) && note === (r.note || "")) return;
-      writeStored("saved", { patch: { [k]: { parts: parts ?? null, note } } }).catch(() => {});
+      if (parts === (Number.isFinite(fr.parts) ? fr.parts : null) && note === (fr.note || "")) return;
+      writeStored("finds", { patch: { [fk]: { parts: parts ?? null, note } } }).catch(() => {});
     };
     partsEl.addEventListener("input", showNet);
     for (const el of [partsEl, noteEl]) {
@@ -2591,7 +2604,7 @@
       el.addEventListener("keydown", (e) => e.key === "Enter" && el.blur());
     }
     showNet();
-    return h("div", { class: "bench" }, h("label", {}, "Parts $", partsEl), noteEl, out);
+    return h("div", { class: "bench" }, h("label", {}, "Parts $", partsEl), noteEl, out, h("span", { class: "on-bench", title: "The same parts and note show on the workbench, on Tirekick's page" }, "On the workbench"));
   };
   const renderSaved = () => {
     const items = Object.entries(saved).sort((a, b) => b[1].a0 - a[1].a0);
@@ -2629,7 +2642,7 @@
     // The same list as a spreadsheet, with prices seen and the latest score (TKShared.savedRows).
     const csv = h("button", {
       onclick: () => {
-        const rows = TKShared.savedRows(saved, scansCache || {}, { feePct: cfg.feePct ?? 13.6 });
+        const rows = TKShared.savedRows(saved, scansCache || {}, { feePct: cfg.feePct ?? 13.6, finds });
         const a = h("a", { href: URL.createObjectURL(new Blob([TKShared.toCsv(rows, TKShared.SAVED_COLUMNS)], { type: "text/csv;charset=utf-8" })), download: `tirekick-saved-${TKShared.localDay()}.csv` });
         a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 5000);
@@ -2732,7 +2745,8 @@
     if (TK.pageType() === "item") renderItemInfo();
   };
   onChrome(chrome.storage.onChanged, (changes) => {
-    if (!alive() || !(changes.saved || changes.savedSearches)) return;
+    if (!alive() || !(changes.saved || changes.savedSearches || changes.finds)) return;
+    if (changes.finds) finds = changes.finds.newValue || {};
     if (changes.saved) saved = changes.saved.newValue || {};
     if (changes.savedSearches) savedSearches = changes.savedSearches.newValue || {};
     afterSavedChange();

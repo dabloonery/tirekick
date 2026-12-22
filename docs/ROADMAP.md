@@ -77,8 +77,12 @@ Each step is its own PR, on Tirekick's own page (`hub/`), and the website says w
    Sold (what it sold for), the profit it made or should make (`TKShared.findProfit`: fees, 40 cents and the typical
    shipping kept with it) and totals over the list (`TKShared.benchTotals`). Saved listings on the page go onto the
    workbench with To workbench, keeping their price, parts, note, free typical price and link (`k`, `u`). Remove takes a find
-   off at once with Undo for ten seconds under the workbench (2026-11-28 audit). The panel's
-   own Saved tab keeps its parts-and-note bench as it was.
+   off at once with Undo for ten seconds under the workbench (2026-11-28 audit). One workbench since 2026-12-22 (the
+   2026-12-20 tester review found the panel's own Saved parts and notes drifting from the workbench's copy): in
+   Reseller mode the panel's Saved offers To workbench under a listing, and once it's there shows and edits its find's
+   parts and note (`TKShared.benchOf`, `findFromSaved`). Parts and notes an older version kept on saved listings move
+   onto the workbench on update (storage version 6) and on restore (`TKShared.moveBenchNotes`); the saved-listings CSV
+   reads them from the find. Test: `tests/e2e/bench.ts`.
 4. **Questions for the seller** (built 2026-11-17): under the flip check, questions to paste into a message (asked
    to fit the thing: power and a photo of it on for anything that plugs in, `TKRules.sellerQuestions`) and a safety
    checklist for you (`TKRules.SAFETY`), each with a copy button; each find has Copy questions. Templates only.

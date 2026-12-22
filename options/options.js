@@ -544,8 +544,8 @@ document.getElementById("backup").addEventListener("click", async () => {
 });
 // Saved listings as a spreadsheet: prices you've seen, and the latest score for each (TKShared.savedRows).
 document.getElementById("exportCsv").addEventListener("click", async () => {
-  const { saved = {}, scans = {}, feePct = 13.6 } = await chrome.storage.local.get(["saved", "scans", "feePct"]);
-  const rows = TKShared.savedRows(saved, scans, { feePct });
+  const { saved = {}, scans = {}, feePct = 13.6, finds = {} } = await chrome.storage.local.get(["saved", "scans", "feePct", "finds"]);
+  const rows = TKShared.savedRows(saved, scans, { feePct, finds });
   if (!rows.length) return note("No saved listings yet. Save one from a card or the panel first.");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([TKShared.toCsv(rows, TKShared.SAVED_COLUMNS)], { type: "text/csv;charset=utf-8" }));
@@ -582,6 +582,14 @@ document.getElementById("restoreFile").addEventListener("change", async (e) => {
   // Every record is cleaned first (TKShared.cleanBackup): a damaged or hand-edited file can't leave
   // something in storage that breaks the panel on every page.
   const { sets, dropped, links } = TKShared.cleanBackup(data);
+  // A backup from before one workbench (0.59.1) has parts and notes on saved listings: they go onto the workbench,
+  // as an update moves them (TKShared.moveBenchNotes). Finds already here win, as for every record.
+  if (sets.saved) {
+    const m = TKShared.moveBenchNotes(sets.saved, { ...(sets.finds || {}), ...(here.finds || {}) });
+    sets.saved = m.saved;
+    const fresh = Object.fromEntries(Object.entries(m.finds).filter(([k]) => !here.finds?.[k]));
+    if (Object.keys(fresh).length) sets.finds = fresh;
+  }
   const out = {};
   for (const [k, v] of Object.entries(sets)) {
     if (k === "usage") {

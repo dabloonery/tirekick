@@ -36,7 +36,7 @@ ok("it answers messages", (await o.ev(`browser.runtime.sendMessage({type:'blocke
 ok("eBay and Facebook can be read (host access granted)", (await o.ev(`browser.permissions.contains({origins:['https://www.ebay.com/*','https://www.facebook.com/*']})`)) === true);
 const cs = await o.ev(`browser.scripting.getRegisteredContentScripts().then((x) => x.flatMap((s) => s.matches))`);
 ok("the page scripts are registered for eBay and Facebook", cs.some((m: string) => m.includes("ebay")) && cs.some((m: string) => m.includes("facebook")), cs);
-await o.ev(`browser.storage.local.set({introDone:true, useSoldComps:true})`);
+await o.ev(`browser.storage.local.set({introDone:true, useSoldComps:true, soldAuto:true})`);
 
 // ---------- eBay search: the panel, tags and a real sold-price lookup ----------
 const p = await ff.open("https://www.ebay.com/sch/i.html?_nkw=pentax+k1000");

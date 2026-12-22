@@ -215,11 +215,11 @@
   // Shapes real model numbers take and the random codes don't (2026-12-20 tester review: "KitchenAid Artisan Stand
   // Mixer KSM150PS" and "Sony A7III" read as scam codes). The codes seen are a letter or two mixed with digits
   // ("M2465", "U2X503", "K7Q2", "K9F21"), or a word of the title cut short ("Peloton bike PELO77X").
-  // - A version in Roman numerals after the digits: "A7III", "RX100VII", "A7RIV", "A7RV".
+  // - A version in Roman numerals after the digits: "A7III", "RX100VII", "A7RIV" (II to VII, not a lone V).
   // - Two to four letters, three or more digits, then at most three letters and a digit: "KSM150PS", "DCD771C2",
   //   "WH1000XM", "CFI1015B". Not when the letters start another word of the title, as "PELO" does "Peloton".
   TK.modelShaped = (code, words = []) => {
-    if (/\d[A-Z]?(?:II|III|IV|V|VI|VII)$/.test(code)) return true;
+    if (/^[A-Z]{1,3}\d{1,4}[A-Z]?(?:II|III|IV|VI|VII)$/.test(code)) return true; // not a lone V: "Y8WV" is a code
     const m = code.match(/^([A-Z]{2,4})\d{3,}[A-Z]{0,3}\d?$/);
     if (!m) return false;
     const stem = m[1].toLowerCase();

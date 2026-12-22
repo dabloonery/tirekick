@@ -102,7 +102,7 @@ S1337". Tirekick watches for it:
   last in every sort, never a deal at your price. A scan spells it out for the model, which marks
   it Likely scam unless the code is the item's real model number (Pentax K1000, PS Vita PCH1001);
   then the chip and the graying go away. Codes shaped like real model numbers never get the chip: a Roman-numeral
-  version after the digits (Sony A7III, RX100VII) or two to four letters, three or more digits and a few letters
+  version after the digits (Sony A7III, RX100VII, II to VII) or two to four letters, three or more digits and a few letters
   (KitchenAid KSM150PS, DeWalt DCD771C2), unless the letters start another word of the title ("Peloton … PELO77X").
   Neither does a code that is the model number you searched for.
 - **Contact off the site**: in a title or on a listing, a disguised web address ("www . jmyzl . com", "remove the

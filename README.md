@@ -336,8 +336,11 @@ Filtered listings are never sent to a model, so filtering before a scan also mak
 **In the panel**:
 
 - **Typical price** (under the Scan button): the eBay sold-price lookup on its own, with
-  no model. A search you stay on looks it up by itself, once (at most four an hour that way, leaving the rest
-  for the button, and none for a day after eBay's browser check); the button is there for a search you change.
+  no model. eBay is asked only when you press it (or Scan, Analyze, Look up). With **Look up typical prices on
+  their own** turned on in settings (`soldAuto`, off by default since the 2026-12-20 review), a search you stay on
+  looks it up by itself, once (at most four an hour that way, leaving the rest for the button, and none for a day
+  after eBay's browser check), and an automatic scan asks eBay too; off, an automatic scan uses only prices already
+  looked up. A search opened by **Check my saved searches** counts as pressed.
   Prices already looked up for a search in the last day apply by themselves. eBay only shows sold listings when
   you're signed in, so a signed-out browser gets a **Sign in to eBay** note here instead (with a link to eBay's
   sign-in page), and Home shows the same until a lookup gets through again (`soldSignedOut`).

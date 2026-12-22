@@ -32,6 +32,10 @@ const DEFAULTS = {
   visionModel: "moondream",
   batchSize: 10,
   useSoldComps: true,
+  // Opt in (2026-12-20 blind review, dabloonery OK 2026-12-22): off, eBay is asked for sold prices only when you press a
+  // button (Typical price, Scan, Analyze, Look up, Price it). On, a search you stay on also gets its typical price by
+  // itself, once, through your eBay sign-in. A search opened by "Check my saved searches" counts as pressed.
+  soldAuto: false,
   lens: "use", // "use" (buy to use it yourself) or "project" (fix & flip)
   feePct: 13.6, // eBay fees as % of the sale, for flip margins
   flipProfit: 20, // the profit you want from a flip, for the flip check's "pay up to" on Tirekick's own page
@@ -1065,6 +1069,8 @@ async function getFont({ file }) {
 async function getPageSettings(_payload, sender) {
   const { anthropicKey, oaiKey, ...rest } = await getSettings();
   if (rest.paused && checkTabs.has(sender?.tab?.id)) rest.paused = false;
+  if (checkTabs.has(sender?.tab?.id)) rest.soldAuto = true; // you pressed Check my saved searches: price what it opens
+
   return { ...rest, scanModel: scanModelOf(rest), hasKey: !!anthropicKey, hasOaiKey: !!oaiKey, oaiName: rest.oaiUrl ? oaiName(rest.oaiUrl) : "", scanRate: await perListingCost() };
 }
 

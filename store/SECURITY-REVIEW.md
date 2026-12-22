@@ -42,6 +42,13 @@ opens saved search addresses that pass `TKSites.isSearchUrl`, in visible tabs, o
 presses it twice (the first press says what it will do); it starts no background fetch, and sold lookups keep
 their usual pacing. Nothing here blocks an upload.
 
+Sold-price lookups are opt-in past the button (2026-12-22, from the 2026-12-20 blind review). Before, a search you
+stayed on got one eBay sold search on its own, with your eBay cookies. Now `soldAuto` is off by default: eBay is
+asked only when you press Typical price, Scan, Analyze, Look up or Price it, and an automatic scan uses only a price
+already looked up. Turning on "Look up typical prices on their own" brings back the old behavior, with a note that it
+is an eBay search signed in as you. This matches the listing's "only after you press a button". The open-eBay-tab
+route from Facebook (`fetchSoldHtml`) is unchanged.
+
 ## Check before the next upload (2026-10-23)
 
 **Still nothing blocks submission.** Rechecked `main` after the 2026-10-22 merges (#84 to #100). The manifest

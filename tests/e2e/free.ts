@@ -174,14 +174,17 @@ await R(wb, `r.querySelector('[data-act=tab]').click()`);
 await sleep(300);
 await R(wb, `r.querySelector('[data-view=saved]').click()`);
 await sleep(600);
+// One workbench: the listing goes on it first (To workbench), and its parts and note are its find's.
+await R(wb, `r.querySelector('.bench .to-bench').click(); return 1`);
+await sleep(800);
 const net0 = await R(wb, `return r.querySelector('.bench output')?.textContent`);
 await R(wb, `const i = r.querySelector('.bench .b-parts'); i.value = '15'; i.dispatchEvent(new Event('input')); return 1`);
 const net1 = await R(wb, `return r.querySelector('.bench output')?.textContent`);
 await R(wb, `const i = r.querySelector('.bench .b-parts'); i.dispatchEvent(new Event('change')); const n = r.querySelector('.bench .b-note'); n.value = 'needs a fan'; n.dispatchEvent(new Event('change')); return 1`);
 await sleep(600);
-const kept = (await o.ev(`chrome.storage.local.get('saved')`)).saved?.["ebay:1111111111"];
+const kept = { ...(await o.ev(`chrome.storage.local.get('saved')`)).saved?.["ebay:1111111111"], find: Object.values((await o.ev(`chrome.storage.local.get('finds')`)).finds || {}).find((f: any) => f.k === "ebay:1111111111") as any };
 ok("Reseller's Saved has a workbench: the net at the sold median, live as you type parts", net0 === "\u2248 $24 net" && net1 === "\u2248 $9 net", [net0, net1]);
-ok("…and keeps the parts and the note on the saved listing", kept?.parts === 15 && kept?.note === "needs a fan" && kept?.p === 85, kept);
+ok("…and keeps the parts and the note on its find on the workbench", kept?.find?.parts === 15 && kept?.find?.note === "needs a fan" && kept?.p === 85 && !("parts" in kept), kept);
 await wb.close();
 // With the AI off and no scan, the workbench and the CSV take the sold price from the free typical price, which is
 // kept on the saved listing (sold, ship) whenever it's on screen with one.
@@ -189,7 +192,7 @@ await store(`{useAI:false, scans:{}, soldCache:{"v2:used:pentax k1000":{at:Date.
 const fs = await open("https://www.ebay.com/sch/i.html?_nkw=pentax+k1000");
 await waitFor(async () => (await o.ev(`chrome.storage.local.get('saved')`)).saved?.["ebay:1111111111"]?.sold > 0);
 const keptSold = (await o.ev(`chrome.storage.local.get('saved')`)).saved?.["ebay:1111111111"];
-ok("with the AI off, a saved listing on screen keeps the typical price it resells for", keptSold?.sold === 160 && keptSold?.ship === 10 && keptSold?.sa > 0 && keptSold?.parts === 15, keptSold);
+ok("with the AI off, a saved listing on screen keeps the typical price it resells for", keptSold?.sold === 160 && keptSold?.ship === 10 && keptSold?.sa > 0, keptSold);
 await R(fs, `r.querySelector('[data-act=tab]').click()`);
 await sleep(300);
 await R(fs, `r.querySelector('[data-view=saved]').click()`);
@@ -204,6 +207,8 @@ await R(ns, `r.querySelector('[data-act=tab]').click()`);
 await sleep(300);
 await R(ns, `r.querySelector('[data-view=saved]').click()`);
 await sleep(600);
+await R(ns, `r.querySelector('.bench .to-bench')?.click(); return 1`);
+await sleep(800);
 const noRef = await R(ns, `return r.querySelector('.bench output')?.textContent`);
 ok("…and one never seen with a typical price says how to get one, without a scan", noRef === "no sold price yet: check its typical price", noRef);
 await ns.close();

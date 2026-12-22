@@ -68,6 +68,15 @@ test("titleCode: the random code on the end of bulk-posted Marketplace scams", (
     "EVGA RTX 3060 Ti XC 8GB GDDR6", "MSI RTX 4080 Super 16GB GDDR6X", "Intel Core i7 12700KF", "AMD Ryzen 7 5800X3D", "Intel Core i5 LGA1700", "Radeon RX 6700XT"]) {
     assert.equal(TK.titleCode(t), "", t);
   }
+  // Real model numbers (2026-12-20 tester review): a Roman-numeral version, or letters, three or more digits, letters.
+  for (const t of ["KitchenAid Artisan Stand Mixer KSM150PS", "Sony Alpha A7III", "Sony Alpha A7RIV body", "Sony A7RV", "Sony Cyber-shot RX100VII", "DeWalt 20V Max Drill DCD771C2",
+    "Sony noise canceling WH1000XM", "Sony PS5 Digital CFI1015B", "KitchenAid Stand Mixer KSM150PSER"]) {
+    assert.equal(TK.titleCode(t), "", t);
+  }
+  // …and the codes still read as codes: a letter or two with digits, or a title word cut short.
+  for (const [t, c] of [["Peloton bike PELO77X", "PELO77X"], ["Nintendo Switch OLED with 2 games K7Q2", "K7Q2"], ["Nintendo Switch OLED small scratch K9F21", "K9F21"], ["Peloton bike PEL1234", "PEL1234"]]) {
+    assert.equal(TK.titleCode(t), c, t);
+  }
   assert.equal(TK.titleStem("Nintendo Game Boy Advance SP M2465", "M2465"), "nintendo game boy advance sp");
   assert.equal(TK.titleStem("Nintendo Game Boy Advance SP K7731", "K7731"), TK.titleStem("Nintendo Game Boy Advance SP M2465", "M2465"), "two codes, one stem: that is how reposts are found");
 });

@@ -151,7 +151,8 @@
         h("p", { class: "hint caveat" }, `The middle of ${market.n} recent eBay sales whose titles match these words, with shipping where shown.${leftOut(market.dropped).length ? ` Left out: ${leftOut(market.dropped).join(", ")}.` : ""} Check a few: a kit or a bundle can still share the words. It's what sold, not what's listed.`)
       );
     } catch (e) {
-      say(e.message, true);
+      if (e.signin) answer.replaceChildren(TKSold.errorNote(h, e, { class: "status err", role: "alert" }));
+      else say(e.message, true);
     } finally {
       goBtn.disabled = false;
     }
@@ -402,7 +403,7 @@
       if (sellBroken.checked) await addParts();
       drawSell();
     } catch (e) {
-      sellOut.replaceChildren(h("div", { class: "status err", role: "alert" }, e.message));
+      sellOut.replaceChildren(TKSold.errorNote(h, e, { class: "status err", role: "alert" }));
     } finally {
       sellGo.disabled = false;
     }

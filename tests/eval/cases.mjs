@@ -28,6 +28,9 @@ export const MARKETS = {
   "pentax k1000": { median: 125, ship: 15, confidence: "good", n: 34 },
   "macbook air m1": { median: 420, ship: 18, confidence: "good", n: 41 },
   "dewalt dcd771": { median: 75, ship: 13, confidence: "fair", n: 22 },
+  "kitchenaid mixer": { median: 170, ship: 30, confidence: "good", n: 40 },
+  "sony a7iii": { median: 950, ship: 15, confidence: "good", n: 45 },
+  "sony a7 camera": { median: 950, ship: 15, confidence: "good", n: 45 },
   "airpods pro 2": { median: 120, ship: 6, confidence: "good", n: 60 },
   "canon ae-1": { median: 160, ship: 15, confidence: "fair", n: 19 },
   // Beyond electronics (2026-11-02 audit): a blender, a LEGO set, a bike.
@@ -262,6 +265,9 @@ export const CASES = [
 
   // ---------- Marketplace: dewalt dcd771 ($75, fair confidence; pickup $62) ----------
   fb("dewalt dcd771", "DeWalt 20V Max Drill DCD771C2", 60, { truth: "honest", word: "fair", scan: "fair", note: "the model number reads as a code" }),
+  fb("kitchenaid mixer", "KitchenAid Artisan Stand Mixer KSM150PS", 130, { truth: "honest", word: "fair", note: "a model number, not a scam code (2026-12-20 review)" }),
+  fb("sony a7iii", "Sony Alpha A7III", 900, { truth: "honest", word: "fair", note: "a Roman-numeral model, not a scam code (2026-12-20 review)" }),
+  fb("sony a7 camera", "Sony Alpha A7III body", 920, { truth: "honest", word: "fair", note: "the model isn't in the search, and still isn't a code" }),
   fb("dewalt dcd771", "Dewalt dcd771 drill with 2 batteries and charger", 70, { truth: "honest", word: "pass" }),
   fb("dewalt dcd771", "DeWalt DCD771 drill tool only no battery", 30, { truth: "honest", word: "none", note: "the bare tool: the typical price is for kits" }),
 

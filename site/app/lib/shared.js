@@ -720,6 +720,7 @@
     { id: "onCraigslist", since: "0.59.0", setting: "onCraigslist", ask: { site: "onCraigslist" }, title: "Craigslist", text: "The same price checks and scam marks on the Craigslist searches and posts you open. Your browser asks once to let Tirekick read craigslist.org." },
     { id: "notifyGreat", since: "0.59.0", setting: "notifyGreat", ask: { permissions: ["notifications"] }, title: "Notifications for great finds", text: "A notification when a saved search you have open turns up a great price. Your browser asks once to allow notifications." },
     { id: "autoScan", since: "0.59.0", setting: "autoScan", needs: "useAI", title: "Scan new listings automatically", text: "New listings on a search you're looking at get their AI score as they load, up to your monthly budget." },
+    { id: "soldAuto", since: "0.59.1", setting: "soldAuto", needs: "useSoldComps", title: "Typical prices on their own", text: "Tirekick now asks eBay for sold prices only when you press Typical price. Turn this on and a search you stay on gets its typical price by itself again, from an eBay search signed in as you." },
   ];
   // What an update brought that's on already, so it needs no Turn on and the card would never name it otherwise: an
   // "Also new" list under the features to turn on, for updates from before `since` (2026-11-28 audit). Add the big

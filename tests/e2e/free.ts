@@ -255,9 +255,16 @@ await sp.close();
 
 // The typical price on its own: a search you look at gets its one lookup without a press, once, and not while
 // automatic scanning (which does it in its scan) is on. Searches no one is looking at get none.
+// Off by default (soldAuto, 2026-12-22): nothing goes to eBay until you press.
 await store(`{useAI:false, useSoldComps:true, autoScan:false, soldCache:{}}`);
+await o.ev(`chrome.storage.local.remove("soldAuto")`);
+const a0 = await open("https://www.ebay.com/sch/i.html?_nkw=minolta+x700");
+await sleep(6000);
+ok("automatic price lookups off (the default): a search waits for the press", (await hitsFor("minolta x700", a0)) === 0 && (await R(a0, `return !r.querySelector('[data-act=prices]').hidden`)) === true);
+await a0.close();
+await store(`{soldAuto:true}`);
 const ap = await open("https://www.ebay.com/sch/i.html?_nkw=pentax+k1000");
-const hitsFor = async (q: string, pg: any = ap) => Object.entries(await pg.ev(`fetch('/sold-hits').then(r=>r.json())`)).filter(([k]) => k.startsWith(q + "|")).reduce((n, [, v]) => n + (v as number), 0);
+async function hitsFor(q: string, pg: any = ap) { return Object.entries(await pg.ev(`fetch('/sold-hits').then(r=>r.json())`)).filter(([k]) => k.startsWith(q + "|")).reduce((n, [, v]) => n + (v as number), 0); }
 const priced = await waitFor(async () => /^Compared/.test(await R(ap, `return r.querySelector('.status')?.textContent || ''`)), 12000);
 ok("a search gets its typical price and the cards their price marks without a press", priced && JSON.stringify(await ap.ev(`[...document.querySelectorAll('.s-card .tirekick-sticker')].map(s=>(s.shadowRoot||s).textContent)`)).includes("typical"));
 const autoSaid = await R(ap, `return r.querySelector('.status')?.textContent || ''`);

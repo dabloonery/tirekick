@@ -1459,7 +1459,7 @@
   onChrome(chrome.storage.onChanged, (changes) => {
     if (!alive()) return;
     if (changes.usage) renderSpend(changes.usage.newValue);
-    if (["provider", "anthropicModel", "anthropicScanModel", "textModel", "anthropicKey", "oaiModel", "oaiKey", "oaiUrl", "oaiPriceIn", "oaiPriceOut", "monthlyBudget", "rankRate", "batchSize", "autoScan", "useAI", "chatCheck", "shipFrom", "feePct", "flipProfit"].some((k) => changes[k])) loadFooter().then(() => (refreshPending(), chatPass()));
+    if (["provider", "anthropicModel", "anthropicScanModel", "textModel", "anthropicKey", "oaiModel", "oaiKey", "oaiUrl", "oaiPriceIn", "oaiPriceOut", "monthlyBudget", "rankRate", "batchSize", "autoScan", "useAI", "chatCheck", "shipFrom", "feePct", "flipProfit", "useSoldComps", "soldAuto"].some((k) => changes[k])) loadFooter().then(() => (refreshPending(), chatPass()));
   });
 
 
@@ -3473,7 +3473,8 @@
   let lastMarket = null;
   // A whole category has no one typical price: say so, and what works instead.
   const broadNote = (query) => `\u201c${query}\u201d is a whole category, too broad for one typical price. Point at a listing and press Typical price for its own, or type a model under \u201cCompare prices against\u201d.`;
-  const getMarket = async (settings, query, forLens) => {
+  // cachedOnly: from the last day's lookups only, nothing sent to eBay (an automatic scan with soldAuto off).
+  const getMarket = async (settings, query, forLens, { cachedOnly = false } = {}) => {
     if (!settings.useSoldComps || !query) return null;
     if (TKRules.broadQuery(query)) {
       marketEl.replaceChildren(h("div", { class: "mnote" }, broadNote(query)));
@@ -3484,19 +3485,19 @@
       return null;
     }
     const epoch = pageEpoch;
-    setStatus(`Checking recent eBay sales for "${query}"…`);
+    if (!cachedOnly) setStatus(`Checking recent eBay sales for "${query}"…`);
     let market = null;
     let partsNote = "";
     try {
       // One lookup for working (used) prices; a second for for-parts in Fix & flip, only when there's
       // something broken to compare (a listing page, or a results page with broken/untested listings).
-      const used = await soldMarket(query, "used");
+      const used = await soldMarket(query, "used", { cachedOnly });
       const working = used && { ...used, condition: "used" };
       const needParts = forLens !== "use" && (TK.pageType() === "item" || [...facts.values()].some((f) => f.project));
       let parts = null;
       if (needParts) {
         try {
-          parts = await soldMarket(query, "parts");
+          parts = await soldMarket(query, "parts", { cachedOnly });
         } catch (e) {
           // The working price is already in hand: keep it, and say what went wrong with the other.
           if (!working || isStop(e)) throw e;
@@ -4206,7 +4207,7 @@
   const settleTick = (n, toScore) => {
     if (settledFor === pageEpoch || !facts.size || busyN > 0 || scanning || document.hidden) return void (settleSeen = "");
     const scanDue = autoOn() && !autoHold && !modelMissing && (seen.size ? n : toScore) > 0;
-    const priceDue = !autoOn() && cfg.useSoldComps !== false && !freeRow.hidden && autoPriced !== `${pageEpoch}|${queryEl.value.trim().toLowerCase()}`;
+    const priceDue = !autoOn() && cfg.useSoldComps !== false && cfg.soldAuto === true && !freeRow.hidden && autoPriced !== `${pageEpoch}|${queryEl.value.trim().toLowerCase()}`;
     if (scanDue || priceDue) return void (settleSeen = "");
     const sig = `${pageEpoch}|${facts.size}`;
     if (settleSeen !== sig) return void (settleSeen = sig);
@@ -4214,7 +4215,8 @@
     send("searchSettled").catch(() => {});
   };
 
-  // The typical price on its own, once per search you're looking at: the free marks then show without a press.
+  // The typical price on its own, once per search you're looking at, when you've turned on automatic price lookups
+  // (soldAuto, off by default: eBay is otherwise asked only when you press): the free marks then show without a press.
   // Same paced, remembered lookup as the button (lib/sold.js), from a page on your screen; automatic scanning
   // does it as part of its scan instead. A search has to stay on screen for two ticks (not one you flip past),
   // and TKShared.soldAutoOk keeps these to half the hour's turns and stops them for a day after eBay's check:
@@ -4225,7 +4227,7 @@
     const query = queryEl.value.trim().toLowerCase();
     const sig = `${pageEpoch}|${query}`;
     const typing = root.activeElement && $(".inputs").contains(root.activeElement);
-    if (freeRow.hidden || autoOn() || cfg.useSoldComps === false || document.hidden || !facts.size || typing || autoPriced === sig) return void (autoPriceSeen = "");
+    if (freeRow.hidden || autoOn() || cfg.useSoldComps === false || cfg.soldAuto !== true || document.hidden || !facts.size || typing || autoPriced === sig) return void (autoPriceSeen = "");
     if (autoPriceSeen !== sig) return void (autoPriceSeen = sig);
     autoPriced = sig;
     const { soldLog, soldCooldownUntil, soldStrikes } = await chrome.storage.local.get(["soldLog", "soldCooldownUntil", "soldStrikes"]).catch(() => ({}));
@@ -4298,7 +4300,9 @@
       // No search, or only a category's name: interests guide, and prices are the model's estimates.
       const browse = query && !TKRules.broadQuery(query) ? "" : TK.browseContext();
       items.forEach((it) => (it.browse = !!browse));
-      const market = await getMarket(settings, query, forLens);
+      // An automatic scan asks eBay only with automatic price lookups on (soldAuto); otherwise it uses a typical price
+      // already looked up for this search, if any, and the Typical price button is there for the rest.
+      const market = await getMarket(settings, query, forLens, { cachedOnly: auto && !settings.soldAuto });
       if (stopRequested) {
         items.forEach((it) => seen.delete(keyOf(it.url)));
         return setStatus("Stopped before anything went to the model.");

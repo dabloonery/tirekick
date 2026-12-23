@@ -101,7 +101,10 @@ S1337". Tirekick watches for it:
 - **Code in title**: a lone code gets a chip and counts as a likely scam right away: grayed out,
   last in every sort, never a deal at your price. A scan spells it out for the model, which marks
   it Likely scam unless the code is the item's real model number (Pentax K1000, PS Vita PCH1001);
-  then the chip and the graying go away.
+  then the chip and the graying go away. Codes shaped like real model numbers never get the chip: a Roman-numeral
+  version after the digits (Sony A7III, RX100VII, II to VII) or two to four letters, three or more digits and a few letters
+  (KitchenAid KSM150PS, DeWalt DCD771C2), unless the letters start another word of the title ("Peloton … PELO77X").
+  Neither does a code that is the model number you searched for.
 - **Contact off the site**: in a title or on a listing, a disguised web address ("www . jmyzl . com", "remove the
   spaces"), an oddly written phone number ("505_507__6507"), "text me a screenshot", WhatsApp or
   Telegram shows a "Likely scam" note, and the analysis is Likely scam whatever the model thought.
@@ -338,8 +341,11 @@ Filtered listings are never sent to a model, so filtering before a scan also mak
 **In the panel**:
 
 - **Typical price** (under the Scan button): the eBay sold-price lookup on its own, with
-  no model. A search you stay on looks it up by itself, once (at most four an hour that way, leaving the rest
-  for the button, and none for a day after eBay's browser check); the button is there for a search you change.
+  no model. eBay is asked only when you press it (or Scan, Analyze, Look up). With **Look up typical prices on
+  their own** turned on in settings (`soldAuto`, off by default since the 2026-12-20 review), a search you stay on
+  looks it up by itself, once (at most four an hour that way, leaving the rest for the button, and none for a day
+  after eBay's browser check), and an automatic scan asks eBay too; off, an automatic scan uses only prices already
+  looked up. A search opened by **Check my saved searches** counts as pressed.
   Prices already looked up for a search in the last day apply by themselves. eBay only shows sold listings when
   you're signed in, so a signed-out browser gets a **Sign in to eBay** note here instead (with a link to eBay's
   sign-in page), and Home shows the same until a lookup gets through again (`soldSignedOut`).

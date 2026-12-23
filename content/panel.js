@@ -788,6 +788,7 @@
           <ul class="w-points">
             <li>Cards are marked for likely scams and odd prices as they load.</li>
             <li><b>Typical price</b> compares every listing with recent eBay sales. Point at a card for its own, and for <i>Save</i> and <i>Hide</i>.</li>
+            <li class="w-signin"><b>Sign in to eBay</b> in this browser for typical prices: eBay only shows what things sold for when you're signed in.</li>
             <li>Add an AI in settings and <b>Scan</b> scores every listing and says why, and <b>Analyze</b> reads one listing in full. <b>Buyer or Reseller</b>, top right, changes what scores high.</li>
           </ul>
           <div class="step-key" hidden><b class="setup-title"></b> <span class="setup-text"></span>
@@ -3492,6 +3493,12 @@
     } catch (e) {
       console.debug("[Tirekick] sold comps failed:", e.message); // shown in the panel; not an extension error
       if (epoch !== pageEpoch) return null;
+      // Signed out of eBay: say how to fix it, with eBay's sign-in page a click away (lib/sold.js errorNote).
+      if (e.signin) {
+        marketEl.replaceChildren(TKSold.errorNote(h, e, { class: "mnote signin" }));
+        freeRow.hidden = false; // Typical price again once you're signed in
+        return null;
+      }
       // You can still look yourself: eBay's own sold search, in a normal tab.
       marketEl.replaceChildren(
         h("div", { class: "mnote" }, `${e.message} `, h("a", { href: TK.soldUrl(query, TK.SOLD_CONDITION.used), target: "_blank", rel: "noopener" }, "See sold listings on eBay"))

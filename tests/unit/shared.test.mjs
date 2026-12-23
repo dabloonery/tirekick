@@ -437,6 +437,34 @@ test("Saved workbench: parts and a note kept on a saved listing, and the net the
   assert.equal(sets.saved["ebay:3"].note.length, S.NOTE_MAX);
 });
 
+test("one workbench: a saved listing's parts and note live on its find, and older ones move there", () => {
+  const saved = { "ebay:1": { t: "Broken Switch", u: "https://www.ebay.com/itm/1", p0: 60, p: 52, a0: 2, a: 3, parts: 15, note: "needs a fan", sold: 140, ship: 12, sa: 5 },
+    "ebay:2": { t: "Game Boy", u: "https://www.ebay.com/itm/2", p0: 30, p: 30, a0: 4, a: 4, note: "dead pixels" },
+    "ebay:3": { t: "Lamp", u: "https://www.ebay.com/itm/3", p0: 10, p: 10, a0: 6, a: 6 } };
+  const finds = { fa: { t: "Game Boy", a0: 1, k: "ebay:2", u: "https://www.ebay.com/itm/2", note: "kept", parts: 4 } };
+  const f = S.findFromSaved("ebay:1", saved["ebay:1"], 100);
+  assert.deepEqual([f.t, f.ask, f.parts, f.note, f.sold, f.ship, f.k, f.a0], ["Broken Switch", 52, 15, "needs a fan", 140, 12, "ebay:1", 100]);
+  assert.deepEqual(S.benchOf("ebay:2", finds), ["fa", finds.fa]);
+  assert.equal(S.benchOf("ebay:3", finds), null);
+  const m = S.moveBenchNotes(saved, finds, 1000);
+  assert.equal(m.moved, 2);
+  assert.ok(Object.values(m.saved).every((r) => !("parts" in r) && !("note" in r)), "nothing left on the saved records");
+  assert.deepEqual([m.finds.fa.note, m.finds.fa.parts], ["kept", 4], "a find's own parts and note win");
+  const made = Object.values(m.finds).find((x) => x.k === "ebay:1");
+  assert.deepEqual([made.parts, made.note, made.ask], [15, "needs a fan", 52], "a new find for a listing that had none");
+  assert.equal(Object.values(m.finds).filter((x) => x.k === "ebay:3").length, 0, "a listing with nothing to move stays off the workbench");
+  assert.ok(Object.keys(m.finds).every((k) => S.FIND_KEY.test(k)));
+  // The spreadsheet reads them from the workbench.
+  const [row] = S.savedRows({ "ebay:1": m.saved["ebay:1"] }, {}, { finds: m.finds });
+  assert.deepEqual([row.parts, row.note, row.net], [15, "needs a fan", 42]);
+  // An update does it once (storage version 6), and writes both records.
+  const up = S.upgradeStorage({ saved, finds, storageVersion: 5 });
+  assert.ok(up.changed.includes("parts and notes moved to the workbench"));
+  assert.ok(!("parts" in up.set.saved["ebay:1"]) && Object.values(up.set.finds).some((x) => x.k === "ebay:1" && x.parts === 15));
+  const none = S.upgradeStorage({ saved: m.saved, finds: m.finds, storageVersion: 6 });
+  assert.ok(!none.changed.includes("parts and notes moved to the workbench"));
+});
+
 test("Saved workbench with the AI off: the free typical price kept on the saved listing, a scan's still first", () => {
   const saved = { "ebay:1": { t: "Broken Switch", u: "https://www.ebay.com/itm/1", p0: 60, p: 52, a0: 2, a: 3, parts: 15, sold: 140, ship: 12, sa: 5 } };
   assert.deepEqual(S.savedSold("ebay:1", {}, saved["ebay:1"]), { sold: 140, ship: 12, at: 5 });

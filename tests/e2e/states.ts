@@ -98,7 +98,7 @@ await reset(`{useAI:true, useSoldComps:true}`);
 for (const [name, q, says] of [
   ["no sales at all", "nosales camera", /Not enough eBay sales/],
   ["eBay asks for a browser check", "blockme", /paused \d+ min \(eBay asked for a browser check\)/],
-  ["eBay wants you signed in", "signinme", /only shows sold prices when you're signed in/],
+  ["eBay wants you signed in", "signinme", /^Sign in to eBay to see typical prices\..*Sign in to eBay, then press the button again/],
 ] as [string, string, RegExp][]) {
   // Both pages list the same items: give the last tab's remembered scores time to land before clearing
   // storage, or this page restores them and has nothing new to scan.
@@ -111,6 +111,16 @@ for (const [name, q, says] of [
   await shot(p, `sold_${name.replace(/\W+/g, "_")}`);
   ok(`sold prices, ${name}: the price box says so`, says.test(m), m);
   ok(`sold prices, ${name}: the scan still scores the listings`, /Scored \d+/.test(text) && !err, text);
+  if (q === "signinme") {
+    const link = await R(p, `const a = r.querySelector('.market a'); return a && [a.textContent, a.href]`);
+    ok("signed out: the note links eBay's sign-in page", link?.[0] === "Sign in to eBay" && /^https:\/\/signin\.ebay\.com\//.test(link[1]), link);
+    const at = await o.ev(`chrome.storage.local.get('soldSignedOut').then(v => v.soldSignedOut || 0)`);
+    ok("signed out: remembered for Home", at > Date.now() - 120e3, at);
+    const home = await R(p, `r.querySelector('.nav [data-view=home]')?.click(); return 1`);
+    await sleep(800);
+    const sec = await R(p, `return [...r.querySelectorAll('.hm-sec h3')].map(x => x.textContent)`);
+    ok("signed out: Home says to sign in to eBay", sec.includes("Sign in to eBay for prices"), [home, sec]);
+  }
 }
 // Four lookups this hour already: the search doesn't look its price up on its own, so the press below is the first.
 await reset(`{useAI:true, anthropicKey:'sk-ant-test', useSoldComps:true, soldLog:[1,2,3,4].map(i=>Date.now()-i*600e3)}`);

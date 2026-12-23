@@ -73,7 +73,7 @@
       const sites = TKSites.inUse().map((s) => s.name);
       const steps = [
         d.pinned == null ? null : { done: d.pinned, title: "Pin Tirekick to your toolbar", text: "Your browser hides new extensions under the puzzle-piece icon by the address bar: open it and press the pin next to Tirekick. Its icon then opens this page from any site, and the panel on a store page." },
-        { done: Object.keys(d.listingMemory).length > 0, title: "Look at a search", text: `Search ${sites.join(" or ")}. Tirekick marks likely scams and odd prices on the cards as they load, and the panel shows the typical price from recent eBay sales.`, acts: TKSites.inUse().map((s) => link(s.home, s.name, { class: "hm-btn" })) },
+        { done: Object.keys(d.listingMemory).length > 0, title: "Look at a search", text: `Search ${sites.join(" or ")}. Tirekick marks likely scams and odd prices on the cards as they load, and the panel shows the typical price from recent eBay sales (sign in to eBay in this browser first: eBay only shows sold prices to people who are signed in).`, acts: TKSites.inUse().map((s) => link(s.home, s.name, { class: "hm-btn" })) },
         { done: Object.keys(d.finds).length > 0, title: "Price something to sell", text: "Sell something, on Tirekick's page, gives what to ask from what it sold for on eBay, then List on eBay or Marketplace fills in the store's form.", acts: [h("button", { class: "hm-btn", onclick: () => send("openHome", { sell: "" }).catch(() => {}) }, "Sell something")] },
         { done: Object.keys(d.saved).length + Object.keys(d.savedSearches).length > 0, title: "Save a listing or a search", text: "Hover a card and press Save, or use Save search in the panel. Price drops show up here and as a number on the toolbar icon." },
         { done: keyed, title: "Add AI scores (optional)", text: "Scan scores every listing on a search and says why, and Analyze reads one listing in full. Use any AI service you have a key for, or a free model on your own computer.", acts: [h("button", { class: "hm-btn", onclick: () => send("openOptions", { section: "model" }).catch(() => {}) }, "Open settings")] },
@@ -99,6 +99,15 @@
       if (!bad.length) return null;
       return h("section", { class: "hm-sec" }, h("h3", {}, "A site changed"),
         ...bad.map(([, r]) => h("p", { class: "hm-empty" }, `${r.note} Seen ${ago(r.bad)}. Updating Tirekick usually fixes this; if it doesn't, use Check this page in the panel on that page and send what it copies.`)));
+    }
+
+    // The last price lookup found you signed out of eBay, which then shows no sold prices: typical prices, "Too cheap?"
+    // and the offer help all wait on it. Until a lookup gets through again (lib/sold.js), for up to a month.
+    function signin(d) {
+      if (!(d.soldSignedOut > 0) || Date.now() - d.soldSignedOut > 30 * 864e5) return null;
+      return h("section", { class: "hm-sec" }, h("h3", {}, "Sign in to eBay for prices"),
+        h("p", { class: "hm-empty" }, `eBay only shows what things sold for when you're signed in, and your last price lookup (${ago(d.soldSignedOut)}) found this browser signed out. Typical prices, “Too cheap?” and the offer help all come from those sales. Tirekick never sees your eBay password: you sign in on eBay's own page.`),
+        h("div", { class: "acts" }, link(TKSold.SIGNIN_URL, "Sign in to eBay", { class: "hm-btn" })));
     }
 
     // eBay or Facebook that the browser won't let Tirekick read (Firefox's add-on settings can take them away, and
@@ -238,7 +247,7 @@
     let refresh = async function () {
       const d = await chrome.storage.local.get({
         provider: "anthropic", oaiModel: "",
-        saved: {}, savedSearches: {}, listingMemory: {}, usage: { days: {} }, stats: {}, alertsAck: {}, startHidden: false, siteHealth: {}, marksBack: false, useAI: false, loadedAt: 0, checkEnd: null, finds: {},
+        saved: {}, savedSearches: {}, listingMemory: {}, usage: { days: {} }, stats: {}, alertsAck: {}, startHidden: false, siteHealth: {}, marksBack: false, useAI: false, loadedAt: 0, checkEnd: null, finds: {}, soldSignedOut: 0,
       });
       // The API key stays in the background script; the page only learns whether there is one.
       d.hasKey = await send("getSettings").then((s) => !!s.hasKey).catch(() => false);
@@ -252,7 +261,7 @@
       // What's new comes first: it's why you'd come back. Getting started follows while you're new to it;
       // the numbers lead to the lists behind them; paid AI spending, if any, folds away at the end.
       const first = list.length ? [alertsSection(list), start(d)] : [start(d), alertsSection(list)];
-      root.replaceChildren(...[newsCard && newsBox, blocked(d), health(d), marksBack(d), ...first, numbers(d), spend(d), footer()].filter(Boolean));
+      root.replaceChildren(...[newsCard && newsBox, blocked(d), signin(d), health(d), marksBack(d), ...first, numbers(d), spend(d), footer()].filter(Boolean));
       newsCard?.refresh().catch(() => {});
       return list;
     }
@@ -287,7 +296,7 @@
         countTimer = setTimeout(() => count().catch(() => {}), 300);
       }
       if (c.alertsAck && Object.keys(c).length === 1) return;
-      if (!["saved", "savedSearches", "listingMemory", "usage", "stats", "startHidden", "provider", "anthropicKey", "oaiModel", "useAI", "checkEnd", "finds"].some((k) => c[k])) return;
+      if (!["saved", "savedSearches", "listingMemory", "usage", "stats", "startHidden", "provider", "anthropicKey", "oaiModel", "useAI", "checkEnd", "finds", "soldSignedOut"].some((k) => c[k])) return;
       if (!isShown()) return void (stale = true);
       clearTimeout(timer);
       timer = setTimeout(() => refresh().then(seen).catch(() => {}), 400);

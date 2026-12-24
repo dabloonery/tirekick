@@ -74,7 +74,7 @@
       const steps = [
         d.pinned == null ? null : { done: d.pinned, title: "Pin Tirekick to your toolbar", text: "Your browser hides new extensions under the puzzle-piece icon by the address bar: open it and press the pin next to Tirekick. Its icon then opens this page from any site, and the panel on a store page." },
         { done: Object.keys(d.listingMemory).length > 0, title: "Look at a search", text: `Search ${sites.join(" or ")}. Tirekick marks likely scams and odd prices on the cards as they load, and the panel shows the typical price from recent eBay sales (sign in to eBay in this browser first: eBay only shows sold prices to people who are signed in).`, acts: TKSites.inUse().map((s) => link(s.home, s.name, { class: "hm-btn" })) },
-        { done: Object.keys(d.finds).length > 0, title: "Price something to sell", text: "Sell something, on Tirekick's page, gives what to ask from what it sold for on eBay, then List on eBay or Marketplace fills in the store's form.", acts: [h("button", { class: "hm-btn", onclick: () => send("openHome", { sell: "" }).catch(() => {}) }, "Sell something")] },
+        { done: Object.keys(d.finds).length > 0, title: "Sell something", text: "Sell something, on Tirekick's page, gives what to ask from what it sold for on eBay, then List on eBay or Marketplace fills in the store's form.", acts: [h("button", { class: "hm-btn", onclick: () => send("openHome", { sell: "" }).catch(() => {}) }, "Sell something")] },
         { done: Object.keys(d.saved).length + Object.keys(d.savedSearches).length > 0, title: "Save a listing or a search", text: "Hover a card and press Save, or use Save search in the panel. Price drops show up here and as a number on the toolbar icon." },
         { done: keyed, title: "Add AI scores (optional)", text: "Scan scores every listing on a search and says why, and Analyze reads one listing in full. Use any AI service you have a key for, or a free model on your own computer.", acts: [h("button", { class: "hm-btn", onclick: () => send("openOptions", { section: "model" }).catch(() => {}) }, "Open settings")] },
       ].filter(Boolean);
@@ -98,7 +98,7 @@
       const bad = Object.entries(d.siteHealth || {}).filter(([, r]) => r?.bad > (r.ok || 0) && Date.now() - r.bad < 7 * 864e5 && typeof r.note === "string");
       if (!bad.length) return null;
       return h("section", { class: "hm-sec" }, h("h3", {}, "A site changed"),
-        ...bad.map(([, r]) => h("p", { class: "hm-empty" }, `${r.note} Seen ${ago(r.bad)}. Updating Tirekick usually fixes this; if it doesn't, use Check this page in the panel on that page and send what it copies.`)));
+        ...bad.map(([, r]) => h("p", { class: "hm-empty" }, `${r.note} Seen ${ago(r.bad)}. Updating Tirekick usually fixes this; if it doesn't, use Copy a page report in the panel on that page and send what it copies.`)));
     }
 
     // The last price lookup found you signed out of eBay, which then shows no sold prices: typical prices, "Too cheap?"
@@ -132,7 +132,7 @@
     function marksBack(d) {
       if (!d.marksBack) return null;
       return h("section", { class: "hm-sec" }, h("h3", {}, "Scam marks are back on cards"),
-        h("p", { class: "hm-empty" }, "You had turned off marks on cards. Scam warnings show on them again, so a grayed-out listing says why. Price words and the other marks stay off; settings has a switch for each."),
+        h("p", { class: "hm-empty" }, "You had turned off marks on cards. Scam warnings show on them again, so a grayed-out listing says why. Price marks and the other marks stay off; settings has a switch for each."),
         h("div", { class: "acts" },
           h("button", { class: "hm-btn", onclick: () => chrome.storage.local.remove("marksBack") }, "Got it"),
           h("button", { class: "hm-btn", onclick: () => send("openOptions", { section: "filters" }).catch(() => {}) }, "Open settings")));
@@ -161,14 +161,14 @@
       if (checkNote?.ask) return h("div", { class: "hm-check" }, h("p", { class: "hm-empty" }, checkNote.ask), h("div", { class: "acts" }, h("button", { class: "hm-btn", onclick: run }, "Start"), h("button", { class: "hm-btn", onclick: () => ((checkNote = null), refresh()) }, "Cancel")));
       // A run the monthly budget stopped partway (background's checkEnd), for a day or until the next run.
       const end = d.checkEnd?.why === "budget" && Date.now() - d.checkEnd.at < 864e5 ? d.checkEnd : null;
-      const said = end ? `Opened ${end.opened} of ${plural(end.of, "saved search")}: this month's AI budget ran out, so the rest weren't opened. Raise it in settings (Spending) to check them.` : checkNote?.said;
+      const said = end ? `Opened ${end.opened} of ${plural(end.of, "saved search")}: this month's AI budget ran out, so the rest weren't opened. Raise it in settings (AI spending) to check them.` : checkNote?.said;
       return h("div", { class: "hm-check" }, h("button", { class: "hm-btn", onclick: ask, title: "Opens each saved search in a tab you can see, one after another. Nothing is checked in the background." }, "Check my saved searches"), said ? h("small", {}, ` ${said}`) : null);
     }
     function greatRow(a) {
       const g = a.top;
       const href = TKShared.safeUrl(g.u) || searchUrl(D.savedSearches[a.key] || {});
       const price = g.p != null ? `${money(g.p)}${g.ref > 0 ? `, typical ${money(g.ref)}` : ""}` : "";
-      return h("div", { class: `hm-alert${a.isNew ? " new" : ""}` }, h("span", { class: "hm-tag" }, a.isNew ? "New" : "Great find"), h("div", { class: "t" }, link(href, g.t || `“${a.title}”`), h("small", {}, `${price ? `${price}, ` : ""}on your “${a.title}” search, ${ago(a.when)}${a.n > 1 ? ` (${a.n} this week)` : ""}`)));
+      return h("div", { class: `hm-alert${a.isNew ? " new" : ""}` }, h("span", { class: "hm-tag" }, a.isNew ? "New" : "Great deal"), h("div", { class: "t" }, link(href, g.t || `“${a.title}”`), h("small", {}, `${price ? `${price}, ` : ""}on your “${a.title}” search, ${ago(a.when)}${a.n > 1 ? ` (${a.n} this week)` : ""}`)));
     }
     function alertsSection(list) {
       const rows = list.length
@@ -178,10 +178,10 @@
               ? h("div", { class: `hm-alert${a.isNew ? " new" : ""}` }, h("span", { class: "hm-tag" }, a.isNew ? "New" : "Cheaper"), h("div", { class: "t" }, link(itemHref(a.key), D.saved[a.key]?.t || itemHref(a.key)), h("small", {}, h("span", { class: "down" }, `↓ ${money(a.from - a.now)}`), ` since you saved it: ${money(a.from)} → ${money(a.now)}`)))
               : h("div", { class: `hm-alert${a.isNew ? " new" : ""}` }, h("span", { class: "hm-tag" }, a.isNew ? "New" : "At your price"), h("div", { class: "t" }, link(searchUrl(D.savedSearches[a.key] || {}), `“${a.title}”`), h("small", {}, `${plural(a.n, "listing")} at your ${money(a.deal)} when you last looked, ${ago(a.when)}`)))
           )
-        : [h("div", { class: "hm-empty", title: "Checked when those listings are on your screen, never in the background" }, "Nothing new. Saved listings that get cheaper, and saved searches with a great find or listings at your price, show up here.")];
+        : [h("div", { class: "hm-empty", title: "Checked when those listings are on your screen, never in the background" }, "Nothing new. Saved listings that get cheaper, and saved searches with a great deal or listings at your price, show up here.")];
       // empty and nothing to check: the popup leaves it out (hub.html .is-empty); the panel and the tab show it
       const check = checkButton(D);
-      return h("section", { class: `hm-sec${!list.length && !check ? " is-empty" : ""}` }, h("h3", {}, "Worth another look"), h("div", { class: "hm-alerts" }, rows), check);
+      return h("section", { class: `hm-sec${!list.length && !check ? " is-empty" : ""}` }, h("h3", {}, "Since you last looked"), h("div", { class: "hm-alerts" }, rows), check);
     }
 
     function numbers(d) {

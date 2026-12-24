@@ -6,7 +6,7 @@ How Tirekick sounds, and where the standing reference documents are. Plans and n
 ## Contents
 
 - [Voice and tone](#voice-and-tone): the guide for any new copy (from the 0.35.0 copy pass)
-- [Name check, 2026-12-24](#name-check-2026-12-24): renames suggested for dabloonery to pick from
+- [Name check, 2026-12-24](#name-check-2026-12-24): the renames dabloonery picked, in 0.59.1
 - [Where the rest lives](#where-the-rest-lives): the store listing, privacy policy, security review and other references
 
 ---
@@ -56,6 +56,9 @@ Verbs from the metaphor that read fine in plain copy: *check*, *look over*, *kic
 | listing | item, post, ad | It's what eBay and Marketplace call them. |
 | score, verdict | rating, grade | "Score" is the number, "verdict" the word beside it. |
 | sold prices | comps, market value | Buyers don't all know "comps". |
+| typical price | sold median, median, sells for | One name for the number from recent eBay sales; "sold price" only for one sale (dabloonery, 2026-12-24). |
+| profit | price gap, net, margin | What a flip leaves after fees, shipping, parts and the price paid. For your own things (nothing paid), say what comes "to you". |
+| great deal | great find | Matches the verdict. A "find" is a thing on the workbench. |
 | AI, the model | Claude (generic), the bot | Name the service only when it matters (a key, an error from that service). |
 | your browser, this browser | locally, client-side | Plain words for where data lives. |
 | Scan, Analyze | Run, Process, Evaluate | Existing button verbs; keep them. |
@@ -94,8 +97,11 @@ More stores are planned, so copy about what Tirekick *is* never depends on eBay 
 - **Punctuation:** colons to join a label and its reason. No exclamation marks except in the
   ready-to-send seller message ("Hi!"). Curly quotes in UI. Ellipsis character (…) for progress.
 - **Contractions** are fine and friendly: "isn't", "can't", "you've".
-- **Second person** for the user ("your price"), no first person for the product ("we", "I"), except
+- **Second person** for the user in the app ("your price"); the app itself doesn't say "we" or "I", except
   "What I want", which is the user talking.
+- **First person in public copy.** The store listing and the website speak as the maintainer, plainly: "I built
+  Tirekick…", "email me and I'll take a look" (dabloonery, 2026-12-24: this rule wins over the older
+  no-first-person rule for store and site text).
 
 ### Tone by moment
 
@@ -114,11 +120,13 @@ More stores are planned, so copy about what Tirekick *is* never depends on eBay 
 ## Name check, 2026-12-24
 
 A pass over every user-facing name (panel, Home, Tirekick's page, settings, popup, menus, the phone web app,
-store text) for consistency and clarity. **Suggestions only:** nothing is renamed in code until dabloonery
-picks. Home's "At a glance" and "Spent on paid AI, 30 days" are left out (they're being removed).
-Each row is one name to settle; "Where" is where the current name shows.
+store text) for consistency and clarity. Home's "At a glance" and "Spent on paid AI, 30 days" are left out
+(they're being removed). **dabloonery said yes to all of them (2026-12-24); they ship with 0.59.1.** Three rows
+went a little differently in code: row 1's "% of working median" is prompt text for the AI, never shown, so it stays; row 9 leaves "to you" for your own things (nothing was paid, so it isn't a
+profit), and row 14 names the one Ollama model "Model", like OpenAI's, since it does scans and Analyze alike
+(only Claude has a separate "Model for scans"). The site pages switch at the upload (ROADMAP, each upload).
 
-| # | Current name(s) | Where | Issue | Suggested |
+| # | Old name(s) | Where | Issue | New name |
 |---|---|---|---|---|
 | 1 | "Typical price", "Sold median", "sold median $X", "median $X from N sales", "% of working median", "Sells for $" | Panel button and cards; CSV column (`lib/shared.js`); workbench line on saved listings; panel status; reseller chips; phone app | One number, five names. "Median" is jargon the voice guide avoids. | **Typical price** everywhere for the number; "sold price" only for one sale. CSV "Typical price"; chips "% of typical (working)"; phone "Typical price $". |
 | 2 | "Typical price" (button), "What it sells for" (button), "Look up “…” with Tirekick" (menu), "Look something up" (heading) | Panel; Tirekick's page; right-click menu | Same action, three verbs. A bare noun on a button doesn't say it does something. | **Look up typical price** on both buttons (panel keeps the "free" tag). Menu and heading already say "Look up". |
@@ -137,9 +145,8 @@ Each row is one name to settle; "Where" is where the current name shows.
 | 15 | "Price words", "Scam marks on cards", "Other marks" | Settings, Filters and marks | "Price words" breaks the pattern, and the hint calls them marks. | **Price marks** (and "Scam marks", dropping "on cards") |
 | 16 | "Spending" (jump link), "Paid AI spending" (heading), "Budget and how it's counted" (Home footer) | Settings; Home | Fine to read, but three names for one setting. | **AI spending** for the jump link and heading; the footer link stays as is. |
 
-Not a name, but it came up: this guide says no first person for the product, while dabloonery's newer rule is
-plain, first-person public copy (the store text already says "I'll take a look"). Worth settling which wins
-where before any copy pass.
+Not a name, but it came up: the guide said no first person for the product, while dabloonery's newer rule is
+plain, first-person public copy. Settled 2026-12-24: first person wins for store and site text (see Mechanics).
 
 ---
 

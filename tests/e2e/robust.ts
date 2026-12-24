@@ -46,7 +46,7 @@ await reset();
   const warned = await waitFor(() => R(p, `const w=r.querySelector('.readwarn'); return !w.hidden && w.textContent`));
   const text = await R(p, `return r.querySelector('.readwarn').textContent`);
   ok("a results page whose cards can't be read says so in the panel", warned && /eBay changed this page/.test(text) && /6 on the page, none read/.test(text), text);
-  ok("…with Check this page next to it", await R(p, `return [...r.querySelectorAll('.readwarn button')].some(b=>b.textContent==='Check this page')`));
+  ok("…with Copy a page report next to it", await R(p, `return [...r.querySelectorAll('.readwarn button')].some(b=>b.textContent==='Copy a page report')`));
   ok("…and it's noted for Home", await waitFor(async () => (await get("siteHealth"))?.ebay?.level === "broken"));
   await R(p, `r.querySelector('[data-view=home]').click()`);
   await sleep(600);

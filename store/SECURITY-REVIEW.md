@@ -35,7 +35,7 @@ policy says so. Nothing here blocks an upload.
 ## Saved-search alerts (2026-10-28, after 0.58.0)
 
 One new **optional** permission, `notifications` (Brief 1). It shows no warning at install and is asked for only
-when the user turns on "Notify me about great finds on saved searches"; turning it off calls
+when the user turns on "Notify me about great deals on saved searches"; turning it off calls
 `permissions.remove`. Notification text is a listing title and price the user's own page read (plain text, never
 markup), and the click handler opens only an address that passes `TKShared.safeUrl`. "Check my saved searches"
 opens saved search addresses that pass `TKSites.isSearchUrl`, in visible tabs, one at a time, only after the user
@@ -44,7 +44,7 @@ their usual pacing. Nothing here blocks an upload.
 
 Sold-price lookups are opt-in past the button (2026-12-22, from the 2026-12-20 blind review). Before, a search you
 stayed on got one eBay sold search on its own, with your eBay cookies. Now `soldAuto` is off by default: eBay is
-asked only when you press Typical price, Scan, Analyze, Look up or Price it, and an automatic scan uses only a price
+asked only when you press Look up typical price, Scan, Analyze, Look up or Price it, and an automatic scan uses only a price
 already looked up. Turning on "Look up typical prices on their own" brings back the old behavior, with a note that it
 is an eBay search signed in as you. This matches the listing's "only after you press a button". The open-eBay-tab
 route from Facebook (`fetchSoldHtml`) is unchanged.
@@ -135,12 +135,12 @@ Every permission is used, and none can be dropped without losing a feature:
 | `storage` | settings, saved items, seen-listing memory, score cache |
 | `scripting` | registering the page script on eBay and Facebook, injecting it on click, reading sold results through an open eBay tab |
 | `unlimitedStorage` | lifts the 10 MB cap on the same local storage so kept scores and seen listings can't fill it (old entries are still pruned) |
-| `contextMenus` | "Check this photo", "Open Tirekick in a tab" and, on selected text, "Look up … with Tirekick" |
+| `contextMenus` | "Check this photo", "Open Tirekick's page" and, on selected text, "Look up … with Tirekick" |
 | eBay, Facebook, image CDNs | the two sites it works on, and photo checks |
 | AI service hosts | the services a user can pick in settings |
 | localhost `:11434`, `:1234` | Ollama and LM Studio |
 | optional `https://*.craigslist.org/*`, `https://images.craigslist.org/*` | Craigslist, only once turned on in settings (asked for then, given back when turned off; the page script is registered there only while both hold) |
-| optional `notifications` | great finds on saved searches, only once turned on in settings (asked for then, given back when turned off). Shows a title and price; the click opens the listing through `TKShared.safeUrl` |
+| optional `notifications` | great deals on saved searches, only once turned on in settings (asked for then, given back when turned off). Shows a title and price; the click opens the listing through `TKShared.safeUrl` |
 | optional `https://*/*`, `http://*/*` | "another OpenAI-style address" only |
 
 `tabs` is not requested and not needed: `chrome.tabs.query({ url })` works on eBay because the host
@@ -222,7 +222,7 @@ A few things that are Vivaldi's own UI rather than the extension, worth a look i
 |---|---|---|
 | Toolbar icon and badge | Vivaldi can tuck extension icons into its extensions menu, which hides the badge number | Is the icon showing, and does the badge appear after a saved listing gets cheaper? |
 | Alt+Shift+L shortcut | Vivaldi has its own shortcut system, and a Vivaldi shortcut on the same keys would win | Does the shortcut open the panel? If not, set it at vivaldi://extensions/shortcuts |
-| "Open Tirekick in a tab" on the icon's right-click menu | That entry uses the `action` menu context, which depends on how Vivaldi draws extension icons | Right-click the icon and look for it. The same thing is reachable by clicking the icon on any non-eBay page |
+| "Open Tirekick's page" on the icon's right-click menu | That entry uses the `action` menu context, which depends on how Vivaldi draws extension icons | Right-click the icon and look for it. The same thing is reachable by clicking the icon on any non-eBay page |
 | "Check this photo with Tirekick" | Standard page right-click menu | Right-click a listing photo on eBay |
 | "Look up … with Tirekick" | Standard right-click menu on selected text | Select a product name on any site and right-click |
 

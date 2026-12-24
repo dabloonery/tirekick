@@ -5,7 +5,7 @@
 // - Saved: your saved listings and searches, each marked eBay or Marketplace, ready to open.
 // - Home: the same alerts, numbers and spending as the panel's Home tab.
 // The toolbar icon's popup on any other site (hub.html?popup: narrower, Settings in a tab), and a tab from
-// right-clicking selected text ("Look up … with Tirekick") or the icon ("Open Tirekick in a tab").
+// right-clicking selected text ("Look up … with Tirekick") or the icon ("Open Tirekick's page").
 // hub.html?q=words starts with a lookup.
 (() => {
   const TK = window.Tirekick;
@@ -583,7 +583,7 @@
         st === "sold" ? h("label", {}, "Sold for $", outIn) : null,
         h("label", {}, "Parts $", partsIn),
         noteIn,
-        st ? null : h("button", { type: "button", title: "Questions for the seller, ready to paste into a message", onclick: (e) => copyText(e.currentTarget, TKRules.sellerQuestions(r.t), "Questions copied") }, "Copy questions"),
+        st ? null : h("button", { type: "button", title: "Questions for the seller, ready to paste into a message", onclick: (e) => copyText(e.currentTarget, TKRules.sellerQuestions(r.t), "Questions copied") }, "Copy questions for the seller"),
         h("button", { type: "button", title: "Take it off the workbench", onclick: () => edit({ set: { [k]: null } }).then(() => offerUndo(k, r)).catch(() => {}) }, "Remove")
       )
     );
@@ -686,7 +686,7 @@
         r.p != null ? h("div", { class: "pr" }, money(r.p)) : null,
         onBench.has(k)
           ? h("span", { class: "on-bench" }, "On the workbench")
-          : h("button", { type: "button", class: "to-bench", title: "Weigh it up on the workbench, then mark it bought and sold", onclick: () => toBench(k, r) }, "To workbench")
+          : h("button", { type: "button", class: "to-bench", title: "Weigh it up on the workbench, then mark it bought and sold", onclick: () => toBench(k, r) }, "Add to workbench")
       );
     });
     const searchRows = searches.map(([, r]) =>

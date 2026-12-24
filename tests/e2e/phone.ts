@@ -60,7 +60,7 @@ await type("#profit", "50");
 ok("…and a different profit you want changes it at once (and is kept)", /Pay at most \$18/.test(await text("#out")) && (await ev(`JSON.parse(localStorage.getItem('tirekick.settings')).profit`)) === 50);
 await type("#profit", "20");
 
-// Your finds
+// Workbench
 await ev(`[...document.querySelectorAll('#out button')].find(b => b.textContent === 'Add to workbench').click()`);
 await sleep(300);
 const kept = await ev(`Object.values(JSON.parse(localStorage.getItem('tirekick.finds')))`);
@@ -129,7 +129,7 @@ ok("…and the next find added keeps it as its note, shown on the row", desk?.no
 const outside = () => requests.filter((u) => !u.startsWith("http://localhost:8099/") && !/^(data|blob|about|chrome-extension):/.test(u));
 ok("not one request to anywhere but its own site without your own AI", outside().length === 0 && requests.length > 5, outside());
 
-// Your own AI (ai.js): off until a key is saved, then an estimate shown as a labeled hint (never put in Sells for) and words from a photo. The Claude
+// Your own AI (ai.js): off until a key is saved, then an estimate shown as a labeled hint (never put in Typical price) and words from a photo. The Claude
 // API is answered here (CDP Fetch), so nothing really leaves.
 const sentToAI: any[] = [];
 c.on((m: any) => {
@@ -158,7 +158,7 @@ await ev(`document.querySelector('#sell-est').click()`);
 await sleep(1200);
 const est = { sold: await ev(`document.querySelector('#sell-sold').value`), hint: await text("#sell-est-out"), shown: await ev(`!document.querySelector('#sell-est-out').hidden`), out: await text("#sell-out"), link: await ev(`document.querySelector('#sell-est-out a')?.href || ''`) };
 const estReq = sentToAI[0];
-ok("Estimate with your AI shows a labeled hint beside Sells for and leaves Sells for empty, with eBay's sales a tap away", est.sold === "" && est.shown === true && /Your AI's estimate: about \$260 \(usually \$220 to \$300\), and it isn't sure of this exact one\. Battery health and storage size matter most\. It's not from real sales, so it doesn't go in Sells for\. See its eBay sales and type the middle one in Sells for\./.test(est.hint) && /_nkw=iphone\+13\+128gb\+unlocked/.test(est.link) && est.out === "", est);
+ok("Estimate with your AI shows a labeled hint beside Typical price and leaves it empty, with eBay's sales a tap away", est.sold === "" && est.shown === true && /Your AI's estimate: about \$260 \(usually \$220 to \$300\), and it isn't sure of this exact one\. Battery health and storage size matter most\. It's not from real sales, so it doesn't go in Sells for\. See its eBay sales and type the middle one in Sells for\./.test(est.hint) && /_nkw=iphone\+13\+128gb\+unlocked/.test(est.link) && est.out === "", est);
 ok("…sent to the Claude API with your key, only the words you typed", estReq?.url === "https://api.anthropic.com/v1/messages" && estReq.headers["x-api-key"] === "sk-ant-test-0123456789abcdef" && estReq.headers["anthropic-dangerous-direct-browser-access"] === "true" && /iphone 13 128gb unlocked/.test(estReq.postData || ""), estReq);
 await type("#sell-sold", "260");
 ok("…typing the same price as the estimate says so", /From the \$260 you typed \(the same as your AI's estimate, not real sales\)\./.test(await text("#sell-out")) && /List at\$\d+/.test(await text("#sell-out")), await text("#sell-out"));

@@ -34,7 +34,7 @@ ok("the same page again adds nothing new", JSON.stringify((await get("savedSearc
 // ---------- Home ----------
 const hub = await open(`chrome-extension://${EXT}/hub/hub.html`);
 const homeText = () => hub.ev(`document.body.innerText`);
-await waitFor(async () => /Great find|New/.test(await homeText()) && /pentax k1000/.test(await homeText()));
+await waitFor(async () => /Great deal|New/.test(await homeText()) && /pentax k1000/.test(await homeText()));
 ok("Home shows the great find, its price and the search", /on your “pentax k1000” search/.test(await homeText()) && (await hub.ev(`[...document.querySelectorAll('.hm-alert a')].some(a=>/ebay\\.com\\/itm\\//.test(a.href))`)), await homeText());
 
 // ---------- Check my saved searches ----------

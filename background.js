@@ -1117,7 +1117,7 @@ async function checkList() {
   const scans = settings.autoScan && settings.useAI === true;
   const counted = TKShared.spendCounted(settings);
   if (scans && !counted) throw new Error(`Automatic scanning is on, and ${oaiName(settings.oaiUrl)}'s spending isn't counted, so a budget can't stop it: enter its prices in settings (AI scores) before checking every saved search.`);
-  if (scans && counted !== "free" && !(settings.monthlyBudget > 0)) throw new Error("Automatic scanning is on: set a monthly budget in settings (Spending) before checking every saved search.");
+  if (scans && counted !== "free" && !(settings.monthlyBudget > 0)) throw new Error("Automatic scanning is on: set a monthly budget in settings (AI spending) before checking every saved search.");
   if (scans && counted !== "free") await checkBudget(settings.monthlyBudget); // used up already: say so, rather than open nothing
   const { savedSearches = {} } = await chrome.storage.local.get("savedSearches");
   const list = Object.values(savedSearches)
@@ -1198,7 +1198,7 @@ async function notifyGreats() {
     await chrome.notifications.create(`tk-great|${a.top.u || ""}|${now}`, {
       type: "basic",
       iconUrl: chrome.runtime.getURL("icons/icon128.png"),
-      title: `Great find on your \u201c${a.title.slice(0, 60)}\u201d search`,
+      title: `Great deal on your \u201c${a.title.slice(0, 60)}\u201d search`,
       message: `${a.top.t.slice(0, 90)}${price ? `: ${price}${ref}` : ""}`,
     }).catch(() => {});
   }
@@ -1353,7 +1353,7 @@ chrome.runtime.onInstalled.addListener(async (details) => {
       visible: useAI === true && paused !== true,
     });
     // The icon's own right-click menu: the browser fills most of it; Tirekick adds only this.
-    chrome.contextMenus.create({ id: HOME_MENU_ID, title: "Open Tirekick in a tab", contexts: ["action"] });
+    chrome.contextMenus.create({ id: HOME_MENU_ID, title: "Open Tirekick's page", contexts: ["action"] });
     // The pause switch, from any page: on a store page the icon opens the panel, not the popup where the switch is
     // (2026-11-28 audit).
     chrome.contextMenus.create({ id: PAUSE_MENU_ID, type: "checkbox", title: "Pause Tirekick on store pages", checked: paused === true, contexts: ["action"] });

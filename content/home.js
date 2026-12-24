@@ -1,5 +1,5 @@
 // Tirekick: the Home tab in the panel. What's been kept in this browser (alerts on saved things,
-// a few numbers, paid AI spending when there is any), plus a short checklist for a first visit.
+// stores that look broken, sign-in notes), plus a short checklist for a first visit.
 // It reads storage and draws; nothing is sent anywhere. Everything from storage goes in through
 // textContent (titles come from web pages and from restored backups).
 //
@@ -10,7 +10,7 @@
 (() => {
   const TKShared = window.TKShared;
   if (!TKShared || window.TKHome) return;
-  const { itemUrl, searchUrl, dropped, alerts: alertsOf } = TKShared;
+  const { itemUrl, searchUrl, alerts: alertsOf } = TKShared;
 
   const h = (tag, attrs = {}, ...kids) => {
     const el = document.createElement(tag);
@@ -25,9 +25,6 @@
   };
 
   const money = (n) => (n == null ? "" : `$${Number.isInteger(n) || Math.abs(n) >= 100 ? Math.round(n) : n.toFixed(2)}`);
-  const spendMoney = (n) => (n > 0 && n < 0.01 ? "<$0.01" : `$${n.toFixed(2)}`);
-  // An axis label keeps the digits the value needs: half of $0.05 is $0.025, not "$0.03".
-  const tickMoney = (n) => `$${n >= 1 ? +n.toFixed(2) : +n.toFixed(3)}`;
   const dayFmt = (t) => new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric" });
   const ago = (t) => {
     if (!t) return "never";
@@ -35,8 +32,6 @@
     return d <= 0 ? "today" : d === 1 ? "yesterday" : d < 30 ? `${d} days ago` : dayFmt(t);
   };
   const plural = (n, w) => `${n} ${w}${n === 1 ? "" : /(?:s|sh|ch|x)$/.test(w) ? "es" : "s"}`;
-  const MODEL_NAMES = { "claude-opus-5-5": "Opus 5.5", "claude-sonnet-5-5": "Sonnet 5.5", "claude-haiku-5-5": "Haiku 5.5", "claude-haiku-4-5": "Haiku 4.5" };
-  const modelName = (id) => MODEL_NAMES[id] || id;
 
   function mount(box, { send, go = () => {}, isShown = () => true, onAlerts = () => {}, signal, withNews = true }) {
     let D = null; // the stored data last drawn
@@ -46,20 +41,6 @@
     // The update card, on top of Home (Tirekick's own page puts it at the top of the page instead: withNews false).
     const newsBox = h("div", {});
     const newsCard = withNews ? news(newsBox, { send, isShown, signal }) : null;
-
-    // ---------- chart tooltip: one, shared by the columns; the table view carries the same numbers ----------
-    const tip = h("div", { class: "hm-tip", "aria-hidden": "true" });
-    const showTip = (col, value, label) => {
-      const chart = col.closest(".hm-chart");
-      tip.replaceChildren(h("b", {}, value), label);
-      const c = chart.getBoundingClientRect();
-      const r = col.getBoundingClientRect();
-      tip.style.left = `${Math.min(Math.max(r.left - c.left + r.width / 2, 50), c.width - 50)}px`;
-      tip.style.top = `${r.top - c.top - 4}px`;
-      chart.append(tip);
-      tip.classList.add("show");
-    };
-    const hideTip = () => tip.classList.remove("show");
 
     // ---------- sections ----------
     const link = (href, text, extra = {}) => h("a", { href, target: "_blank", rel: "noopener", ...extra }, text);
@@ -184,56 +165,6 @@
       return h("section", { class: `hm-sec${!list.length && !check ? " is-empty" : ""}` }, h("h3", {}, "Worth another look"), h("div", { class: "hm-alerts" }, rows), check);
     }
 
-    function numbers(d) {
-      const savedRows = Object.values(d.saved);
-      const cheaper = savedRows.filter(dropped);
-      const off = cheaper.reduce((s, r) => s + (r.p0 - r.p), 0);
-      const searches = Object.values(d.savedSearches);
-      const atPrice = searches.reduce((s, r) => s + (r?.deals > 0 ? r.deals : 0), 0);
-      const tiles = [
-        ["Saved listings", savedRows.length],
-        ["Price drops", cheaper.length ? money(off) : "$0", cheaper.length ? `across ${plural(cheaper.length, "saved listing")}` : "since you saved them"],
-        ["Saved searches", searches.length],
-        ["At your price", atPrice, "across your saved searches, last time you looked"],
-      ];
-      const nodes = tiles.map(([label, value, note]) => h("button", { class: "hm-tile", onclick: () => go("saved"), title: "Open Saved" }, h("span", {}, label), h("b", {}, String(value)), note ? h("small", {}, note) : null));
-      const none = !savedRows.length && !searches.length;
-      return h("section", { class: `hm-sec${none ? " is-empty" : ""}` }, h("h3", {}, "At a glance"), h("div", { class: "hm-tiles" }, nodes));
-    }
-
-    function spend(d) {
-      const days = [];
-      for (let i = 29; i >= 0; i--) {
-        const t = new Date(Date.now() - i * 864e5);
-        const key = TKShared.localDay(t);
-        days.push({ key, t: t.getTime(), usd: d.usage.days?.[key]?.usd || 0, calls: d.usage.days?.[key]?.calls || 0 });
-      }
-      const total = days.reduce((s, x) => s + x.usd, 0);
-      const head = h("h3", {}, "Spent on paid AI, 30 days", h("span", { class: "hm-grow" }), total > 0 ? h("span", { class: "hm-count" }, spendMoney(total)) : null);
-      if (!total) return null; // nothing to show; the footer and settings say what's free
-      const max = Math.max(...days.map((x) => x.usd));
-      const nice = (m) => { const p = 10 ** Math.floor(Math.log10(m)); const f = m / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; };
-      const top = nice(max);
-      const peak = days.findIndex((x) => x.usd === max);
-      const cols = days.map((x, i) => {
-        // A column per day shows its numbers on hover; the keyboard and screen readers get them from Table view.
-        const col = h("span", { class: `col${i === peak ? " peak" : ""}`, "aria-hidden": "true" }, h("i", { style: `height:${(x.usd / top) * 100}%` }));
-        col.addEventListener("pointerenter", () => showTip(col, spendMoney(x.usd), `${dayFmt(x.t)}, ${plural(x.calls, "call")}`));
-        col.addEventListener("pointerleave", hideTip);
-        return col;
-      });
-      const grid = [0.5, 1].map((f) => h("div", { class: "grid", style: `bottom:${f * 100}%` }));
-      const ticks = [0.5, 1].map((f) => h("span", { class: "ylab", style: `bottom:${f * 100}%`, "aria-hidden": "true" }, tickMoney(top * f)));
-      const models = {};
-      for (const [day, v] of Object.entries(d.usage.days || {})) if (days.some((x) => x.key === day)) for (const [id, mv] of Object.entries(v.models || {})) (models[id] ||= { usd: 0, calls: 0 }), (models[id].usd += mv.usd), (models[id].calls += mv.calls);
-      return h("details", { class: "hm-sec hm-fold" },
-        h("summary", {}, head),
-        h("div", { class: "hm-chart" }, h("div", { class: "plot", role: "img", "aria-label": `Spend per day for the last 30 days: ${spendMoney(total)} in all, the most ${spendMoney(max)} on ${dayFmt(days[peak].t)}. Table view below lists each day.` }, ...grid, ...ticks, ...cols), h("div", { class: "xaxis", "aria-hidden": "true" }, h("span", {}, dayFmt(days[0].t)), h("span", {}, `Peak ${spendMoney(max)}, ${dayFmt(days[peak].t)}`), h("span", {}, "Today"))),
-        h("details", { class: "hm-table" }, h("summary", {}, "Table view"), h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "Day"), h("th", { class: "n" }, "Calls"), h("th", { class: "n" }, "Estimated cost"))), h("tbody", {}, ...days.filter((x) => x.usd > 0 || x.calls > 0).reverse().map((x) => h("tr", {}, h("td", {}, dayFmt(x.t)), h("td", { class: "n" }, String(x.calls)), h("td", { class: "n" }, spendMoney(x.usd))))))),
-        h("p", { class: "hm-hint" }, Object.entries(models).sort((a, b) => b[1].usd - a[1].usd).map(([id, v]) => `${modelName(id)} ${spendMoney(v.usd)} (${plural(v.calls, "call")})`).join(" · "), " · estimated from token counts at list price, not your real balance.")
-      );
-    }
-
     // A build loaded from the folder says "-dev" (manifest version_name, which the store zip leaves out) and when it
     // was loaded, so one test build can be told from the next while the version stays put until the upload.
     function footer() {
@@ -247,7 +178,7 @@
     let refresh = async function () {
       const d = await chrome.storage.local.get({
         provider: "anthropic", oaiModel: "",
-        saved: {}, savedSearches: {}, listingMemory: {}, usage: { days: {} }, stats: {}, alertsAck: {}, startHidden: false, siteHealth: {}, marksBack: false, useAI: false, loadedAt: 0, checkEnd: null, finds: {}, soldSignedOut: 0,
+        saved: {}, savedSearches: {}, listingMemory: {}, stats: {}, alertsAck: {}, startHidden: false, siteHealth: {}, marksBack: false, useAI: false, loadedAt: 0, checkEnd: null, finds: {}, soldSignedOut: 0,
       });
       // The API key stays in the background script; the page only learns whether there is one.
       d.hasKey = await send("getSettings").then((s) => !!s.hasKey).catch(() => false);
@@ -259,9 +190,10 @@
       lastAlerts = list;
       onAlerts(list.filter((a) => a.isNew).length);
       // What's new comes first: it's why you'd come back. Getting started follows while you're new to it;
-      // the numbers lead to the lists behind them; paid AI spending, if any, folds away at the end.
+      // AI spending is in the panel's footer, not here (the 2026-12-20 tester round used neither the
+      // numbers nor the 30-day chart that were here).
       const first = list.length ? [alertsSection(list), start(d)] : [start(d), alertsSection(list)];
-      root.replaceChildren(...[newsCard && newsBox, blocked(d), signin(d), health(d), marksBack(d), ...first, numbers(d), spend(d), footer()].filter(Boolean));
+      root.replaceChildren(...[newsCard && newsBox, blocked(d), signin(d), health(d), marksBack(d), ...first, footer()].filter(Boolean));
       newsCard?.refresh().catch(() => {});
       return list;
     }
@@ -296,7 +228,7 @@
         countTimer = setTimeout(() => count().catch(() => {}), 300);
       }
       if (c.alertsAck && Object.keys(c).length === 1) return;
-      if (!["saved", "savedSearches", "listingMemory", "usage", "stats", "startHidden", "provider", "anthropicKey", "oaiModel", "useAI", "checkEnd", "finds", "soldSignedOut"].some((k) => c[k])) return;
+      if (!["saved", "savedSearches", "listingMemory", "stats", "startHidden", "provider", "anthropicKey", "oaiModel", "useAI", "checkEnd", "finds", "soldSignedOut"].some((k) => c[k])) return;
       if (!isShown()) return void (stale = true);
       clearTimeout(timer);
       timer = setTimeout(() => refresh().then(seen).catch(() => {}), 400);
@@ -426,7 +358,7 @@
     .hm-btn:hover { border-color:var(--ink); }
     .hm-btn.primary { background:var(--btn); color:var(--on-btn); border-color:var(--btn); }
     .hm-btn.small { padding:4px 8px; }
-    .hm-btn:focus-visible, .hm a:focus-visible, .hm .col:focus-visible, .hm summary:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+    .hm-btn:focus-visible, .hm a:focus-visible, .hm summary:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
     .hm-bar { height:3px; border-radius:2px; background:var(--rule); overflow:hidden; margin:0 0 10px; }
     .hm-bar i { display:block; height:100%; background:var(--v-great); }
     .hm-steps { list-style:none; margin:0 0 8px; padding:0; display:grid; gap:8px; }
@@ -446,39 +378,6 @@
     .hm-alert .t a { font-weight:600; }
     .hm-alert .t small { display:block; color:var(--muted); font-size:13px; }
     .hm .down { color:var(--v-great); font-weight:600; }
-    .hm-tiles { display:grid; grid-template-columns:repeat(auto-fit, minmax(128px, 1fr)); gap:14px 16px; }
-    .hm-tile { padding:2px 0 0 12px; border-left:2px solid var(--rule); }
-    /* a number you can act on is a button: it goes to the list behind it */
-    button.hm-tile { all:unset; box-sizing:border-box; display:flex; flex-direction:column; justify-content:flex-start; padding:2px 0 0 12px; border-left:2px solid var(--rule); cursor:pointer; transition:border-color .15s; }
-    button.hm-tile:hover { border-left-color:var(--ink); }
-    button.hm-tile:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
-    /* the detail sections fold: a heading you can open */
-    .hm-fold > summary { list-style:none; cursor:pointer; min-height:24px; }
-    .hm-fold > summary::-webkit-details-marker { display:none; }
-    .hm-fold > summary h3 { margin-bottom:0; }
-    .hm-fold > summary h3::after { content:"+"; margin-left:auto; padding-left:10px; color:var(--muted); font:400 16px/1 var(--ui); }
-    .hm-fold[open] > summary h3::after { content:"\\2212"; }
-    .hm-fold[open] > summary { margin-bottom:10px; }
-    .hm-fold > summary:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
-    .hm-tile span { display:block; color:var(--muted); font-size:13px; }
-    .hm-tile b { display:block; font:600 24px/1.2 var(--display); font-variant-numeric:lining-nums; letter-spacing:-.01em; }
-    .hm-tile small { display:block; color:var(--muted); font-size:13px; line-height:1.35; }
-    .hm-chart { position:relative; padding:20px 0 0 44px; }
-    .hm .plot { position:relative; height:96px; display:flex; align-items:flex-end; gap:2px; border-bottom:var(--bw) solid var(--rule); }
-    .hm .grid { position:absolute; left:0; right:0; height:0; border-top:var(--bw) solid var(--rule); pointer-events:none; }
-    .hm .ylab { position:absolute; left:-44px; width:38px; text-align:right; font-size:13px; color:var(--muted); transform:translateY(-50%); font-variant-numeric:tabular-nums; }
-    .hm .col { flex:1; min-width:0; height:100%; display:flex; align-items:flex-end; justify-content:center; background:none; border:0; padding:0; cursor:default; position:relative; }
-    .hm .col i { display:block; width:100%; max-width:14px; border-radius:3px 3px 0 0; background:var(--muted); opacity:.45; transition:opacity .12s; }
-    .hm .col.peak i, .hm .col:hover i, .hm .col:focus-visible i { opacity:1; background:var(--accent); }
-    .hm .xaxis { display:flex; justify-content:space-between; gap:6px; font-size:13px; color:var(--muted); margin-top:5px; }
-    .hm-tip { position:absolute; z-index:5; pointer-events:none; background:var(--ink); color:var(--on-ink); padding:5px 9px; border-radius:var(--r-sm); font-size:13px; opacity:0; transform:translate(-50%, -100%); transition:opacity .1s; white-space:nowrap; }
-    .hm-tip b { font:600 15px/1.2 var(--display); display:block; }
-    .hm-tip.show { opacity:1; }
-    .hm-table { margin-top:10px; }
-    .hm-table summary { cursor:pointer; color:var(--muted); font-size:13px; padding:3px 0; }
-    .hm table { border-collapse:collapse; width:100%; font-size:13px; margin-top:6px; }
-    .hm th, .hm td { text-align:left; padding:4px 6px; border-bottom:var(--bw) solid var(--rule); }
-    .hm td.n, .hm th.n { text-align:right; font-variant-numeric:tabular-nums; }
     .hm-check { margin-top:10px; color:var(--muted); font-size:13px; display:flex; gap:6px 14px; flex-wrap:wrap; align-items:center; }
     .hm-foot { margin-top:14px; padding-top:12px; border-top:var(--bw) solid var(--rule); color:var(--muted); font-size:13px; display:flex; gap:6px 14px; flex-wrap:wrap; align-items:center; }
     .hm-news .hm-hint { margin:0 0 10px; }
@@ -492,7 +391,6 @@
     .hm-alsolist .hm-hint { margin:0; }
     .hm-news .acts { display:flex; gap:6px; flex-wrap:wrap; }
     .hm-btn:disabled { opacity:.6; cursor:default; }
-    @media (prefers-reduced-motion: reduce) { .hm .col i, .hm-tip { transition:none; } }
 `;
 
   window.TKHome = { mount, news, CSS };

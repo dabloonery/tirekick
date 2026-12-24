@@ -6,6 +6,7 @@ How Tirekick sounds, and where the standing reference documents are. Plans and n
 ## Contents
 
 - [Voice and tone](#voice-and-tone): the guide for any new copy (from the 0.35.0 copy pass)
+- [Name check, 2026-12-24](#name-check-2026-12-24): renames suggested for dabloonery to pick from
 - [Where the rest lives](#where-the-rest-lives): the store listing, privacy policy, security review and other references
 
 ---
@@ -107,6 +108,38 @@ More stores are planned, so copy about what Tirekick *is* never depends on eBay 
 | Error | Short, one next step | "Can't reach the Claude API. Check your connection and try again." |
 | Money | Exact and early | "Scan 24 listings · about 1¢" |
 | Privacy | Matter-of-fact | "Stored only in this browser." |
+
+---
+
+## Name check, 2026-12-24
+
+A pass over every user-facing name (panel, Home, Tirekick's page, settings, popup, menus, the phone web app,
+store text) for consistency and clarity. **Suggestions only:** nothing is renamed in code until dabloonery
+picks. Home's "At a glance" and "Spent on paid AI, 30 days" are left out (they're being removed).
+Each row is one name to settle; "Where" is where the current name shows.
+
+| # | Current name(s) | Where | Issue | Suggested |
+|---|---|---|---|---|
+| 1 | "Typical price", "Sold median", "sold median $X", "median $X from N sales", "% of working median", "Sells for $" | Panel button and cards; CSV column (`lib/shared.js`); workbench line on saved listings; panel status; reseller chips; phone app | One number, five names. "Median" is jargon the voice guide avoids. | **Typical price** everywhere for the number; "sold price" only for one sale. CSV "Typical price"; chips "% of typical (working)"; phone "Typical price $". |
+| 2 | "Typical price" (button), "What it sells for" (button), "Look up “…” with Tirekick" (menu), "Look something up" (heading) | Panel; Tirekick's page; right-click menu | Same action, three verbs. A bare noun on a button doesn't say it does something. | **Look up typical price** on both buttons (panel keeps the "free" tag). Menu and heading already say "Look up". |
+| 3 | "Scan this page", "Analyze this listing" | Panel main button | Clear once learned, and the voice guide keeps both. | **Keep.** Settings already explain Scan, Analyze side by side. |
+| 4 | "Check this page" | Panel, when no listings are read | Sounds like Scan; it actually copies a diagnostic report. Also next to the "This page" tab. | **Copy a page report** |
+| 5 | "Add to workbench", "To workbench" | Tirekick's page and phone; saved listings in panel and Tirekick's page | Two labels for the same action. ("Bench" is code-only; users always see "workbench".) | **Add to workbench** everywhere |
+| 6 | "Workbench" (heading), "Your finds" (heading), "Tirekick workbench" (title) | Tirekick's page; phone app | Same list, two headings. | **Workbench** as the heading on both; "finds" stays the word for what's on it. |
+| 7 | "Great find" (tag), "Notify me about great finds on saved searches" | Home alerts; settings | "Find" also means a workbench item, and the verdict is "Great deal". | **Great deal** in both |
+| 8 | "Worth another look" | Home section | Nearly the same as the Good verdict "Worth a look", but means something else (new and cheaper listings). | **Since you last looked** |
+| 9 | "Price gap after fees", "biggest price gap" (sort), "~$X to you", "Profit you want" | Reseller analysis; sort menu; workbench rows; settings and Flip check | Same money, three names. | **Profit**: "Profit after fees", sort "most profit", "~$X profit". |
+| 10 | "Flip check", "Check a find" | Tirekick's page; phone app | Same tool, two names. "Flip" matches the store name. | **Flip check** on both |
+| 11 | "Copy questions", "Copy the questions", "Copy questions for the seller"; "Copy the checklist", "Copy the safety checklist" | Tirekick's page (two places); phone app | Five labels for two buttons. | **Copy questions for the seller** and **Copy the safety checklist** everywhere |
+| 12 | "Tirekick's page", "Open Tirekick in a tab", "Open in a tab ↗" | In-app copy and What's new; toolbar right-click menu; link on the page | The page has no heading, so the name lives only in copy, and the menu calls it something else. | **Tirekick's page** in copy and the menu ("Open Tirekick's page"); the link can stay "Open in a tab ↗". |
+| 13 | "Price something to sell", "Sell something", "Price it" | Getting started; Tirekick's page and phone heading; button | The Getting started step doesn't match the heading it sends you to. | Step reads **Sell something** |
+| 14 | "Model", "Model for scans", "Ranking model", "Photo model" | Settings, per AI service | The scan model has two names depending on the service. | **Model for scans** for every service, beside "Photo model" |
+| 15 | "Price words", "Scam marks on cards", "Other marks" | Settings, Filters and marks | "Price words" breaks the pattern, and the hint calls them marks. | **Price marks** (and "Scam marks", dropping "on cards") |
+| 16 | "Spending" (jump link), "Paid AI spending" (heading), "Budget and how it's counted" (Home footer) | Settings; Home | Fine to read, but three names for one setting. | **AI spending** for the jump link and heading; the footer link stays as is. |
+
+Not a name, but it came up: this guide says no first person for the product, while dabloonery's newer rule is
+plain, first-person public copy (the store text already says "I'll take a look"). Worth settling which wins
+where before any copy pass.
 
 ---
 

@@ -121,17 +121,18 @@
   // tread blocks (dabloonery: "more trapezoidal, less squared", so it reads as a tire, not a gear or a saw blade), a navy
   // hole and an orange hub (dabloonery's "option B", 0.50.0). Fewer, bigger lugs at small sizes so they still show:
   // 10 at 16px, 12 up to about 40px, 16 above.
-  // The whole mark for a tire of outer radius r centered at (c, c), sized for how big it will be shown.
-  T.logoMark = (c, r, px) => {
+  // The whole mark for a tire of outer radius r centered at (c, c), sized for how big it will be shown. fg and bg swap
+  // for the toolbar icon, where the tire is navy on an orange tile (the dabloonery icon family: product color tile).
+  T.logoMark = (c, r, px, fg = ORANGE, bg = NAVY) => {
     const n = px <= 20 ? 10 : px <= 48 ? 12 : 16;
     const body = r * 0.86, pitch = 2 * Math.PI * body / n, round = r * 0.03;
     const wb = pitch * 0.66, wt = pitch * 0.36, top = c - r + round, base = c - body + r * 0.06;
     const f = (x) => x.toFixed(2);
     const lug = `M${f(c - wb / 2)} ${f(base)}L${f(c - wt / 2)} ${f(top)}H${f(c + wt / 2)}L${f(c + wb / 2)} ${f(base)}Z`;
     const lugs = Array.from({ length: n }, (_, i) => `<path d="${lug}" transform="rotate(${f((360 / n) * i)} ${c} ${c})"/>`).join("");
-    return `<g fill="${ORANGE}" stroke="${ORANGE}" stroke-width="${f(round * 2)}" stroke-linejoin="round">${lugs}</g>` +
-      `<circle cx="${c}" cy="${c}" r="${f(body)}" fill="${ORANGE}"/>` +
-      `<circle cx="${c}" cy="${c}" r="${f(r * 0.44)}" fill="${NAVY}"/><circle cx="${c}" cy="${c}" r="${f(r * 0.19)}" fill="${ORANGE}"/>`;
+    return `<g fill="${fg}" stroke="${fg}" stroke-width="${f(round * 2)}" stroke-linejoin="round">${lugs}</g>` +
+      `<circle cx="${c}" cy="${c}" r="${f(body)}" fill="${fg}"/>` +
+      `<circle cx="${c}" cy="${c}" r="${f(r * 0.44)}" fill="${bg}"/><circle cx="${c}" cy="${c}" r="${f(r * 0.19)}" fill="${fg}"/>`;
   };
 
   // ---------- the wordmark ----------

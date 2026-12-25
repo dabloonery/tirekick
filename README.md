@@ -65,9 +65,6 @@ below). Saved and Home work on any eBay or Marketplace page.
   always do, so an update never needs new permissions), the toolbar icon gets a dot and the popup and Home a short
   card listing them, each with **Turn on**. Where a feature needs the browser's OK (Craigslist's pages,
   notifications), the browser asks right then. **Got it** puts the card away; nothing opens by itself.
-- **At a glance**: saved listings, price drops, saved searches and listings at your price.
-- **Spent on paid AI, 30 days** (only once something was spent; folded): a bar per day, with
-  **Table view** for the numbers and the cost per model.
 - **Getting started**: up to five steps (pin the icon, where the browser can tell; look at a search; price something to sell; save something; the AI, optional) with a check beside each one done; **Hide** folds it away.
 - On a page Tirekick doesn't work on, the toolbar icon opens **Tirekick's own page as a popup**: a lookup,
   your saved listings and searches, and Home. **Open in a tab ↗** at its top (or right-click the icon,

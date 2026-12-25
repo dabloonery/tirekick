@@ -40,7 +40,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 800; line-height: 1.08; l
 /* ---------- header ---------- */
 .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 22px; }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; }
-.brand img { width: 36px; height: 36px; border-radius: 8px; }
+.brand img { width: 36px; height: 36px; border-radius: 4px; }
 .wordmark { font: 800 28px/1 var(--display); letter-spacing: -.02em; }
 .wm-i { position: relative; display: inline-block; }
 .wm-i::after { content: ""; position: absolute; left: 50%; top: .075em; width: .19em; height: .19em; margin-left: -.095em; border-radius: 50%; background: var(--orange); }

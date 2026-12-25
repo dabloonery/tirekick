@@ -1,7 +1,7 @@
 // Draws the toolbar and store icons (icons/icon16|32|48|128.png) and the phone workbench's (site/app/icon-192|512.png) from lib/theme.js, so a color or
 // tread change there can be carried to the icons too. Each size is drawn for its size, not scaled.
-// The dabloonery icon family (shared with Sieve and Easement): a rounded tile in the product's color with the
-// product's symbol centered on it. 128px keeps 16px clear on each side (Chrome Web Store rule); smaller sizes
+// The dabloonery icon family (shared with Sieve and Easement): a tile in the product's color with lightly rounded
+// corners (10 on a 96 tile) and the product's symbol centered on it. 128px keeps 16px clear on each side (Chrome Web Store rule); smaller sizes
 // fill nearly the whole square. Here: an orange tile with a navy tire (Phosphor's "tire", adapted; T.logoMark uses a
 // simpler cut at 16px).
 // The panel header and settings page keep the orange tire on navy.
@@ -21,7 +21,7 @@ const svg = (vb, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 
 // [canvas, tile inset, tile corner radius, tire half-height as a share of the tile] for each size, as drawn on a 96
 // tile (37.8 there, 41 for the toolbar's simpler cut).
 const SHARE = 37.8 / 96;
-const TILE = { 16: [16, 0.5, 3.5, 41 / 96], 32: [32, 1, 7, SHARE], 48: [48, 2, 10, SHARE], 128: [128, 16, 21, SHARE] };
+const TILE = { 16: [16, 0.5, 1.6, 41 / 96], 32: [32, 1, 3.1, SHARE], 48: [48, 2, 4.6, SHARE], 128: [128, 16, 10, SHARE] };
 const tiled = (size) => {
   const [vb, inset, rx, share] = TILE[size], side = vb - 2 * inset, c = vb / 2;
   return svg(vb, `<rect x="${inset}" y="${inset}" width="${side}" height="${side}" rx="${rx}" fill="${T.ORANGE}"/>${T.logoMark(c, side * share, size, T.NAVY, T.ORANGE)}`);

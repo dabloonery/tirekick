@@ -25,7 +25,7 @@ const gk = (await get("savedSearches"))?.["ebay|pentax k1000"]?.gk || [];
 ok("auto-scan's great listing is kept on the saved search", found && gk[0]?.k?.startsWith("ebay:") && /^https:\/\/www\.ebay\.com\/itm\//.test(gk[0].u) && gk[0].t, gk);
 await sleep(500);
 ok("…and the toolbar number says so", (await o.ev(`chrome.action.getBadgeText({})`)) === "1", await o.ev(`chrome.action.getBadgeText({})`));
-ok("…with a tooltip that names it", /had a great find/.test(await o.ev(`chrome.action.getTitle({})`)), await o.ev(`chrome.action.getTitle({})`));
+ok("…with a tooltip that names it", /had a great deal/.test(await o.ev(`chrome.action.getTitle({})`)), await o.ev(`chrome.action.getTitle({})`));
 const before = JSON.stringify(gk);
 await p.ev(`location.reload()`);
 await sleep(6000);
@@ -34,7 +34,7 @@ ok("the same page again adds nothing new", JSON.stringify((await get("savedSearc
 // ---------- Home ----------
 const hub = await open(`chrome-extension://${EXT}/hub/hub.html`);
 const homeText = () => hub.ev(`document.body.innerText`);
-await waitFor(async () => /Great find|New/.test(await homeText()) && /pentax k1000/.test(await homeText()));
+await waitFor(async () => /Great deal|New/.test(await homeText()) && /pentax k1000/.test(await homeText()));
 ok("Home shows the great find, its price and the search", /on your “pentax k1000” search/.test(await homeText()) && (await hub.ev(`[...document.querySelectorAll('.hm-alert a')].some(a=>/ebay\\.com\\/itm\\//.test(a.href))`)), await homeText());
 
 // ---------- Check my saved searches ----------

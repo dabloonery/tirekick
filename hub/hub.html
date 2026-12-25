@@ -223,7 +223,7 @@
     <form id="look-form">
       <input id="q" type="search" placeholder="e.g. Pentax K1000, Game Boy Color" aria-label="What to look up" autocomplete="off">
       <input id="look-price" type="number" min="0" step="any" inputmode="decimal" placeholder="Asking $" aria-label="Asking price, to compare (optional)" autocomplete="off">
-      <button class="primary" id="go" type="submit">What it sells for</button>
+      <button class="primary" id="go" type="submit">Look up typical price</button>
     </form>
     <div class="sites" aria-label="Search for it"></div>
     <div class="answer" id="answer" aria-live="polite"></div>
@@ -239,8 +239,8 @@
       <details class="ask" id="ask">
         <summary>Questions for the seller, and a safety checklist</summary>
         <div class="ask-grid">
-          <div><pre id="ask-q"></pre><button type="button" id="ask-q-copy">Copy the questions</button></div>
-          <div><pre id="ask-s"></pre><button type="button" id="ask-s-copy">Copy the checklist</button></div>
+          <div><pre id="ask-q"></pre><button type="button" id="ask-q-copy">Copy questions for the seller</button></div>
+          <div><pre id="ask-s"></pre><button type="button" id="ask-s-copy">Copy the safety checklist</button></div>
         </div>
         <p class="hint">Plain templates, so your AI isn't used. The questions are for the seller; the checklist is for you.</p>
       </details>
@@ -285,7 +285,7 @@
   <div class="homebox" id="home"></div>
 
   <footer class="legal">
-    <p>Scores, prices, price gaps and warnings are estimates to help you decide, not advice or a guarantee: a model can be wrong and sold prices are approximate, so check the listing and the seller yourself.</p>
+    <p>Scores, prices, profits and warnings are estimates to help you decide, not advice or a guarantee: a model can be wrong and sold prices are approximate, so check the listing and the seller yourself.</p>
     <p id="not-affiliated"></p>
   </footer>
 </main>

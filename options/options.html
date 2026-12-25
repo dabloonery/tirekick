@@ -127,7 +127,7 @@
       </div>
     </div>
   </div>
-  <nav class="jump" aria-label="Sections"><a href="#sec-focus">What it does</a><a href="#sec-page">On the page</a><a href="#sec-filters">Filters</a><a href="#sec-model">AI scores</a><a href="#sec-judging">Judging</a><a href="#sec-selling">Selling</a><a href="#sec-spending">Spending</a><a href="#sec-backup">Backup</a></nav>
+  <nav class="jump" aria-label="Sections"><a href="#sec-focus">What it does</a><a href="#sec-page">On the page</a><a href="#sec-filters">Filters</a><a href="#sec-model">AI scores</a><a href="#sec-judging">Judging</a><a href="#sec-selling">Selling</a><a href="#sec-spending">AI spending</a><a href="#sec-backup">Backup</a></nav>
 
   <section id="sec-focus">
     <h2>What should Tirekick do?</h2>
@@ -144,7 +144,7 @@
     <h2>On the page</h2>
     <div class="field check">
       <input id="useSoldComps" type="checkbox">
-      <label for="useSoldComps">Compare prices with recent eBay sales<span class="hint">When you press <b>Typical price</b> (or Scan), Tirekick checks what the same thing sold for on eBay and marks every card's price. One or two eBay sold-listings searches (working, and for parts in Reseller mode), spaced out and remembered for a day. Turned off, the price-based scam marks ("Too cheap?", "Likely scam: typical is…") go too.</span></label>
+      <label for="useSoldComps">Compare prices with recent eBay sales<span class="hint">When you press <b>Look up typical price</b> (or Scan), Tirekick checks what the same thing sold for on eBay and marks every card's price. One or two eBay sold-listings searches (working, and for parts in Reseller mode), spaced out and remembered for a day. Turned off, the price-based scam marks ("Too cheap?", "Likely scam: typical is…") go too.</span></label>
     </div>
     <div class="field check">
       <input id="soldAuto" type="checkbox">
@@ -157,11 +157,11 @@
     </div>
     <div class="field check" id="autoScanField">
       <input id="autoScan" type="checkbox">
-      <label for="autoScan">Scan new listings automatically<span class="hint">On a search you're looking at (eBay, Marketplace, and Craigslist once it's on), new listings are scored as they load, so you never press Scan. It only runs while the page is on your screen and stops at your monthly budget (set one under Spending). Same switch as under Scan in the panel.</span></label>
+      <label for="autoScan">Scan new listings automatically<span class="hint">On a search you're looking at (eBay, Marketplace, and Craigslist once it's on), new listings are scored as they load, so you never press Scan. It only runs while the page is on your screen and stops at your monthly budget (set one under AI spending). Same switch as under Scan in the panel.</span></label>
     </div>
     <div class="field check">
       <input id="notifyGreat" type="checkbox">
-      <label for="notifyGreat">Notify me about great finds on saved searches<span class="hint">When a saved search you have open (or open with Check my saved searches on Home) turns up a great find (a great price, or a great score after a scan), the browser shows a notification. One per search an hour at most. Asks the browser to allow notifications; nothing is checked in the background.</span></label>
+      <label for="notifyGreat">Notify me about great deals on saved searches<span class="hint">When a saved search you have open (or open with Check my saved searches on Home) turns up a great deal (a great price, or a great score after a scan), the browser shows a notification. One per search an hour at most. Asks the browser to allow notifications; nothing is checked in the background.</span></label>
     </div>
     <div class="field check">
       <input id="chatCheck" type="checkbox">
@@ -198,11 +198,11 @@
     <p class="hint">Marks are the small chips on each listing, before any scan. Choose which kinds show.</p>
     <div class="field check">
       <input id="markScams" type="checkbox">
-      <label for="markScams">Scam marks on cards<span class="hint">Reposted under new codes, codes in titles, contact off the site, the same photo as other listings, "Too cheap?" and "Likely scam: typical is…", seller warnings and the same title twice. Off, cards say nothing about scams, but the panel's list and the listing page still warn.</span></label>
+      <label for="markScams">Scam marks<span class="hint">Reposted under new codes, codes in titles, contact off the site, the same photo as other listings, "Too cheap?" and "Likely scam: typical is…", seller warnings and the same title twice. Off, cards say nothing about scams, but the panel's list and the listing page still warn.</span></label>
     </div>
     <div class="field check">
       <input id="markPrices" type="checkbox">
-      <label for="markPrices">Price words<span class="hint">Great, Good or Fair price, Above typical, and why a listing is under typical. Needs "Compare prices with recent eBay sales".</span></label>
+      <label for="markPrices">Price marks<span class="hint">Great, Good or Fair price, Above typical, and why a listing is under typical. Needs "Compare prices with recent eBay sales".</span></label>
     </div>
     <div class="field check">
       <input id="markOther" type="checkbox">
@@ -298,7 +298,7 @@
         <input autocomplete="off" id="ollamaUrl" type="text">
       </div>
       <div class="field">
-        <label for="textModel">Ranking model</label>
+        <label for="textModel">Model</label>
         <input autocomplete="off" id="textModel" type="text">
         <span class="hint">Reads the listing text and scores it. Test connection lists what is installed; add more with <code>ollama pull</code>.</span>
       </div>
@@ -353,7 +353,7 @@
 
   <section id="sec-spending">
     <details>
-    <summary><h2>Paid AI spending</h2><span class="hint">An estimate, and a monthly budget</span></summary>
+    <summary><h2>AI spending</h2><span class="hint">An estimate, and a monthly budget</span></summary>
     <div class="spendgrid" id="spendGrid"></div>
     <div id="spendModels" class="hint"></div>
     <div class="field" style="margin-top:14px">
@@ -377,7 +377,7 @@
   </section>
   <div id="msg" role="status" aria-live="polite"></div>
   <footer class="legal">
-    <p>Scores, prices, price gaps and warnings are estimates to help you decide, not advice or a guarantee: a model can be wrong and sold prices are approximate, so check the listing and the seller yourself.</p>
+    <p>Scores, prices, profits and warnings are estimates to help you decide, not advice or a guarantee: a model can be wrong and sold prices are approximate, so check the listing and the seller yourself.</p>
     <p>Not affiliated with or endorsed by eBay or Facebook. eBay and Facebook are trademarks of their owners.</p>
   </footer>
 </main>

@@ -209,7 +209,7 @@ if (versionName) ok("a -dev build says so on Home", await R(p, `return r.querySe
 await store(`{listingMemory:{}, stats:{}, saved:{}, savedSearches:{}, finds:{}, startHidden:false}`);
 await sleep(800);
 // four steps for buyers and sellers, and a fifth (pin the icon) where the browser can say whether it's pinned
-ok("a first visit gets a getting-started checklist, with a seller's step", await R(p, `const n=r.querySelectorAll('.hm-steps li').length; return /Getting started/.test(r.querySelector('.view-home').textContent) && (n===4 || n===5) && /Price something to sell/.test(r.querySelector('.hm-steps').textContent)`));
+ok("a first visit gets a getting-started checklist, with a seller's step", await R(p, `const n=r.querySelectorAll('.hm-steps li').length; return /Getting started/.test(r.querySelector('.view-home').textContent) && (n===4 || n===5) && /Sell something/.test(r.querySelector('.hm-steps').textContent)`));
 await R(p, `[...r.querySelectorAll('.view-home button')].find(b=>b.textContent==='Hide').click()`);
 await sleep(800);
 ok("…which can be hidden and brought back", (await get("startHidden")) === true && (await R(p, `return [...r.querySelectorAll('.view-home button')].some(b=>/Show getting started/.test(b.textContent))`)));

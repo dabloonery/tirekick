@@ -70,7 +70,7 @@
 <script>
   const T = self.TKTheme;
   // The logo: the toolbar icon's tile, a navy tire on orange (the dabloonery icon family).
-  const MARK = `<rect width="96" height="96" rx="22" fill="${T.ORANGE}"/>` + T.logoMark(48, 96 * 0.31, 128, T.NAVY, T.ORANGE);
+  const MARK = `<rect width="96" height="96" rx="21" fill="${T.ORANGE}"/>` + T.logoMark(48, 40, 128, T.NAVY, T.ORANGE);
   for (const s of document.querySelectorAll("svg.mark")) { s.setAttribute("viewBox", "0 0 96 96"); s.innerHTML = MARK; }
   for (const w of document.querySelectorAll(".wm")) w.replaceWith(T.wordmark((tag, attrs, ...kids) => {
     const el = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v); el.append(...kids); return el;

@@ -22,8 +22,6 @@
   .dots { display:grid; grid-template-columns:repeat(2, var(--s)); gap:calc(var(--s) * .22); }
   .dots .dot { width:var(--s); height:var(--s); font-size:calc(var(--s) * .34); }
   [data-v="suspicious"] .dot::after { box-shadow:0 0 0 2px var(--navy); }
-  .beta { display:inline-block; font:700 14px/1 var(--ui); letter-spacing:.06em; text-transform:uppercase; color:var(--navy);
-    background:var(--orange); border-radius:999px; padding:6px 10px 5px; }
 
   /* small tile, 440 x 280 */
   #small { width:440px; height:280px; padding:32px 34px; box-sizing:border-box; }
@@ -35,7 +33,6 @@
   #marquee .copy { position:absolute; left:84px; top:0; bottom:0; width:520px; display:flex; flex-direction:column; justify-content:center; gap:26px; }
   #marquee .brand { font-size:34px; }
   #marquee h1 { font-size:46px; }
-  #marquee .brand .beta { font-size:13px; margin-left:.5em; align-self:center; }
   #marquee p { font:500 20px/1.45 var(--ui); color:var(--muted); margin:0; max-width:24em; }
   #marquee .shot { position:absolute; left:652px; top:64px; width:692px; border-radius:14px; box-shadow:var(--shadow); }
 
@@ -54,7 +51,7 @@
 
 <div class="art" id="marquee">
   <div class="copy">
-    <div class="brand"><svg class="mark"></svg><span class="wm"></span><span class="beta">Beta</span></div>
+    <div class="brand"><svg class="mark"></svg><span class="wm"></span></div>
     <h1>Good price or scam?<br><em>Know before you buy.</em></h1>
     <p>Every listing on eBay and Facebook Marketplace gets a fair-price tag and a scam check as you browse. Add your own AI if you want a closer read.</p>
   </div>

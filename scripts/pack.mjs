@@ -37,7 +37,7 @@ for (const s of SHIP) fs.existsSync(path.join(ROOT, s)) ? walk(s) : fail(`missin
 
 // ---------- checks ----------
 const manifest = JSON.parse(read("manifest.json"));
-// version_name ("0.59.0-dev") marks a build loaded from the folder; the store zip leaves it out, so the store shows
+// version_name ("1.0.0-dev") marks a build loaded from the folder; the store zip leaves it out, so the store shows
 // the plain version.
 if (manifest.version_name && !manifest.version_name.startsWith(manifest.version)) fail(`version_name ${manifest.version_name} doesn't start with the version ${manifest.version}`);
 if (manifest.description.length > 132) fail(`the description is ${manifest.description.length} characters; the Chrome Web Store allows 132`);

@@ -6,9 +6,9 @@ add is under [addons.mozilla.org](#addonsmozillaorg-firefox) below); see the ROA
 
 ## Basics
 
-- **Name:** Tirekick
+- **Name:** Tirekick: Fair Prices and Scam Checks (the manifest's name; the toolbar button and short name stay Tirekick)
 - **Summary** (132 characters at most; this is the manifest's description, checked by `deno task pack`):
-  Beta. Checks prices against recent eBay sales and points out likely scams on eBay, Facebook Marketplace and Craigslist.
+  Checks prices against recent eBay sales and points out likely scams on eBay, Facebook Marketplace and Craigslist.
 - **Category:** Shopping
 - **Language:** English
 - **Privacy policy URL:** https://tirekick.app/privacy.html (the site's copy of `store/PRIVACY.md`; `site/privacy.html` here and the tirekick-site repo)
@@ -19,7 +19,7 @@ add is under [addons.mozilla.org](#addonsmozillaorg-firefox) below); see the ROA
 
 Don't list AI services by name here: the store rejected 0.50.0 for keyword spam over that list (2026-10-16). The site and README can name them.
 
-Tirekick is in beta. If it gets something wrong, or a store changes and Tirekick stops reading its pages, email support@tirekick.app and I'll take a look.
+If Tirekick gets something wrong, or a store changes and Tirekick stops reading its pages, email support@tirekick.app and I'll take a look.
 
 Tirekick helps with two questions when you shop secondhand: is this a fair price, and is it a scam? It works on eBay and Facebook Marketplace, and on Craigslist if you switch it on in settings.
 
@@ -101,9 +101,9 @@ Checked before each upload: `tests/e2e/firefox.sh` passes (CI runs it), then the
   generated file is `manifest.json`, which `scripts/pack.mjs` writes from the folder's manifest (Firefox's background
   scripts and `browser_specific_settings` in place of Chrome's service worker); it's plain JSON.
 - **Name:** Tirekick. **Add-on URL:** `tirekick` (addons.mozilla.org/firefox/addon/tirekick).
-- **Summary** (250 characters at most; AMO fills it from the manifest's description, which is shorter): Beta. Checks prices against recent eBay sales and points out likely scams on eBay, Facebook Marketplace and Craigslist. The price checks and scam marks work without an AI; AI scores are optional, with your own key.
+- **Summary** (250 characters at most; AMO fills it from the manifest's description, which is shorter): Checks prices against recent eBay sales and points out likely scams on eBay, Facebook Marketplace and Craigslist. The price checks and scam marks work without an AI; AI scores are optional, with your own key.
 - **Description:** the Description above, as it is. AMO allows a little Markdown: the bold lines carry over.
-- **Experimental:** leave unticked; the description already starts with "Beta".
+- **Experimental:** leave unticked (1.0 dropped the beta label).
 - **Categories:** Shopping (the second choice, if asked: Search Tools).
 - **Tags:** shopping, ebay, facebook, marketplace, price, scam
 - **Support email:** support@tirekick.app. **Support website:** https://tirekick.app/support.html.

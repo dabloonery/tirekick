@@ -200,9 +200,7 @@ await sleep(1200);
 ok("Home lists what's worth another look", (await R(p, `return r.querySelectorAll('.hm-alert').length`)) === 3);
 ok("looking at Home clears the number", (await badge()) === "" && !!(await get("alertsAck")), await badge());
 ok("Home only links to eBay and Facebook", await R(p, `return [...r.querySelectorAll('.view-home a[href]')].every(a=>/^https:\\/\\/www\\.(ebay|facebook)\\.com\\//.test(a.href))`));
-const tiles = await R(p, `return [...r.querySelectorAll('.hm-tile span')].map(s=>s.textContent).join('|')`);
-ok("Home's numbers are what you saved, not spending", tiles === "Saved listings|Price drops|Saved searches|At your price", tiles);
-ok("30 days of spend: one labeled chart, a table view, model names", await R(p, `const plot=r.querySelector('.hm .plot'); return plot.getAttribute('role')==='img' && /30 days/.test(plot.getAttribute('aria-label')) && r.querySelectorAll('.hm-table tbody tr').length===2 && /Haiku 5.5/.test(r.querySelector('.view-home').textContent) && !r.querySelector('.hm .col[tabindex], button.col')`));
+ok("Home has no At a glance numbers and no spend chart (the panel's footer keeps the spend)", await R(p, `const t=r.querySelector('.view-home').textContent; return !r.querySelector('.hm-tile, .hm .plot') && !/At a glance|Spent on paid AI/.test(t)`));
 ok("no usage counters on Home", await R(p, `return !/What you use/.test(r.querySelector('.view-home').textContent)`));
 const version = await o.ev(`chrome.runtime.getManifest().version`);
 ok("Home shows the version", await R(p, `return r.querySelector('.hm-foot').textContent.includes(${JSON.stringify(version)})`));
@@ -211,7 +209,7 @@ if (versionName) ok("a -dev build says so on Home", await R(p, `return r.querySe
 await store(`{listingMemory:{}, stats:{}, saved:{}, savedSearches:{}, finds:{}, startHidden:false}`);
 await sleep(800);
 // four steps for buyers and sellers, and a fifth (pin the icon) where the browser can say whether it's pinned
-ok("a first visit gets a getting-started checklist, with a seller's step", await R(p, `const n=r.querySelectorAll('.hm-steps li').length; return /Getting started/.test(r.querySelector('.view-home').textContent) && (n===4 || n===5) && /Price something to sell/.test(r.querySelector('.hm-steps').textContent)`));
+ok("a first visit gets a getting-started checklist, with a seller's step", await R(p, `const n=r.querySelectorAll('.hm-steps li').length; return /Getting started/.test(r.querySelector('.view-home').textContent) && (n===4 || n===5) && /Sell something/.test(r.querySelector('.hm-steps').textContent)`));
 await R(p, `[...r.querySelectorAll('.view-home button')].find(b=>b.textContent==='Hide').click()`);
 await sleep(800);
 ok("…which can be hidden and brought back", (await get("startHidden")) === true && (await R(p, `return [...r.querySelectorAll('.view-home button')].some(b=>/Show getting started/.test(b.textContent))`)));

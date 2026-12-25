@@ -789,7 +789,7 @@
           <b>Welcome to Tirekick</b>
           <ul class="w-points">
             <li>Cards are marked for likely scams and odd prices as they load.</li>
-            <li><b>Typical price</b> compares every listing with recent eBay sales. Point at a card for its own, and for <i>Save</i> and <i>Hide</i>.</li>
+            <li><b>Look up typical price</b> compares every listing with recent eBay sales. Point at a card for its own, and for <i>Save</i> and <i>Hide</i>.</li>
             <li class="w-signin"><b>Sign in to eBay</b> in this browser for typical prices: eBay only shows what things sold for when you're signed in.</li>
             <li>Add an AI in settings and <b>Scan</b> scores every listing and says why, and <b>Analyze</b> reads one listing in full. <b>Buyer or Reseller</b>, top right, changes what scores high.</li>
           </ul>
@@ -801,10 +801,10 @@
         <div class="hint mode-hint"></div>
         <div class="inputs">
         <div class="want-field"><label for="want">What I want</label><input autocomplete="off" id="want" placeholder="e.g. working, with charger, under $150"></div>
-        <div class="feewrap"><label for="fee">Selling fees (%)</label><input autocomplete="off" id="fee" inputmode="decimal" aria-describedby="fee-hint"><div class="hint" id="fee-hint">Taken off the typical price for the price gap; eBay's are about 13%.</div></div>
+        <div class="feewrap"><label for="fee">Selling fees (%)</label><input autocomplete="off" id="fee" inputmode="decimal" aria-describedby="fee-hint"><div class="hint" id="fee-hint">Taken off the typical price to work out the profit; eBay's are about 13%.</div></div>
         <div class="q-sum"><span class="q-sum-text"></span> <button data-act="edit-q" title="Compare prices against other words">Change</button></div>
         <div class="qwrap"><label for="q">Compare prices against</label><input autocomplete="off" id="q" placeholder="e.g. Pentax K1000">
-          <div class="hint browse-note" hidden>No search here (or only a category), so there's no one typical price for the page. Point at a listing and press <b>Typical price</b> for its own, from recent eBay sales. A scan goes by what you're into and what you want, and its prices are estimates (<i>est.</i>).</div></div>
+          <div class="hint browse-note" hidden>No search here (or only a category), so there's no one typical price for the page. Point at a listing and press <b>Look up typical price</b> for its own, from recent eBay sales. A scan goes by what you're into and what you want, and its prices are estimates (<i>est.</i>).</div></div>
         <button class="ghost inputs-done" data-act="inputs-done" hidden title="Fold these boxes away again (Esc)">Done</button>
         </div>
         <div class="inputs-sum" hidden><span class="sum-text"></span><button data-act="edit-inputs" title="Change what you want or what prices are compared against">Edit</button></div>
@@ -813,7 +813,7 @@
         <label class="autoscan" hidden><input type="checkbox" class="auto-in" role="switch"><span>Scan new listings automatically</span></label>
         <div class="alts">
           <button class="ghost" data-act="ideas" hidden>Search ideas</button>
-          <button class="ghost freeprices" data-act="prices" hidden title="The typical price from recent eBay sales, on its own">Typical price <span class="cost">free</span></button>
+          <button class="ghost freeprices" data-act="prices" hidden title="The typical price from recent eBay sales, on its own">Look up typical price <span class="cost">free</span></button>
         </div>
         <div class="market"></div>
         <div class="setup" hidden><b class="setup-title">Scores are optional.</b> <span class="setup-text">Prices, scam marks and filters work without an AI.</span>
@@ -843,7 +843,7 @@
           <button class="qt" data-q="junk" aria-pressed="false" title="Hide rentals, services, jobs, pets, “looking for” posts and $1 placeholder prices: things that aren't an item for sale">Hide off-topic</button>
         </div>
         <label class="sortpick">Sort <select class="sort">
-          <option value="score">best first</option><option value="price">cheapest first</option><option value="value">furthest below typical price</option><option value="ending">auctions ending soonest</option><option value="margin">biggest price gap</option><option value="new">new or cheaper first</option>
+          <option value="score">best first</option><option value="price">cheapest first</option><option value="value">furthest below typical price</option><option value="ending">auctions ending soonest</option><option value="margin">most profit</option><option value="new">new or cheaper first</option>
         </select></label>
         <div class="skipwrap" title="Listings judged Skip or Likely scam, and other likely scams"><span id="skip-label">Skips and scams</span><div class="seg" role="radiogroup" aria-labelledby="skip-label"><button role="radio" data-skip="show">Show</button><button role="radio" data-skip="dim">Dim</button><button role="radio" data-skip="hide">Hide</button></div></div>
       </div>
@@ -978,7 +978,7 @@
       $(".q-sum").dataset.shown = qNow;
       // A category's name gets no one typical price: the line says so, and how to price a listing instead.
       $(".q-sum-text").replaceChildren(...(TKRules.broadQuery(qNow)
-        ? [h("b", {}, `\u201c${qNow}\u201d`), " is a whole category, too broad for one typical price. Point at a listing and press Typical price for its own."]
+        ? [h("b", {}, `\u201c${qNow}\u201d`), " is a whole category, too broad for one typical price. Point at a listing and press Look up typical price for its own."]
         : TKRules.vehicleQuery(qNow)
         ? [h("b", {}, `\u201c${qNow}\u201d`), " is a vehicle: Tirekick doesn't price those. The scam marks still work."]
         : ["Typical price from recent eBay sales of ", h("b", {}, `\u201c${qNow}\u201d`)]));
@@ -1535,7 +1535,7 @@
       id: "reseller",
       name: "Reseller mode",
       as: "a reseller",
-      hint: "Find ones worth fixing and selling: an easy fix, or a price gap after fees and parts. Broken and untested ones are welcome.",
+      hint: "Find ones worth fixing and selling: an easy fix, or a profit after fees and parts. Broken and untested ones are welcome.",
       want: "e.g. common fault, parts easy to find, sells fast",
       sort: "margin",
     },
@@ -1673,7 +1673,7 @@
     if (it.lot && it.total != null) return `Lot of ${it.lot}, ${dollars(Math.round((it.total / it.lot) * 100) / 100)} each`;
     // Fix & flip: how hard the fix is (when there is one) and what it should make; whichever is known.
     if (it.lens === "project") {
-      const margin = it.margin != null ? `\u2248 ${money(it.margin)} gap after fees${it.refIsEstimate || it.refRough ? " (est.)" : ""}` : "";
+      const margin = it.margin != null ? `\u2248 ${money(it.margin)} profit after fees${it.refIsEstimate || it.refRough ? " (est.)" : ""}` : "";
       const broken = it.fault && !/^none$/i.test(it.fault);
       // The floor as-is, when even a failed repair would leave something (TKRules.asIsMargin).
       const floor = it.asIsMargin >= TKRules.AS_IS_SHOW ? `floor +${money(it.asIsMargin)} as-is` : "";
@@ -2452,7 +2452,7 @@
       : h("button", { class: "tk-btn tk-x", "data-i": "save", title: "Save it to look at later", onclick: own(() => toggleSave(key)) }, "Save"),
     // No price for it yet: one free lookup of its own title. Otherwise eBay's sold listings, to look yourself.
     f.title && canPrice(f)
-      ? h("button", { class: "tk-btn tk-x", "data-i": "price", title: `The typical price from recent eBay sales of \u201c${TK.titleToQuery(f.title)}\u201d${noAINote("; your AI isn't used")}`, onclick: own((e) => priceOne(key, e.currentTarget)) }, "Typical price")
+      ? h("button", { class: "tk-btn tk-x", "data-i": "price", title: `The typical price from recent eBay sales of \u201c${TK.titleToQuery(f.title)}\u201d${noAINote("; your AI isn't used")}`, onclick: own((e) => priceOne(key, e.currentTarget)) }, "Look up typical price")
       : f.title ? h("button", { class: "tk-btn tk-x", "data-i": "sold", title: "What this sold for on eBay (new tab)", onclick: own(() => window.open(soldLink(f.title), "_blank", "noopener")) }, "Sold \u2197") : null,
     hideChip(key),
   ])];
@@ -2572,7 +2572,7 @@
   let hiddenOpen = false; // the folded "Hidden" section stays as you left it while the list redraws
   // Reseller's workbench under a saved listing. One workbench (2026-12-20 review): the parts and note are the ones on
   // its find, the same record Tirekick's page shows, edited here with a storeEdit patch on finds (so another tab's
-  // change isn't undone). Not on the workbench yet: a To workbench button makes its find (TKShared.findFromSaved).
+  // change isn't undone). Not on the workbench yet: an Add to workbench button makes its find (TKShared.findFromSaved).
   // The net at the sold median (TKShared.savedNet) is worked out as you type. Saved when you leave the box or press Enter.
   const bench = (k, r) => {
     const on = TKShared.benchOf(k, finds);
@@ -2580,7 +2580,7 @@
       return h("div", { class: "bench" }, h("button", { class: "ghost to-bench", title: "Put it on the workbench (Tirekick's page) for parts, notes, and Bought and Sold", onclick: () => {
         const f = TKShared.findFromSaved(k, r);
         if (f) writeStored("finds", { set: { [TKShared.newFindKey()]: f }, cap: { max: TKShared.FIND_MAX, by: "a0", keep: "st" } }).then((next) => ((finds = next || finds), renderSaved())).catch(() => {});
-      } }, "To workbench"));
+      } }, "Add to workbench"));
     }
     const [fk, fr] = on;
     const ref = TKShared.savedSold(k, scansCache || {}, r);
@@ -2590,8 +2590,8 @@
     const partsNow = () => (partsEl.value.trim() === "" ? null : Math.max(0, Number(partsEl.value)) || 0);
     const showNet = () => {
       const net = TKShared.savedNet({ ...r, parts: partsNow() ?? undefined }, ref, cfg.feePct ?? 13.6);
-      out.textContent = net == null ? (ref ? "no price" : aiOff() ? "no sold price yet: check its typical price" : "no sold price yet: check its typical price or scan it") : `\u2248 ${money(net)} net`;
-      out.title = net == null ? (ref ? "" : "Open it, or a search it's in, and press Typical price: the sold price it resells for is kept here.") : `At the ${ref.at ? `typical price ${dollars(Math.round(ref.sold))} from eBay sales (as of ${new Date(ref.at).toLocaleDateString()})` : `sold median ${dollars(Math.round(ref.sold))}`}, less ${cfg.feePct ?? 13.6}% + $0.40 fees${ref.ship ? ` and ~${dollars(ref.ship)} shipping` : ""}, the ${dollars(r.p)} price${partsNow() ? ` and ${dollars(partsNow())} parts` : ""}. Before sales tax and your time.`;
+      out.textContent = net == null ? (ref ? "no price" : aiOff() ? "no sold price yet: check its typical price" : "no sold price yet: check its typical price or scan it") : `\u2248 ${money(net)} profit`;
+      out.title = net == null ? (ref ? "" : "Open it, or a search it's in, and press Look up typical price: the sold price it resells for is kept here.") : `At the ${ref.at ? `typical price ${dollars(Math.round(ref.sold))} from eBay sales (as of ${new Date(ref.at).toLocaleDateString()})` : `typical price ${dollars(Math.round(ref.sold))}`}, less ${cfg.feePct ?? 13.6}% + $0.40 fees${ref.ship ? ` and ~${dollars(ref.ship)} shipping` : ""}, the ${dollars(r.p)} price${partsNow() ? ` and ${dollars(partsNow())} parts` : ""}. Before sales tax and your time.`;
     };
     const keep = () => {
       const parts = partsNow();
@@ -3046,14 +3046,14 @@
         item.scannedAt ? line(`Scored ${shortDate(item.scannedAt)}${item.scannedWith ? ` with ${nameOf(item.scannedWith)}` : ""}${item.scannedKind === "scan" || !item.scannedKind ? ", from the card's title, price and text (not the photos or the description)" : ", from the listing's page"}.`) : null,
         // How the numbers were made, and how far to trust them
         item.margin != null && item.lens === "project"
-          ? line(`Price gap: sold at ${item.refIsEstimate ? "the estimated" : "the typical"} price of ${dollars(item.refWorking)}, less ${item.feePct}% + $0.40 fees${item.shipOut ? `, ~${dollars(item.shipOut)} shipping` : " (shipping not known: take it off)"}${item.partsCost ? `, ~${dollars(item.partsCost)} parts` : ""} and the ${dollars(item.total)} price. Before sales tax and your time.`)
+          ? line(`Profit: sold at ${item.refIsEstimate ? "the estimated" : "the typical"} price of ${dollars(item.refWorking)}, less ${item.feePct}% + $0.40 fees${item.shipOut ? `, ~${dollars(item.shipOut)} shipping` : " (shipping not known: take it off)"}${item.partsCost ? `, ~${dollars(item.partsCost)} parts` : ""} and the ${dollars(item.total)} price. Before sales tax and your time.`)
           : null,
         item.lens === "project" && item.asIsMargin >= TKRules.AS_IS_SHOW
           ? line(`Floor: ~${money(item.asIsMargin)} if it can't be fixed and goes back on eBay as it is, where broken ones sell for about ${dollars(item.refParts)} (less ${item.feePct}% + $0.40 fees and shipping). Before sales tax and your time.`)
           : null,
         item.refRough && !item.refIsEstimate ? line("The sold price comes from few sales or a wide spread: a rough guide.") : null,
         f.auction ? line(`Auction: ${f.bids || 0} bid${f.bids === 1 ? "" : "s"}${f.timeLeft ? `, ${f.timeLeft} left` : ""}. The price is only the current bid.${item.bidCap > 0 ? ` Worth bidding up to about ${dollars(item.bidCap)}${item.lens === "project" ? " to break even" : ""}.` : ""}`) : null,
-        item.browse && item.sold ? line(`eBay sold \u201c${item.query}\u201d: median ${dollars(item.sold.median)}, middle half ${dollars(item.sold.p25)}\u2013${dollars(item.sold.p75)} (${item.sold.n} sales).`) : null,
+        item.browse && item.sold ? line(`Typical price for \u201c${item.query}\u201d: ${dollars(item.sold.median)}, middle half ${dollars(item.sold.p25)}\u2013${dollars(item.sold.p75)} (${item.sold.n} eBay sales).`) : null,
         item.browse && !item.sold && item.est ? line(`Typical used price est. ${dollars(item.est.lo)}\u2013${dollars(item.est.hi)}: the model's estimate, not sales data.${item.query ? " Check sold prices in the panel for real numbers." : ""}`) : null,
         f.lot && item.total != null ? line(`Lot of ${f.lot}: about ${dollars(Math.round((item.total / f.lot) * 100) / 100)} each.`) : null,
         f.drop ? line(`Was ${dollars(f.drop.from)} when you saw it on ${shortDate(f.drop.since)}.`) : null,
@@ -3204,7 +3204,7 @@
         const each = it.lot && it.total != null ? `, lot of ${it.lot}, ${dollars(Math.round((it.total / it.lot) * 100) / 100)} each` : "";
         const free = prefs.markPrices ? freeMoney(f) : null;
         const gap = [
-          free?.margin != null && `price gap ~${money(free.margin)} after ${free.feePct}% fees${free.shipOut ? ` and ~${dollars(free.shipOut)} shipping` : ""}, before any repair (est.)`,
+          free?.margin != null && `profit ~${money(free.margin)} after ${free.feePct}% fees${free.shipOut ? ` and ~${dollars(free.shipOut)} shipping` : ""}, before any repair (est.)`,
           free?.bidCap > 0 && `worth bidding up to about ${dollars(free.bidCap)}`,
         ].filter(Boolean).join(", ");
         listEl.append(
@@ -3277,7 +3277,7 @@
           h(
             "div",
             { class: "actions row-acts" },
-            it.browse && it.query && !it.sold ? h("button", { onclick: (e) => checkSold(it, e.currentTarget), title: `The typical price from recent eBay sales of \u201c${it.query}\u201d` }, "Typical price") : null,
+            it.browse && it.query && !it.sold ? h("button", { onclick: (e) => checkSold(it, e.currentTarget), title: `The typical price from recent eBay sales of \u201c${it.query}\u201d` }, "Look up typical price") : null,
             it.imageUrl && !aiOff() ? h("button", { onclick: (e) => runPhotoCheck(it, box, e.currentTarget), title: "Have the AI look at the photo (can change the score)" }, it.photos ? "Re-check photo" : "Check photo") : null,
             it.imageUrl ? h("a", { href: lensSearchUrl(it.imageUrl), target: "_blank", rel: "noopener", title: "Reverse image search: is this photo used elsewhere?" }, "Find photo elsewhere \u2197") : null,
             saveBtn,
@@ -3336,11 +3336,11 @@
       rememberScan(it);
       stick(it);
       render();
-      setStatus(`eBay sold \u201c${it.query}\u201d: median $${m.median} from ${m.n} sales.`);
+      setStatus(`Typical price for \u201c${it.query}\u201d: $${m.median}, from ${m.n} eBay sales.`);
     } catch (e) {
       setStatus(e.message, true);
       btn.disabled = false;
-      btn.textContent = "Check the typical price";
+      btn.textContent = "Look up typical price";
     }
   };
 
@@ -3378,14 +3378,14 @@
     // With no search words (a category page, the Marketplace feed), links outside the results are common.
     const hl = TKRules.readHealth({ links, items: items.length, priced: items.filter((it) => it.price != null).length }, { partialOk: !pageSearch() });
     const note = TKRules.healthNote(hl, TK.site().name);
-    readWarn.replaceChildren(...(note ? [note, h("button", { onclick: checkPage }, "Check this page")] : []));
+    readWarn.replaceChildren(...(note ? [note, h("button", { onclick: checkPage }, "Copy a page report")] : []));
     readWarn.hidden = !note;
     if (hl.level === "few" || hl.level === healthLevel || !alive()) return;
     healthLevel = hl.level;
     await writeStored("siteHealth", { upsert: { [TK.currentSite()]: note ? { bad: Date.now(), note, level: hl.level } : { ok: Date.now() } } });
   };
 
-  // ---------- "Check this page": what the page reader can see, for when a site changes its layout ----------
+  // ---------- "Copy a page report": what the page reader can see, for when a site changes its layout ----------
   // Counts only, plus a few public listing titles; nothing is sent anywhere, the report is copied on request.
   const checkPage = async () => {
     const type = TK.pageType();
@@ -3472,7 +3472,7 @@
   // for Fix & flip also what broken ones sell for, the floor you can always resell at.
   let lastMarket = null;
   // A whole category has no one typical price: say so, and what works instead.
-  const broadNote = (query) => `\u201c${query}\u201d is a whole category, too broad for one typical price. Point at a listing and press Typical price for its own, or type a model under \u201cCompare prices against\u201d.`;
+  const broadNote = (query) => `\u201c${query}\u201d is a whole category, too broad for one typical price. Point at a listing and press Look up typical price for its own, or type a model under \u201cCompare prices against\u201d.`;
   // cachedOnly: from the last day's lookups only, nothing sent to eBay (an automatic scan with soldAuto off).
   const getMarket = async (settings, query, forLens, { cachedOnly = false } = {}) => {
     if (!settings.useSoldComps || !query) return null;
@@ -4288,7 +4288,7 @@
             ? `Nothing new to score${leftOut ? ` (${leftOut} hidden by you or your filters)` : ""}. Scroll down to load more listings.`
             : "No listings found on this page. Scroll so results load. If they're there, the site's layout may have changed (README: When it breaks).",
           !scored.size,
-          !scored.size && !leftOut ? { label: "Check this page", fn: checkPage } : null
+          !scored.size && !leftOut ? { label: "Copy a page report", fn: checkPage } : null
         );
         return;
       }
@@ -4799,7 +4799,7 @@
     if (listing.lot && listing.total != null) parts.push(h("div", { class: "meta" }, `Lot of ${listing.lot}: about ${dollars(Math.round((listing.total / listing.lot) * 100) / 100)} each.`));
     if (margin != null) {
       parts.push(
-        h("div", { class: "offer" }, "Price gap after fees: ", h("b", {}, `\u2248 ${money(margin)}`), ` after eBay fees${rep?.partsCost ? ` and ~$${rep.partsCost} parts` : ""}, at the typical price.`)
+        h("div", { class: "offer" }, "Profit after fees: ", h("b", {}, `\u2248 ${money(margin)}`), ` after eBay fees${rep?.partsCost ? ` and ~$${rep.partsCost} parts` : ""}, at the typical price.`)
       );
     }
     if (listing.asIsMargin >= TKRules.AS_IS_SHOW) { // set in Fix & flip only (priceNotes)
@@ -4882,7 +4882,7 @@
       const settings = await send("getSettings");
       const listing = TK.extractItem();
       if (!listing.title) {
-        setStatus("Couldn't read this listing. Let it finish loading and try again, or the layout may have changed (README: When it breaks).", true, { label: "Check this page", fn: checkPage });
+        setStatus("Couldn't read this listing. Let it finish loading and try again, or the layout may have changed (README: When it breaks).", true, { label: "Copy a page report", fn: checkPage });
         return;
       }
       if (!queryEl.value.trim()) queryEl.value = TK.titleToQuery(listing.title);

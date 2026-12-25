@@ -716,6 +716,10 @@ is in `store/SECURITY-REVIEW.md`.* Nothing is uploaded without dabloonery's OK.
       search, settings, a backup and restore.
 - [ ] If what's read, stored or requested changed: `store/PRIVACY.md`, `site/privacy.html` (and tirekick-site)
       and `store/LISTING.md` say so before the upload.
+- [ ] With the 0.59.1 upload: the site pages still use 0.59.0's button names until then. Switch them to the
+      [name check](REFERENCE.md#name-check-2026-12-24) names in `site/support.html`, `site/privacy.html`,
+      `site/index.html` and `store/PRIVACY.md` ("Look up typical price", "Copy a page report", "Open Tirekick's
+      page", "Notify me about great deals on saved searches", "profit" for the price gap), and copy `site/` to tirekick-site.
 - [ ] After approval: install from the store in Chrome and in **Vivaldi**, and run the checks in the security
       review's Vivaldi section (icon and badge, shortcut, the right-click entries).
 - Keep the unpacked copy used day to day separate from the store install: they have different extension IDs, so
@@ -1396,7 +1400,7 @@ The by-hand checks in Firefox (dabloonery, before the first addons.mozilla.org u
 - [ ] Settings: turn on the AI (Firefox asks about website content), test a key, run a Scan.
 - [ ] A custom address (an OpenAI-style service on another address): the Test button brings up Firefox's prompt.
 - [ ] Sold prices from a Marketplace tab with no eBay tab open (the background fetch with eBay cookies; item 6).
-- [ ] The pause switch, Home in a tab ("Open Tirekick in a tab"), a backup and a restore.
+- [ ] The pause switch, Home in a tab ("Open Tirekick's page"), a backup and a restore.
 - [ ] Craigslist on, from settings (Firefox's prompt), and a Craigslist search.
 - [ ] In the add-on's Permissions (about:addons), turn off eBay: Home says "Tirekick can't read eBay", eBay pages
       show nothing, and Allow again brings it back (the eBay tabs already open get the panel without a reload).

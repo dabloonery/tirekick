@@ -52,26 +52,23 @@ below). Saved and Home work on any eBay or Marketplace page.
 
 ## Home
 
-- **Worth another look**: saved listings that got cheaper since you saved them, saved searches
+- **Since you last looked**: saved listings that got cheaper since you saved them, saved searches
   that had listings at your price the last time you looked, and great finds on a saved search (a listing new to
   you that a scan calls great, or that reads as a great price before one), kept for a week. New ones also show as a number on the
   toolbar icon; clicking the icon then opens the panel on Home, and looking at Home marks them seen.
   Nothing checks in the background: these update when those listings are on your screen.
   **Check my saved searches** opens each saved search in a tab in front of you, one at a time, so they're read
   and marked as if you'd opened them (it says first what it will do, and what automatic scans would cost). In
-  settings, **Notify me about great finds on saved searches** adds a browser notification (asked for when you
+  settings, **Notify me about great deals on saved searches** adds a browser notification (asked for when you
   turn it on).
 - **New in this version**: after an update that brought features which stay off until you want them (new ones
   always do, so an update never needs new permissions), the toolbar icon gets a dot and the popup and Home a short
   card listing them, each with **Turn on**. Where a feature needs the browser's OK (Craigslist's pages,
   notifications), the browser asks right then. **Got it** puts the card away; nothing opens by itself.
-- **At a glance**: saved listings, price drops, saved searches and listings at your price.
-- **Spent on paid AI, 30 days** (only once something was spent; folded): a bar per day, with
-  **Table view** for the numbers and the cost per model.
 - **Getting started**: up to five steps (pin the icon, where the browser can tell; look at a search; price something to sell; save something; the AI, optional) with a check beside each one done; **Hide** folds it away.
 - On a page Tirekick doesn't work on, the toolbar icon opens **Tirekick's own page as a popup**: a lookup,
   your saved listings and searches, and Home. **Open in a tab ↗** at its top (or right-click the icon,
-  **Open Tirekick in a tab**) gives it a whole tab. On eBay and Marketplace the icon opens the panel instead.
+  **Open Tirekick's page**) gives it a whole tab. On eBay and Marketplace the icon opens the panel instead.
 - **Pause on store pages**: the switch at the top of that popup (also in settings, the pause button at the top of
   the panel, and the icon's right-click menu) takes Tirekick off eBay,
   Marketplace and Craigslist at once, with no reload: no panel, tags or scans, and the icon goes gray. Saved,
@@ -153,7 +150,7 @@ Craigslist** button (your nearest city, as Craigslist picks it).
 - **Click a title** in the panel to jump to that card. If the panel would cover it, it tucks
   away and the card flashes.
 - **Sort** the list by best (what you searched for first), cheapest, furthest under the sold
-  price, auctions ending soonest, biggest price gap, or new and cheaper first.
+  price, auctions ending soonest, most profit, or new and cheaper first.
 - **Skipped listings and likely scams are grayed out** on the page; switch to Show, Dim or Hide with
   **Skips and scams** above the list.
 - **Before any scan, each row has a price read**: Great, Good or Fair price, or Above typical, from the sold
@@ -186,7 +183,7 @@ Craigslist** button (your nearest city, as Craigslist picks it).
   workbench** (here, or under the listing in the panel's Saved in Reseller mode), keeping its link. There's one
   workbench: the parts and note under a saved listing in the panel are the ones on its find, so a change in either
   place shows in both. **Questions for the seller, and a safety checklist** under the flip check (and
-  **Copy questions** on each find) are plain templates to copy into a message; your AI isn't used. Add a version word after the lookup ("lite",
+  **Copy questions for the seller** on each find) are plain templates to copy into a message; your AI isn't used. Add a version word after the lookup ("lite",
   "2nd gen", "m2", "2017", "ti", "slim digital", "128gb", "verizon", "iii", "f/1.8", "psa 10") and it compares with sales of that version, without looking up again.
 - **Sell something** (Tirekick's own page): describe a thing you're selling ("iPhone 13 128GB unlocked") and it lists
   the details that move the price as you type, then **Price it** looks up its eBay sales (the same lookup, pace and
@@ -220,15 +217,15 @@ Craigslist** button (your nearest city, as Craigslist picks it).
 | Mode | Scores high | The tag shows |
 |---|---|---|
 | **Buyer** | Working items for yourself at a good price; "for parts" and "as is" are marked down | How the price compares with sold ones |
-| **Reseller** | Projects: an easy, cheap fix, a price gap after selling fees and parts, or both; broken and untested ones are welcome | "Easy fix, ≈ $16 gap after fees", or "≈ $26 gap after fees" for one that works; the likely fault on hover |
+| **Reseller** | Projects: an easy, cheap fix, a profit after selling fees and parts, or both; broken and untested ones are welcome | "Easy fix, ≈ $16 profit after fees", or "≈ $26 profit after fees" for one that works; the likely fault on hover |
 
-Reseller adds a **Selling fees (%)** box (the same setting as in settings) and sorts by **biggest
-price gap** to start with. Reseller knows the usual faults for electronics and consoles (dirty cartridge
+Reseller adds a **Selling fees (%)** box (the same setting as in settings) and sorts by **most
+profit** to start with. Reseller knows the usual faults for electronics and consoles (dirty cartridge
 connectors, tired capacitors, worn disc drives…); "What you're
 into" in settings steers that, and the rules of thumb live in `FIX_KNOWLEDGE` in
 `background.js`. On a listing page it adds a repair plan: likely faults, parts, tools,
 difficulty. Repair guesses come from the listing text only: use them to decide what to ask the
-seller, not as a diagnosis. Set the selling fees to your category's fee so price gaps are real.
+seller, not as a diagnosis. Set the selling fees to your category's fee so profits are real.
 
 The filter bar's broken-listing switch follows the mode: **Hide broken** in Buyer, **Broken only**
 in Reseller (for when you only want fix-ups).
@@ -247,16 +244,16 @@ in Reseller (for when you only want fix-ups).
   civic", "f-150", "pontoon boat") says Tirekick doesn't price those: a vehicle's worth turns on its year, mileage, trim
   and title, and eBay's few sales of them would mislead. The scam marks still work, and parts, accessories and toys
   for vehicles ("civic floor mats", "hot wheels mustang") are priced as usual.
-- **Price gaps** (Reseller) are the sold price less eBay's fee, the shipping buyers paid on those
+- **Profits** (Reseller) are the sold price less eBay's fee, the shipping buyers paid on those
   sales (what you'd pay to send it on), likely parts and the price; the hover card spells it out.
   Before sales tax and your time.
 - **The floor** (Reseller, Fix & flip): when a broken one sells for enough that buying this and reselling it as
   it is would still leave $10 or more after fees and shipping, the tag and hover say "Floor +$N as-is": the
   worst case if the fix doesn't work out.
-- **Saved, in Reseller** has a parts box and a short note (140 characters) on each listing, and shows what it
-  would net at its sold price after fees, shipping and those parts, as you type. The CSV export has the parts,
-  the net and the note. The sold price is a scan's when there is one; otherwise it's the free typical price,
-  kept on the saved listing whenever it's on screen with one (a search page, its own page, or **Typical price**
+- **Saved, in Reseller** has a parts box and a short note (140 characters) on each listing, and shows the profit it
+  would make at its typical price after fees, shipping and those parts, as you type. The CSV export has the parts,
+  the profit and the note. The sold price is a scan's when there is one; otherwise it's the free typical price,
+  kept on the saved listing whenever it's on screen with one (a search page, its own page, or **Look up typical price**
   on its card), so this works with the AI off too.
 - The comparison is only as good as the search words: "Pentax K1000 body" beats "camera". Edit
   "Compare prices against" if the page's search is vague.
@@ -270,7 +267,7 @@ On the Marketplace home feed, or a Marketplace or eBay category page, there's no
 against, so your interests (settings) and "What I want" decide what's relevant. Everything else
 reads "Not your thing" and is grayed out with the skipped listings. Prices are compared with the model's
 estimate of what that kind of item usually sells for, always marked **est.**; press
-**Typical price** on a listing for real eBay numbers for that exact item.
+**Look up typical price** on a listing for real eBay numbers for that exact item.
 
 ## Without the AI
 
@@ -299,7 +296,7 @@ sent to any AI service. Turn it on to add them; turning it off again keeps your 
   any page in the last 90 days: a stolen or stock photo. Tirekick works out a small fingerprint from each thumbnail
   you scroll past (on your computer; only the code is kept), so it catches a photo uploaded again, not just the same
   file. The seller's own relists and identical titles don't count. Not on eBay, where sellers reuse their own photos.
-- **On hover**: ☆ **Save**, **Typical price** (one eBay sold lookup of that listing's own title,
+- **On hover**: ☆ **Save**, **Look up typical price** (one eBay sold lookup of that listing's own title,
   for a page with no search or only a category's name; "No price check" and why when it can't be made) or,
   once it has a price, **Sold ↗** (eBay's sold listings for that title, in a new tab), and ✕ **Hide**. They are square buttons with an icon, so they read as actions
   beside the round chips that tell you about the listing.
@@ -340,7 +337,7 @@ Filtered listings are never sent to a model, so filtering before a scan also mak
 
 **In the panel**:
 
-- **Typical price** (under the Scan button): the eBay sold-price lookup on its own, with
+- **Look up typical price** (under the Scan button): the eBay sold-price lookup on its own, with
   no model. eBay is asked only when you press it (or Scan, Analyze, Look up). With **Look up typical prices on
   their own** turned on in settings (`soldAuto`, off by default since the 2026-12-20 review), a search you stay on
   looks it up by itself, once (at most four an hour that way, leaving the rest for the button, and none for a day
@@ -378,9 +375,9 @@ turned into this line. Hidden and filtered listings are never sent to a model. *
 (on the listing page, on each row in the panel, and in a scored tag's hover card) runs a reverse image search,
 to catch photos lifted from elsewhere. It needs no scan.
 
-**Which marks show** (settings, Filters and marks): scam marks, price words and the other marks (new to you,
+**Which marks show** (settings, Filters and marks): scam marks, price marks and the other marks (new to you,
 drops, auctions, lots) each have a switch, and **Marks per listing** can be 1 (scam marks always come first).
-With price words and other marks off, cards carry only scam warnings. Scam marks can be turned off on the cards
+With price marks and other marks off, cards carry only scam warnings. Scam marks can be turned off on the cards
 too, after a confirm; the panel's list and the listing page still warn, and a likely scam is no longer grayed out.
 
 ## Model and cost
@@ -469,7 +466,7 @@ it in another browser or profile, adding to what's there.
 
 ## When it breaks
 
-When a scan finds no listings, or a listing can't be read, the status line offers **Check this page**: it counts the cards found, how many had a title, price, photo and seller rating, and the state of the sold-price lookups, then copies that report (counts and three public titles, nothing else) for a bug report.
+When a scan finds no listings, or a listing can't be read, the status line offers **Copy a page report**: it counts the cards found, how many had a title, price, photo and seller rating, and the state of the sold-price lookups, then copies that report (counts and three public titles, nothing else) for a bug report.
 
 Both sites change their markup without warning. If a scan says "No listings found":
 
@@ -530,7 +527,7 @@ flagged. Every change keeps to these:
 - **Nothing leaves the browser except to the AI service you chose, and eBay's own search.** No server,
   no analytics, no account; no listing data is republished anywhere.
 - **No logos, no implied endorsement.** "eBay" and "Facebook Marketplace" name what it works with.
-- **Estimates, said to be estimates.** Scores, prices, price gaps and warnings help you decide; they aren't
+- **Estimates, said to be estimates.** Scores, prices, profits and warnings help you decide; they aren't
   advice or a guarantee, and the extension says how far each one can be trusted.
 
 ## How Tirekick is made

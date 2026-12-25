@@ -16,7 +16,7 @@ body:
   - type: textarea
     id: report
     attributes:
-      label: The "Check this page" report, if the panel offered one
+      label: The "Copy a page report" report, if the panel offered one
       render: text
   - type: input
     id: version

@@ -68,7 +68,7 @@ These keep users' accounts safe, and they aren't negotiable (README, **Ground ru
 
 ## Reporting a bug
 
-Open an issue. If the panel offers **Check this page**, paste its report (counts and three public titles, nothing
+Open an issue. If the panel offers **Copy a page report**, paste its report (counts and three public titles, nothing
 personal). Please leave out API keys, your address, and other people's names or photos from screenshots.
 
 ## How Tirekick is made

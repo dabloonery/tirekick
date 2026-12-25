@@ -153,7 +153,7 @@ analytics.
 
 innerHTML: the linter's seven notes are static markup. The panel's and toast's shadow-root stylesheets
 (`content/panel.js`, built from the theme's constants), a camera icon, the panel's summary line (numbers and fixed
-words), and the logo SVG in `hub/hub.js` and `options/options.js` (`TKTheme.logoMark`, numbers only). Listing text
+words), and the logo SVG in `hub/hub.js` and `options/options.js` (`TKTheme.logoMark`, numbers and a fixed path). Listing text
 is always set with textContent.
 
 Optional permissions: notifications (asked when the user turns on great-find notifications); Craigslist (asked when

@@ -24,7 +24,7 @@ Standing rules:
 - Add new plans as sections in `docs/ROADMAP.md` or `docs/REFERENCE.md`, not as new files.
 - Never submit to the Chrome Web Store without dabloonery's OK.
 - One PR per change, with `deno task test` green.
-- Don't change the version in `manifest.json`. The store has 0.58.0 (live since 2026-10-23). The next upload is 1.0.0,
+- Don't change the version in `manifest.json`. The store has 0.59.0 (live since 2026-12-11). The next upload is 1.0.0,
   the new look without the beta label (dabloonery, 2026-12-25; it replaces the planned 0.59.1), and the number stays there
   however many PRs merge first. After that upload the next one is 1.0.1, then 1.0.2: one step per store upload
   (dabloonery, 2026-10-28). `version_name` says "-dev" on `main` (Home shows it and when the build was loaded); `deno task pack` leaves it out of the store zip.

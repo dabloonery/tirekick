@@ -752,4 +752,4 @@
 })();
 
 // The header mark: the same tire as the panel and the toolbar (lib/theme.js), drawn for its size.
-document.querySelector("svg.mark")?.insertAdjacentHTML("beforeend", TKTheme.tileMark(36, 36));
+document.querySelector("svg.mark")?.insertAdjacentHTML("beforeend", TKTheme.bareMark(36, 36));

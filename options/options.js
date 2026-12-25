@@ -14,7 +14,7 @@ const PRESETS = {
   mistral: { url: "https://api.mistral.ai/v1", keys: "https://console.mistral.ai/api-keys", hint: "Key at console.mistral.ai/api-keys." },
   xai: { url: "https://api.x.ai/v1", keys: "https://console.x.ai", hint: "Key at console.x.ai." },
   lmstudio: { url: "http://localhost:1234/v1", hint: "Free and private. In LM Studio, load a model and start the server (Developer tab); no key needed." },
-  custom: { url: "", hint: "Any service with an OpenAI-style /v1/chat/completions. Test connection asks your permission to reach it." },
+  custom: { url: "", hint: "Any service with an OpenAI-style /v1/chat/completions. The Test connection button asks your permission to reach it." },
 };
 // The other two kinds of service, for the same hint and key link.
 const SERVICES = {
@@ -423,11 +423,11 @@ async function showStatus() {
     const keyless = /localhost|127\.0\.0\.1/.test(s.oaiUrl || "");
     ready = !!s.oaiModel && (!!s.oaiKey || keyless);
     title = ready ? `Ready: ${s.oaiModel}` : "Finish setting up your AI service";
-    text = ready ? "Open an eBay or Marketplace search and press Scan." : `It needs ${!s.oaiKey && !keyless ? "an API key and " : ""}a model. Test connection lists the models you can pick.`;
+    text = ready ? "Open an eBay or Marketplace search and press Scan." : `It needs ${!s.oaiKey && !keyless ? "an API key and " : ""}a model. The Test connection button lists the models you can pick.`;
   } else {
     ready = !!s.textModel;
     title = ready ? `Ready: ${s.textModel} on Ollama` : "Pick an Ollama model";
-    text = ready ? "Open an eBay or Marketplace search and press Scan. Test connection checks that Ollama is running." : "Enter the name of a model you have pulled, then press Test connection.";
+    text = ready ? "Open an eBay or Marketplace search and press Scan. The Test connection button checks that Ollama is running." : "Enter the name of a model you have pulled, then press Test connection.";
   }
   card.classList.toggle("ready", ready);
   document.getElementById("statusTitle").textContent = title;
@@ -649,4 +649,4 @@ Promise.resolve().then(() => chrome.storage.local.getBytesInUse(null)).then((byt
 }).catch(() => {});
 
 // The header mark: the same tire as the panel and the toolbar (lib/theme.js), drawn for its size.
-document.querySelector("svg.mark")?.insertAdjacentHTML("beforeend", TKTheme.tileMark(36, 36));
+document.querySelector("svg.mark")?.insertAdjacentHTML("beforeend", TKTheme.bareMark(36, 36));

@@ -154,7 +154,7 @@
   host.style.cssText = "position:fixed;right:0;bottom:20px;z-index:2147483646;pointer-events:none;";
   const root = host.attachShadow({ mode: "open" });
   // The mark: the same tile as the toolbar icon.
-  const MARK = `<svg class="m-vec" viewBox="0 0 24 24" aria-hidden="true">${THEME.tileMark(24, 22)}</svg>`;
+  const MARK = `<svg class="m-vec" viewBox="0 0 24 24" aria-hidden="true">${THEME.bareMark(24, 22)}</svg>`;
 
   // The two palettes come from lib/theme.js (contrast measured there). --on-v and --on-accent are the text
   // colors that sit on a verdict or accent fill; --btn/--on-btn the main button.
@@ -792,9 +792,9 @@
           <b>Welcome to Tirekick</b>
           <ul class="w-points">
             <li>Cards are marked for likely scams and odd prices as they load.</li>
-            <li><b>Look up typical price</b> compares every listing with recent eBay sales. Point at a card for its own, and for <i>Save</i> and <i>Hide</i>.</li>
+            <li>The <b>Look up typical price</b> button compares every listing with recent eBay sales. Point at a card for its own, and for <i>Save</i> and <i>Hide</i>.</li>
             <li class="w-signin"><b>Sign in to eBay</b> in this browser for typical prices: eBay only shows what things sold for when you're signed in.</li>
-            <li>Add an AI in settings and <b>Scan</b> scores every listing and says why, and <b>Analyze</b> reads one listing in full. <b>Buyer or Reseller</b>, top right, changes what scores high.</li>
+            <li>Add an AI in settings, then the <b>Scan</b> button scores every listing and says why, and the <b>Analyze</b> button reads one listing in full. The <b>Buyer or Reseller</b> switch, top right, changes what scores high.</li>
           </ul>
           <div class="step-key" hidden><b class="setup-title"></b> <span class="setup-text"></span>
             <button class="ghost setup-go" data-act="open-settings">Open settings</button></div>
@@ -1450,7 +1450,7 @@
       cfg.provider === "anthropic" && !cfg.hasKey
         ? ["Scores are optional.", "Prices, scam marks and filters work without an AI. To score listings too, add any AI service you have a key for, or a free model on your own computer, in settings."]
         : cfg.provider === "openai" && (!cfg.oaiModel || (!cfg.hasOaiKey && !keyless))
-          ? [`Finish setting up ${cfg.oaiName || "your AI service"}.`, `It needs ${!cfg.hasOaiKey && !keyless ? "an API key and " : ""}a model. Test connection in settings lists the models.`]
+          ? [`Finish setting up ${cfg.oaiName || "your AI service"}.`, `It needs ${!cfg.hasOaiKey && !keyless ? "an API key and " : ""}a model. The Test connection button in settings lists the models.`]
           : null;
     modelMissing = aiOff() ? null : missing; // turned off: nothing to finish setting up
     paidAI = !aiOff() && !missing && cfg.provider !== "ollama" && !keyless;
@@ -1497,7 +1497,7 @@
         h("b", {}, "On a sell form: "),
         `Price it looks up what it sold for on eBay and puts List at and Sell fast beside the price box${TK.currentSite() === "facebook" ? ", priced for local pickup (no fees or shipping)" : ""}; Use types one in. `,
         "Check what the store filled in compares the form's details with your title. ",
-        "List on eBay or Marketplace in Sell something, on Tirekick's page, plans the sale first, and Fill the form puts it in here. Nothing is ever posted for you."));
+        "The List on eBay or Marketplace button in Sell something, on Tirekick's page, plans the sale first, and the Fill the form button puts it in here. Nothing is ever posted for you."));
     }
     if (TK.pageType() === "other") {
       const names = TKSites.inUse(cfg || {}).map((s) => s.name); // Craigslist too, once it's on
@@ -2166,7 +2166,7 @@
     const safely = mk?.local ? " Meet in a public place, see it working, and pay only then: never ahead, and never by gift card or a payment app's friends option." : " Pay only through eBay, which covers a listing that isn't as described; never by a link or contact sent outside it.";
     // What the scan or Analyze read about why it's cheap (priceVerdict uses it), and what would lift the mark.
     const read = f.url && scored.get(keyOf(f.url))?.cheapWhy;
-    const lifts = cheap?.seller || (f.titleCode && !f.codeOk) ? "" : cheap?.level === "far" ? " Analyze can lift this to Fair price if the listing says something is missing or it's a cheaper version." : " A scan that reads a reason in the listing (a flaw, missing parts, a cheaper version) lifts this, no higher than Good price.";
+    const lifts = cheap?.seller || (f.titleCode && !f.codeOk) ? "" : cheap?.level === "far" ? " The Analyze button can lift this to Fair price if the listing says something is missing or it's a cheaper version." : " A scan that reads a reason in the listing (a flaw, missing parts, a cheaper version) lifts this, no higher than Good price.";
     if (cheap) c.push(["warn", `${cheap.level === "far" ? "Likely scam: typical" : "Too cheap? Typical"} is ${dollars(Math.round(mk.median))}`, `This is ${cheap.pct}% of the typical price (${from(mk)}): far below what the same thing sells for is the usual bait.${cheap.why ? ` The listing says “${cheap.why}”, which may be why: check the photos show it.` : ""}${cheap.seller ? ` It's from ${cheap.seller} too: the two together are how most scams look.` : ""}${read && read !== "none" ? ` The scan's reading: ${read}.` : ""}${lifts}${safely}`, "scam"]);
     // Cheap, and the listing says why (or an established eBay seller): no warning, and no "Great price" either.
     const said = f.vsSold != null && !cheap && !unrelated && TKRules.cheapForReason(f, mk);
@@ -2179,7 +2179,7 @@
       c.push([pw?.rank >= 3 ? "good" : "plain", `${pw && pw.v !== "pass" ? `${pw.word} \u00b7 ` : ""}${TKRules.vsText(f.total, mk.median, { rough: mk.confidence === "rough", working: !!f.project })}`, `Typical price${f.project ? " of a working one" : ""}: about ${dollars(Math.round(mk.median))}, ${from(mk)}.`, "price"]);
     } else if (TKRules.placeholderPrice(f.price ?? f.total)) c.push(["plain", "Placeholder price?", `${dollars(f.price ?? f.total)} looks like a stand-in, not the real price, so it isn't compared with the typical price. Ask the seller.`, "price"]);
     else if (mk?.median > 0 && TKRules.tooFarToCompare(f.price ?? f.total, mk.median)) c.push(["plain", "Not the item, no price", `Too far from the typical price (about ${dollars(Math.round(mk.median))}) to compare: it's likely a different item from the rest of this search.`, "price"]);
-    else if (f.accessory && mk?.median > 0) c.push(["plain", "Not the item, no price", `Looks like a game, accessory or part for it (\u201c${f.accessory}\u201d), not the ${marketFor ? `\u201c${marketFor}\u201d` : "thing"} itself, so it isn't compared with that typical price. Typical price prices it from its own title.`, "price"]);
+    else if (f.accessory && mk?.median > 0) c.push(["plain", "Not the item, no price", `Looks like a game, accessory or part for it (\u201c${f.accessory}\u201d), not the ${marketFor ? `\u201c${marketFor}\u201d` : "thing"} itself, so it isn't compared with that typical price. The Typical price button looks it up from its own title.`, "price"]);
     else if (f.foreign && mk?.median > 0) c.push(["plain", "Other currency, no price", foreignText(f.foreign), "price"]);
     else if (f.priceNote) c.push(["plain", "No price check", f.priceNote, "price"]);
     if (f.isNew) c.push(["new", "New to you", null, "other"]);
@@ -5056,8 +5056,8 @@
         );
       });
       ideasStatus.textContent = want
-        ? `Searches for what you want (\u201c${want.length > 50 ? want.slice(0, 47) + "\u2026" : want}\u201d). Hover one for why; Save keeps it.`
-        : `Other ways to search, from the ${titles.length || "current"} results here. Hover one for why; Save keeps it.`;
+        ? `Searches for what you want (\u201c${want.length > 50 ? want.slice(0, 47) + "\u2026" : want}\u201d). Hover one for why, and press Save to keep it.`
+        : `Other ways to search, from the ${titles.length || "current"} results here. Hover one for why, and press Save to keep it.`;
     } catch (e) {
       ideasStatus.classList.toggle("err", !isStop(e));
       ideasStatus.textContent = isStop(e) ? "Stopped." : e.message;

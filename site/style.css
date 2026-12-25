@@ -130,7 +130,6 @@ section.band { padding: 72px 0; border-top: 1px solid var(--rule); }
 .cols.four { grid-template-columns: repeat(4, 1fr); }
 @media (max-width: 1020px) { .cols.four { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 600px) { .cols.four { grid-template-columns: 1fr; } }
-.card[data-c] { border-top: 6px solid var(--c); }
 .card[data-c] .tag { color: var(--ct); }
 .card[data-c] li::marker { color: var(--c); }
 [data-c="great"] { --c: var(--dot-great); --ct: var(--v-great); }
@@ -181,11 +180,10 @@ kbd { font: 600 14px/1 var(--ui); padding: 2px 6px; border: 1px solid var(--line
 .card .icon { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 14px;
   background: var(--c); color: var(--navy); font: 800 20px/1 var(--display); }
 .card[data-c] { background: color-mix(in srgb, var(--c) 14%, var(--paper)); border-color: color-mix(in srgb, var(--c) 40%, var(--rule)); }
-.card[data-c] { border-top-color: var(--c); }
 .band.tint { background: var(--tint); }
 .cols.two { grid-template-columns: repeat(2, 1fr); }
 @media (max-width: 860px) { .cols.two { grid-template-columns: 1fr; } }
-.mode { background: var(--paper); border: 1px solid var(--rule); border-top: 8px solid var(--c); border-radius: 16px; padding: 26px; }
+.mode { background: var(--paper); border: 1px solid var(--rule); border-radius: 16px; padding: 26px; }
 .mode h3 { font-size: 26px; margin: 10px 0 6px; }
 .mode > p { color: var(--muted); margin: 0 0 18px; }
 .mode-tag { display: inline-block; padding: 5px 12px; border-radius: 999px; background: var(--c); color: var(--navy); font: 800 13px/1 var(--ui); letter-spacing: .05em; text-transform: uppercase; }

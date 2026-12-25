@@ -153,7 +153,7 @@
     <div class="field">
       <label for="theme">Theme</label>
       <select id="theme"><option value="match">Match the page</option><option value="dark">Dark</option><option value="light">Light</option></select>
-      <span class="hint">Match gives the panel the page's own colors: light on a light eBay page, dark on a dark Facebook. This settings page follows your browser.</span>
+      <span class="hint">The Match setting gives the panel the page's own colors: light on a light eBay page, dark on a dark Facebook. This settings page follows your browser.</span>
     </div>
     <div class="field check" id="autoScanField">
       <input id="autoScan" type="checkbox">
@@ -278,7 +278,7 @@
       </div>
       <div class="field">
         <label for="oaiModel">Model</label>
-        <input id="oaiModel" type="text" autocomplete="off" placeholder="Test connection lists what's available">
+        <input id="oaiModel" type="text" autocomplete="off" placeholder="Press Test connection to see what's available">
         <span class="hint">Press Test connection to list what this service offers, then pick one (or type its ID). Small, cheap models are fine for scoring; bigger ones judge repairs and scams better.</span>
       </div>
       <div class="field">
@@ -300,7 +300,7 @@
       <div class="field">
         <label for="textModel">Model</label>
         <input autocomplete="off" id="textModel" type="text">
-        <span class="hint">Reads the listing text and scores it. Test connection lists what is installed; add more with <code>ollama pull</code>.</span>
+        <span class="hint">Reads the listing text and scores it. The Test connection button lists what is installed; add more with <code>ollama pull</code>.</span>
       </div>
       <div class="field">
         <label for="visionModel">Photo model</label>
@@ -371,7 +371,7 @@
     <p class="hint">Everything Tirekick keeps lives only in this browser. A backup file holds your saved listings and searches, each search's filter and price, what you've hidden, what you've seen, spending and these settings, but never your API keys. Restoring adds to what's here and takes the backup's settings. <span id="bytesUsed"></span></p>
     <div class="row-btns"><button type="button" class="small" id="backup">Save a backup</button><button type="button" class="small" id="restore">Restore from a backup…</button><button type="button" class="small" id="exportCsv">Download saved listings (CSV)</button><button type="button" class="small" id="copyUsage">Copy a usage summary</button><input type="file" id="restoreFile" accept="application/json,.json" hidden></div>
     <p class="hint">A usage summary is a few counts (scans, price lookups, how often sales split by version) to paste into a GitHub issue or an email to support@tirekick.app if you'd like to help. It names no listing or search, and Tirekick never sends it anywhere itself.</p>
-    <p class="hint">Delete everything removes what Tirekick keeps in this browser: your API keys, saved listings and searches, what you've hidden and seen, spending, and these settings. Save a backup first if you might want it back. Uninstalling the extension deletes it all too.</p>
+    <p class="hint">The Delete everything button removes what Tirekick keeps in this browser: your API keys, saved listings and searches, what you've hidden and seen, spending, and these settings. Save a backup first if you might want it back. Uninstalling the extension deletes it all too.</p>
     <div class="row-btns"><button type="button" class="small danger" id="wipeAll">Delete everything</button></div>
       </details>
   </section>

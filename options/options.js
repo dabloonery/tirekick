@@ -649,4 +649,4 @@ Promise.resolve().then(() => chrome.storage.local.getBytesInUse(null)).then((byt
 }).catch(() => {});
 
 // The header mark: the same tire as the panel and the toolbar (lib/theme.js), drawn for its size.
-document.querySelector("svg.mark")?.insertAdjacentHTML("beforeend", TKTheme.logoMark(18, 17.6, 36));
+document.querySelector("svg.mark")?.insertAdjacentHTML("beforeend", TKTheme.tileMark(36, 36));

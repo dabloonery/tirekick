@@ -4,7 +4,7 @@
 // corners (10 on a 96 tile) and the product's symbol centered on it. 128px keeps 16px clear on each side (Chrome Web Store rule); smaller sizes
 // fill nearly the whole square. Here: an orange tile with a navy tire (Phosphor's "tire", adapted; T.logoMark uses a
 // simpler cut at 16px).
-// The panel header and settings page keep the orange tire on navy.
+// The panel, the Home page and settings draw the same tile (T.tileMark).
 // Needs Playwright and a Chromium (not a dependency of the extension):
 //   node scripts/icons.mjs [path to playwright's index.mjs] [path to chromium]
 

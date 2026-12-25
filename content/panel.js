@@ -153,8 +153,8 @@
   // take clicks itself: only the tab and the open panel do (see .tab / .open .panel below).
   host.style.cssText = "position:fixed;right:0;bottom:20px;z-index:2147483646;pointer-events:none;";
   const root = host.attachShadow({ mode: "open" });
-  // The mark: the orange tire, as in the toolbar icon.
-  const MARK = `<svg class="m-vec" viewBox="0 0 24 24" aria-hidden="true">${THEME.logoMark(12, 11.5, 22)}</svg>`;
+  // The mark: the same tile as the toolbar icon.
+  const MARK = `<svg class="m-vec" viewBox="0 0 24 24" aria-hidden="true">${THEME.tileMark(24, 22)}</svg>`;
 
   // The two palettes come from lib/theme.js (contrast measured there). --on-v and --on-accent are the text
   // colors that sit on a verdict or accent fill; --btn/--on-btn the main button.
@@ -387,7 +387,10 @@
     .stopbtn:hover:not(:disabled) { background:var(--v-suspicious); color:var(--on-v); }
     .stopbtn:disabled { opacity:.6; cursor:progress; }
     .status:empty { display:none; }
-    .status.err { color:var(--v-suspicious); border-left:2px solid currentColor; padding-left:10px; }
+    .status.err { color:var(--v-suspicious); }
+    /* warnings: a full tint, a border and a warning sign, never a bar down one edge. The sign is a clip-path, so no image loads. */
+    .status.err, .scamnote, .photo.drop { position:relative; padding:9px 11px 9px 36px; border:1px solid color-mix(in srgb, var(--v-suspicious) 45%, transparent); border-radius:var(--r-sm); background:color-mix(in srgb, var(--v-suspicious) 12%, transparent); }
+    .status.err::before, .scamnote::before, .photo.drop::before { content:""; position:absolute; left:11px; top:10px; width:16px; height:16px; background:var(--v-suspicious); clip-path:path(evenodd, "M8 1.2 15.2 14.2H.8ZM8 4.3 12.65 12.7H3.35ZM7.25 6.3H8.75V9.8H7.25ZM7.25 10.6H8.75V12H7.25Z"); }
     .readwarn { margin-top:10px; }
     .status.readwarn button { display:block; margin-left:0; text-decoration:none; margin-top:8px; border:var(--bw) solid currentColor; background:none; color:inherit; border-radius:999px; padding:4px 12px; font:600 13px/1.3 var(--ui); cursor:pointer; }
     .status.readwarn button:hover { background:var(--v-suspicious); color:var(--on-v); }
@@ -542,7 +545,7 @@
     .ai-hint button:hover { text-decoration-color:currentColor; }
     .ai-hint .ai-hint-x { margin-left:8px; padding:0 4px; color:var(--muted); font-weight:400; text-decoration:none; }
     .pi-search:not(:has(> :not([hidden]))) { display:none; }
-    .scamnote { margin-bottom:8px; padding:8px 10px; border-left:3px solid var(--v-suspicious); background:var(--paper-2); color:var(--ink); font-size:14px; line-height:1.45; }
+    .scamnote { margin-bottom:8px; color:var(--ink); font-size:14px; line-height:1.45; }
     .scamnote b { color:var(--v-suspicious); }
     .pi-bar { display:flex; gap:2px; height:6px; margin:8px 0 10px; }
     .pi-bar i { min-width:6px; border-radius:3px; background:var(--c); }
@@ -658,8 +661,8 @@
     .pr .open { display:block; margin-top:1px; padding:3px 0; font:600 13px/18px var(--ui); letter-spacing:normal; color:var(--ink); text-decoration:underline; text-decoration-color:var(--line); text-underline-offset:3px; white-space:nowrap; }
     .pr .open:hover { text-decoration-color:currentColor; }
     .pr .open:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
-    .photo { margin-top:8px; font-size:13px; padding:8px 10px; background:var(--paper-2); border-left:2px solid var(--ink); border-radius:0 var(--r-sm) var(--r-sm) 0; }
-    .photo.drop { border-left-color:var(--v-suspicious); }
+    .photo { margin-top:8px; font-size:13px; }
+    .photo:not(.drop) { padding:8px 10px; background:var(--paper-2); border-radius:var(--r-sm); }
     [hidden] { display:none !important; }
 
     /* search ideas */
@@ -3354,7 +3357,7 @@
       stick(it);
       render(); // the score may have changed, so the order may too
     } catch (e) {
-      box.replaceChildren(h("div", { class: "photo drop" }, isStop(e) ? "Stopped." : e.message));
+      box.replaceChildren(h("div", { class: isStop(e) ? "photo" : "photo drop" }, isStop(e) ? "Stopped." : e.message));
       btn.disabled = false;
     } finally {
       setBusy(false);

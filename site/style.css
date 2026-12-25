@@ -149,7 +149,7 @@ section.band { padding: 72px 0; border-top: 1px solid var(--rule); }
 .band > .wrap > p.sub.small { font-size: 16px; }
 
 /* ---------- the help page ---------- */
-.contact { background: var(--paper-2); border: 1px solid var(--rule); border-left: 4px solid var(--orange); border-radius: 12px; padding: 18px 22px; }
+.contact { background: var(--paper-2); border: 1px solid var(--rule); border-radius: 12px; padding: 18px 22px; }
 .contact b, .contact span { display: block; }
 .contact span { color: var(--muted); }
 .steps { padding-left: 1.3em; }
@@ -210,7 +210,7 @@ footer a { color: var(--muted); display: inline-block; padding: 4px 0; } /* a 24
 .doc h1 { font-size: clamp(36px, 6vw, 56px); }
 .doc .date { color: var(--muted); margin: 10px 0 28px; }
 .doc h2 { font-size: 28px; margin: 48px 0 12px; }
-.doc .short { background: var(--paper-2); border: 1px solid var(--rule); border-left: 4px solid var(--orange); border-radius: 12px; padding: 18px 22px; }
+.doc .short { background: var(--paper-2); border: 1px solid var(--rule); border-radius: 12px; padding: 18px 22px; }
 .doc li { margin: 8px 0; }
 .table { overflow-x: auto; margin: 16px 0; border: 1px solid var(--rule); border-radius: 12px; }
 .table table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 15px; }

@@ -39,9 +39,18 @@ await R(p, `r.querySelector('[data-act=tab]').click()`); await sleep(500);
 await R(p, `r.querySelector('[data-act=scan]').click()`); await sleep(2800);
 // The store pictures name no AI service (dabloonery's pick, 2026-12-26), so the footer's service menu is left out of them.
 await R(p, `const s=document.createElement('style'); s.textContent='.model-pick{display:none!important} .spend{margin-left:auto!important}'; r.append(s)`);
+// The made-up eBay cards put each line in its own span with no space between, so "delivery" ran into "item":
+// one line each, as eBay shows them.
+await p.ev(`(()=>{const s=document.createElement('style'); s.textContent='.s-card > span, .s-card > a { display:block; }'; document.head.append(s)})()`);
+// Home shows one price drop, not the second drop and the saved search's deals too, so the Getting started list
+// fits whole in 800 px. Both come back for Saved (5).
+const deals = (seed.savedSearches as any)["ebay|game boy sp"].deals;
+await o.ev(`chrome.storage.local.get(['savedSearches','saved']).then(({ savedSearches: s, saved }) => { s["ebay|game boy sp"].deals = 0; saved["fb:991"].p = saved["fb:991"].p0; return chrome.storage.local.set({ savedSearches: s, saved }); })`); await sleep(500);
 await R(p, `r.querySelector('[data-view=home]').click()`); await sleep(800);
 if (await R(p, `return r.querySelector('.model-pick').getClientRects().length > 0`)) throw new Error("the AI service menu still shows");
 await shot(p, "4-home.png");
+await o.ev(`chrome.storage.local.get('savedSearches').then(({ savedSearches: s }) => { s["ebay|game boy sp"].deals = ${deals}; return chrome.storage.local.set({ savedSearches: s }); })`);
+await o.ev(`chrome.storage.local.get('saved').then(({ saved }) => { saved["fb:991"].p = ${(seed.saved as any)["fb:991"].p}; return chrome.storage.local.set({ saved }); })`); await sleep(500);
 await R(p, `r.querySelector('[data-view=saved]').click()`); await sleep(500);
 await shot(p, "5-saved.png");
 console.log("wrote 4-home.png and 5-saved.png to store/screenshots");

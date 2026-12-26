@@ -37,7 +37,10 @@ const shot = (p: any, name: string) => p.shot(`${OUT}${name}`, { x: 0, y: 0, wid
 const p = await open(`https://www.ebay.com/sch/i.html?_nkw=pentax+k1000`); await size(p); await sleep(3000);
 await R(p, `r.querySelector('[data-act=tab]').click()`); await sleep(500);
 await R(p, `r.querySelector('[data-act=scan]').click()`); await sleep(2800);
+// The store pictures name no AI service (dabloonery's pick, 2026-12-26), so the footer's service menu is left out of them.
+await R(p, `const s=document.createElement('style'); s.textContent='.model-pick{display:none!important} .spend{margin-left:auto!important}'; r.append(s)`);
 await R(p, `r.querySelector('[data-view=home]').click()`); await sleep(800);
+if (await R(p, `return r.querySelector('.model-pick').getClientRects().length > 0`)) throw new Error("the AI service menu still shows");
 await shot(p, "4-home.png");
 await R(p, `r.querySelector('[data-view=saved]').click()`); await sleep(500);
 await shot(p, "5-saved.png");

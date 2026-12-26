@@ -760,7 +760,7 @@
         <span class="mark">${MARK}</span>
         <div class="grow"><div class="wordmark-slot"></div></div>
         <button class="icon-btn" data-act="help" aria-label="How it works" title="How it works"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M6.3 6.2a1.8 1.8 0 1 1 2.6 1.6c-.6.3-.9.7-.9 1.3M8 11.4v.1"/></svg></button>
-        <button class="icon-btn" data-act="pause" aria-label="Pause Tirekick on store pages" title="Pause Tirekick on store pages: no panel, tags or scans until you turn it back on from the toolbar icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 4v8M10 4v8"/></svg></button>
+        <button class="icon-btn" data-act="pause" aria-label="Pause Tirekick on store pages" title="Pause Tirekick on store pages: no panel, tags, or scans until you turn it back on from the toolbar icon"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 4v8M10 4v8"/></svg></button>
         <button class="icon-btn" data-act="settings" aria-label="Settings" title="Settings"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2.5 4.5h7M12.5 4.5h1M2.5 11.5h1M6.5 11.5h7"/><circle cx="11" cy="4.5" r="1.6"/><circle cx="5" cy="11.5" r="1.6"/></svg></button>
         <button class="icon-btn" data-act="toggle" aria-label="Tuck panel away" title="Tuck away (Esc)"><svg aria-hidden="true" focusable="false" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
       </div>
@@ -778,7 +778,7 @@
       <div class="body">
       <div class="view view-page">
       <div class="controls">
-        <div class="hint other-note">Nothing to look over here. Open a search, a category or a listing. Your saved listings and searches are under Saved.</div>
+        <div class="hint other-note">Nothing to look over here. Open a search, a category, or a listing. Your saved listings and searches are under Saved.</div>
         <div class="sell-note">
           <p><b>Selling something?</b> What to ask, from what it sold for on eBay. Free, and your AI isn't used.</p>
           <div class="sf-draft" hidden><p></p><div class="sf-acts"><button type="button" class="scan" data-act="sf-fill">Fill the form</button><button type="button" class="ghost" data-act="sf-drop">Not this one</button></div></div>
@@ -798,7 +798,7 @@
           </ul>
           <div class="step-key" hidden><b class="setup-title"></b> <span class="setup-text"></span>
             <button class="ghost setup-go" data-act="open-settings">Open settings</button></div>
-          <div class="hint w-note">Scores, prices and warnings are estimates to help you decide, not a guarantee: check the listing and the seller yourself.</div>
+          <div class="hint w-note">Scores, prices, and warnings are estimates to help you decide, not a guarantee: check the listing and the seller yourself.</div>
           <button class="ghost go" data-act="intro-done">Got it</button>
         </div>
         <div class="hint mode-hint"></div>
@@ -819,7 +819,7 @@
           <button class="ghost freeprices" data-act="prices" hidden title="The typical price from recent eBay sales, on its own">Look up typical price <span class="cost">free</span></button>
         </div>
         <div class="market"></div>
-        <div class="setup" hidden><b class="setup-title">Scores are optional.</b> <span class="setup-text">Prices, scam marks and filters work without an AI.</span>
+        <div class="setup" hidden><b class="setup-title">Scores are optional.</b> <span class="setup-text">Prices, scam marks, and filters work without an AI.</span>
           <button class="ghost" data-act="open-settings">Open settings</button></div>
         <div class="statusrow"><div class="status" role="status"></div><button class="stopbtn" hidden title="Stop the model: nothing new is sent, and requests under way are canceled">Stop</button></div>
         <div class="pageinfo" hidden><div class="pi-head" hidden></div><div class="pi-bar" role="img" hidden></div><span class="pi-line"></span><button class="pi-reset" data-act="reset" hidden title="Clear the scores on this page (the marks on the cards stay)">Start over</button><div class="actions pi-search"></div><p class="ai-hint" hidden>An AI can score every listing here and say why. <button data-act="ai-hint-go">Turn it on</button><button class="ai-hint-x" data-act="ai-hint-x" title="Don't show this again" aria-label="Don't show this again">\u2715</button></p></div>
@@ -842,8 +842,8 @@
         <div class="lb-quick" role="group" aria-label="Quick filters">
           <button class="qt" data-q="fresh" aria-pressed="false" title="Hide every listing you've seen before">New only</button>
           <button class="qt qt-broken" aria-pressed="false"></button>
-          <button class="qt" data-q="parts" aria-pressed="false" title="Hide games, cases, chargers and parts for what you searched, so only the thing itself is left">Hide accessories</button>
-          <button class="qt" data-q="junk" aria-pressed="false" title="Hide rentals, services, jobs, pets, “looking for” posts and $1 placeholder prices: things that aren't an item for sale">Hide off-topic</button>
+          <button class="qt" data-q="parts" aria-pressed="false" title="Hide games, cases, chargers, and parts for what you searched, so only the thing itself is left">Hide accessories</button>
+          <button class="qt" data-q="junk" aria-pressed="false" title="Hide rentals, services, jobs, pets, “looking for” posts, and $1 placeholder prices: things that aren't an item for sale">Hide off-topic</button>
         </div>
         <label class="sortpick">Sort <select class="sort">
           <option value="score">best first</option><option value="price">cheapest first</option><option value="value">furthest below typical price</option><option value="ending">auctions ending soonest</option><option value="margin">most profit</option><option value="new">new or cheaper first</option>
@@ -1289,7 +1289,7 @@
     modelSel.replaceChildren(...opts.map(([prov, m, label, more]) => h("option", { value: `${prov}|${m}`, title: more || label }, label)));
     $(".model-pick").title =
       cfg.provider === "anthropic"
-        ? `How carefully listings are judged. Scans use ${nameOf(cfg.scanModel || cfg.anthropicModel)}; a single listing, photos and search ideas use ${nameOf(cfg.anthropicModel)}. Changes right away; settings has each one.`
+        ? `How carefully listings are judged. Scans use ${nameOf(cfg.scanModel || cfg.anthropicModel)}; a single listing, photos, and search ideas use ${nameOf(cfg.anthropicModel)}. Changes right away; settings has each one.`
         : "Which model judges listings. Changes right away.";
     const q = qualityNow();
     modelSel.value = cfg.provider === "ollama" ? `ollama|${cfg.textModel}` : cfg.provider === "openai" ? `openai|${cfg.oaiModel}` : cfg.hasKey ? `anthropic|${q ? `q:${q[0]}` : "custom"}` : "|";
@@ -1448,7 +1448,7 @@
     const keyless = /LM Studio/.test(cfg.oaiName || "");
     const missing =
       cfg.provider === "anthropic" && !cfg.hasKey
-        ? ["Scores are optional.", "Prices, scam marks and filters work without an AI. To score listings too, add any AI service you have a key for, or a free model on your own computer, in settings."]
+        ? ["Scores are optional.", "Prices, scam marks, and filters work without an AI. To score listings too, add any AI service you have a key for, or a free model on your own computer, in settings."]
         : cfg.provider === "openai" && (!cfg.oaiModel || (!cfg.hasOaiKey && !keyless))
           ? [`Finish setting up ${cfg.oaiName || "your AI service"}.`, `It needs ${!cfg.hasOaiKey && !keyless ? "an API key and " : ""}a model. Press **Test connection** in settings to list the models.`]
           : null;
@@ -1734,7 +1734,7 @@
     st.id = "tirekick-styles";
     // The marks wear the page's own brightness (see syncPageTheme): dark tokens on a dark page, light on a light one.
     // Same palette as the panel (lib/theme.js), as --tk-* so a page's own variables can't collide.
-    const TAG_TOKENS = ["paper", "ink", "muted", "rule", "line", "accent", "on-accent", "good-bg", "good-fg", "warn-bg", "warn-fg", "new-bg", "new-fg",
+    const TAG_TOKENS = ["paper", "ink", "muted", "rule", "line", "accent", "on-accent", "good-bg", "good-fg", "warn-bg", "warn-fg", "new-bg", "new-fg", "badge", "on-badge",
       "v-great", "v-good", "v-fair", "v-pass", "v-suspicious", "on-v", "dot-great", "dot-good", "dot-fair", "dot-pass", "dot-suspicious"];
     const TAG_KEEP = /^(v-|on-v$)/; // the verdict text colors keep their names; the dot fills become --tk-dot-*
     const DK = `${THEME.vars("dark", { prefix: "--tk-", keep: TAG_KEEP, pick: TAG_TOKENS })} --tk-shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 16px -6px rgba(0,0,0,.6);`;
@@ -1780,7 +1780,7 @@
       /* color is a cue: the pill takes a tint and an edge of its verdict's color, so a page of tags reads at a glance */
       .tirekick-sticker:not(.tk-compact) { background:color-mix(in srgb, var(--c) 15%, var(--tk-paper)); box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--c) 60%, transparent), var(--tk-shadow); }
       /* the score: a tire, filled in the verdict's color, its tread lit as far as the score (as in the panel) */
-      ${THEME.dotCss(".tk-score", { paper: "var(--tk-paper)", muted: "var(--tk-muted)" }).replace(/var\(--dot-/g, "var(--tk-dot-")}
+      ${THEME.dotCss(".tk-score", { paper: "var(--tk-paper)", muted: "var(--tk-muted)", badge: "var(--tk-badge)", onBadge: "var(--tk-on-badge)" }).replace(/var\(--dot-/g, "var(--tk-dot-")}
       .tirekick-sticker .tk-score { flex:none; width:38px; height:38px; box-sizing:border-box; display:grid; place-content:center; text-align:center; line-height:1; }
       .tirekick-sticker .tk-score b { display:block; font:800 16px/1 ${DISPLAY}; letter-spacing:-.02em; font-variant-numeric:lining-nums tabular-nums; }
       .tirekick-sticker .tk-score i { display:none; }
@@ -2177,7 +2177,7 @@
       c.push([pw?.rank >= 3 ? "good" : "plain", `${pw && pw.v !== "pass" ? `${pw.word} \u00b7 ` : ""}${TKRules.vsText(f.total, mk.median, { rough: mk.confidence === "rough", working: !!f.project })}`, `Typical price${f.project ? " of a working one" : ""}: about ${dollars(Math.round(mk.median))}, ${from(mk)}.`, "price"]);
     } else if (TKRules.placeholderPrice(f.price ?? f.total)) c.push(["plain", "Placeholder price?", `${dollars(f.price ?? f.total)} looks like a stand-in, not the real price, so it isn't compared with the typical price. Ask the seller.`, "price"]);
     else if (mk?.median > 0 && TKRules.tooFarToCompare(f.price ?? f.total, mk.median)) c.push(["plain", "Not the item, no price", `Too far from the typical price (about ${dollars(Math.round(mk.median))}) to compare: it's likely a different item from the rest of this search.`, "price"]);
-    else if (f.accessory && mk?.median > 0) c.push(["plain", "Not the item, no price", `Looks like a game, accessory or part for it (\u201c${f.accessory}\u201d), not the ${marketFor ? `\u201c${marketFor}\u201d` : "thing"} itself, so it isn't compared with that typical price. Press \u201cLook up typical price\u201d on it to price it from its own title.`, "price"]);
+    else if (f.accessory && mk?.median > 0) c.push(["plain", "Not the item, no price", `Looks like a game, accessory, or part for it (\u201c${f.accessory}\u201d), not the ${marketFor ? `\u201c${marketFor}\u201d` : "thing"} itself, so it isn't compared with that typical price. Press \u201cLook up typical price\u201d on it to price it from its own title.`, "price"]);
     else if (f.foreign && mk?.median > 0) c.push(["plain", "Other currency, no price", foreignText(f.foreign), "price"]);
     else if (f.priceNote) c.push(["plain", "No price check", f.priceNote, "price"]);
     if (f.isNew) c.push(["new", "New to you", null, "other"]);
@@ -3044,7 +3044,7 @@
         f.photoTwins ? line(photoTwinsText(f.photoTwins)) : null,
         reposted ? "" : item.reason || "",
         movedSince(item) ? line(`Scored when the typical price was ${dollars(Math.round(item.scoredRef))}; it's ${dollars(Math.round(item.refPrice ?? item.refWorking))} now. The price word and checks use today's; scan again for a new score.`) : null,
-        item.scannedAt ? line(`Scored ${shortDate(item.scannedAt)}${item.scannedWith ? ` with ${nameOf(item.scannedWith)}` : ""}${item.scannedKind === "scan" || !item.scannedKind ? ", from the card's title, price and text (not the photos or the description)" : ", from the listing's page"}.`) : null,
+        item.scannedAt ? line(`Scored ${shortDate(item.scannedAt)}${item.scannedWith ? ` with ${nameOf(item.scannedWith)}` : ""}${item.scannedKind === "scan" || !item.scannedKind ? ", from the card's title, price, and text (not the photos or the description)" : ", from the listing's page"}.`) : null,
         // How the numbers were made, and how far to trust them
         item.margin != null && item.lens === "project"
           ? line(`Profit: sold at ${item.refIsEstimate ? "the estimated" : "the typical"} price of ${dollars(item.refWorking)}, less ${item.feePct}% + $0.40 fees${item.shipOut ? `, ~${dollars(item.shipOut)} shipping` : " (shipping not known: take it off)"}${item.partsCost ? `, ~${dollars(item.partsCost)} parts` : ""} and the ${dollars(item.total)} price. Before sales tax and your time.`)
@@ -3219,7 +3219,7 @@
               (() => {
                 const read = prefs.markPrices && !likelyScam(f) && TKRules.freeRead(f, marketOf(f));
                 // Something else in the search says so, so its place under the rest makes sense.
-                if (!read && prefs.markPrices && placeOf(it).shelf === 4) return h("div", { class: "meta free-read", "data-v": "pass", title: "Not the thing you searched for (a game, accessory, part or something else), so it sorts under the rest." }, h("span", { class: "verdict" }, "Not your search"));
+                if (!read && prefs.markPrices && placeOf(it).shelf === 4) return h("div", { class: "meta free-read", "data-v": "pass", title: "Not the thing you searched for (a game, accessory, part, or something else), so it sorts under the rest." }, h("span", { class: "verdict" }, "Not your search"));
                 return read ? h("div", { class: "meta free-read", "data-v": read.v, title: aiOff() ? "From the typical price (recent eBay sales) and the scam checks." : "From the typical price (recent eBay sales) and the scam checks; your AI isn't used. A scan adds a score." }, h("span", { class: "verdict" }, read.word)) : null;
               })(),
               likelyScam(f) ? h("div", { class: "meta scamline" }, f.campaign ? "Likely scam: reposted under new codes" : f.offSite?.sure ? (f.offSite.pay ? "Likely scam: asks for the money the way scams do" : "Likely scam: asks to get in touch off the site") : `Likely scam: code ${f.titleCode} tacked on the title, and ${TKRules.codeBacked(f)}. A scan clears it if that's the model number.`) : null,
@@ -4287,7 +4287,7 @@
         setStatus(
           scored.size || leftOut
             ? `Nothing new to score${leftOut ? ` (${leftOut} hidden by you or your filters)` : ""}. Scroll down to load more listings.`
-            : "No listings found on this page. Scroll so results load. If they're there, the site's layout may have changed (README: When it breaks).",
+            : "No listings found on this page. Scroll so results load. If they're there, the site's layout may have changed. Help is at tirekick.app/support.html.",
           !scored.size,
           !scored.size && !leftOut ? { label: "Copy a page report", fn: checkPage } : null
         );
@@ -4883,7 +4883,7 @@
       const settings = await send("getSettings");
       const listing = TK.extractItem();
       if (!listing.title) {
-        setStatus("Couldn't read this listing. Let it finish loading and try again, or the layout may have changed (README: When it breaks).", true, { label: "Copy a page report", fn: checkPage });
+        setStatus("Couldn't read this listing. Let it finish loading and try again, or the layout may have changed. Help is at tirekick.app/support.html.", true, { label: "Copy a page report", fn: checkPage });
         return;
       }
       if (!queryEl.value.trim()) queryEl.value = TK.titleToQuery(listing.title);

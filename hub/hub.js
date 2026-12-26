@@ -52,7 +52,7 @@
   const pauseBtn = $("#pause-switch");
   const showPause = (paused) => {
     pauseBtn.setAttribute("aria-checked", String(!paused));
-    $("#pause-hint").textContent = paused ? "Paused. Nothing shows on store pages until you turn this back on." : "The panel, tags and scans on store pages. Turn off to pause them.";
+    $("#pause-hint").textContent = paused ? "Paused. Nothing shows on store pages until you turn this back on." : "The panel, tags, and scans on store pages. Turn off to pause them.";
   };
   chrome.storage.local.get("paused").then(({ paused }) => showPause(paused === true));
   chrome.storage.onChanged.addListener((c) => c.paused && showPause(c.paused.newValue === true));
@@ -223,7 +223,7 @@
         h("b", { class: "pay" }, f.maxPay > 0 ? `Pay up to ${money(f.maxPay)} for a ${money(profit)} profit` : `No price leaves a ${money(profit)} profit`),
         f.why ? h("span", {}, f.why) : null,
         h("span", {}, `${f.basis} Before sales tax and your time.${f.rough ? " Few sales: a rough guide." : ""}`),
-        f.call ? null : h("span", {}, "Type the asking price above for Buy, Offer or Pass."),
+        f.call ? null : h("span", {}, "Type the asking price above for Buy, Offer, or Pass."),
       ].filter(Boolean) // replaceChildren would print a null as the word "null"
     );
   };

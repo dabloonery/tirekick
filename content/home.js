@@ -171,7 +171,7 @@
       const m = chrome.runtime.getManifest();
       const dev = m.version_name && m.version_name !== m.version;
       const at = dev && D?.loadedAt > 0 ? new Date(D.loadedAt).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
-      return h("div", { class: "hm-foot" }, h("span", {}, `Version ${m.version_name || m.version}${at ? `, loaded ${at}` : ""}`), h("button", { class: "hm-btn small", onclick: () => send("openOptions").catch(() => {}) }, "Settings, backup and restore"));
+      return h("div", { class: "hm-foot" }, h("span", {}, `Version ${m.version_name || m.version}${at ? `, loaded ${at}` : ""}`), h("button", { class: "hm-btn small", onclick: () => send("openOptions").catch(() => {}) }, "Settings, backup, and restore"));
     }
 
     // ---------- load and draw ----------
@@ -317,10 +317,10 @@
         h("ul", { class: "hm-newlist" }, ...list.map((f) => {
           const btn = h("button", { class: "hm-btn", "aria-label": `Turn on: ${f.title}` }, TKShared.featureAsk(f) && !canAsk ? "Turn on in Tirekick" : "Turn on");
           btn.addEventListener("click", () => turnOn(f, btn));
-          return h("li", {}, h("div", {}, h("b", {}, f.title), h("span", { class: "hm-hint" }, f.text)), btn);
+          return h("li", {}, h("div", {}, h("b", {}, f.title), h("span", { class: "hm-hint" }, TKShared.strong(f.text))), btn);
         })),
         said ? h("p", { class: "hm-hint", role: "status" }, said) : null,
-        ...(also.length ? [h("p", { class: "hm-hint hm-also" }, "Also new, and on already:"), h("ul", { class: "hm-alsolist" }, ...also.map((f) => h("li", {}, h("div", {}, h("b", {}, f.title), h("span", { class: "hm-hint" }, f.text)))))] : []),
+        ...(also.length ? [h("p", { class: "hm-hint hm-also" }, "Also new, and on already:"), h("ul", { class: "hm-alsolist" }, ...also.map((f) => h("li", {}, h("div", {}, h("b", {}, f.title), h("span", { class: "hm-hint" }, TKShared.strong(f.text))))))] : []),
         h("div", { class: "acts" },
           h("button", { class: "hm-btn", onclick: () => done().catch(() => {}) }, "Got it"),
           h("button", { class: "hm-btn", onclick: () => send("openOptions").catch(() => {}) }, "Open settings"))));

@@ -1,13 +1,13 @@
 # Tirekick: privacy policy
 
-*Last updated: November 2026*
+*Last updated: December 26, 2026*
 
 Tirekick is a browser extension for people buying secondhand online. It currently works on eBay and
 Facebook Marketplace, and on Craigslist if you turn that on in settings. This page says what it keeps, what it
 sends, and to whom.
 
 **The short version:** Tirekick has no server and no analytics. The developer receives nothing.
-Anything that leaves your computer goes to a service you chose, because you asked it to.
+What leaves your computer goes to the store you're looking at or to a service you chose, and it's all listed below.
 
 ## What stays in your browser
 
@@ -34,23 +34,23 @@ You can clear what you've seen and hidden, and the spending and usage counters, 
 Home tab. You can remove saved things from the panel, and save or restore a backup file (which never
 includes your API keys). Uninstalling Tirekick deletes all of it.
 
-## What leaves your computer, and only when you ask
+## What leaves your computer, and when
 
 Tirekick does nothing on a page until you open its panel, press a button, or (for the marks on
-cards) load an eBay, Marketplace or (turned on) Craigslist page you're already looking at. With **Scan new listings
+cards) load an eBay, Marketplace, or (turned on) Craigslist page you're already looking at. With **Scan new listings
 automatically** turned on (it's off until you turn it on), a search page you're looking at is scanned
 as its listings load, as if you'd pressed Scan; it uses a typical price you already looked up, and asks eBay for
 one only if you've also turned on **Look up typical prices on their own**. With that turned on (it's off until
 you turn it on), a search you're looking at gets its typical price once, the same eBay sold-listings lookup as
-the **Typical price** button, from your browser and signed in as you. Otherwise eBay is asked only when you
-press a button. It never browses, checks prices or contacts anyone in the background.
+the **Look up typical price** button, from your browser and signed in as you. Otherwise eBay is asked for sold prices only
+when you press a button. It never browses, checks prices, or contacts anyone in the background.
 
 | When you… | What is sent | To whom |
 |---|---|---|
-| Press **Scan** (or have it scan automatically), **Analyze this listing** or **Search ideas** | Listing titles and the text on their cards (price, shipping, condition, seller rating, and the seller's name and the item's location where the card shows them); for a listing you analyze, also its description, details and seller name; your search words, and the "what I want" and "what you're into" text you wrote | The AI service you picked in settings: Anthropic (api.anthropic.com), DeepSeek, Google Gemini, Mistral, OpenAI, OpenRouter, xAI, an address you entered, or Ollama / LM Studio on your own computer (which keeps it on your computer) |
+| Press **Scan** (or have it scan automatically), **Analyze this listing**, or **Search ideas** | Listing titles and the text on their cards (price, shipping, condition, seller rating, and the seller's name and the item's location where the card shows them); for a listing you analyze, also its description, details, and seller name; your search words, and the "what I want" and "what you're into" text you wrote | The AI service you picked in settings: Anthropic (api.anthropic.com), DeepSeek, Google Gemini, Mistral, OpenAI, OpenRouter, xAI, an address you entered, or Ollama / LM Studio on your own computer (which keeps it on your computer) |
 | Press **Check photo** or right-click a photo | The photo and the listing's title | The same AI service |
 | Press **From a photo** in Sell something on Tirekick's own page | The photo you pick, made smaller on your computer first. It isn't kept | The same AI service |
-| Press **Check it against my photo** on eBay's or Marketplace's sell form | The first photo on the form (made smaller first if it's one you just added), the details the store filled in and your title. It isn't kept | The same AI service |
+| Press **Check it against my photo** on eBay's or Marketplace's sell form | The first photo on the form (made smaller first if it's one you just added), the details the store filled in, and your title. It isn't kept | The same AI service |
 | Compare **sold prices** (a button, as part of a scan you start, once for a search you're looking at if you turned on **Look up typical prices on their own**, or **Look up** on Tirekick's own page, including words you select on any page and choose "Look up … with Tirekick") | Your search words, in a request to ebay.com from your browser with your own eBay session, a few an hour at most | eBay |
 | Scroll past Marketplace listings | A request for each thumbnail you see (the same picture the page already shows), without your Facebook cookies, so the fingerprint can be worked out on your computer. Nothing about you or the listing goes with it | Facebook's image server (fbcdn.net) |
 | Press **Find photo elsewhere** | The photo's web address, opened in a new tab | Google Lens (lens.google.com) |
@@ -63,7 +63,7 @@ so read the one for the service you pick. Ollama and LM Studio keep everything o
 
 ## What Tirekick doesn't do
 
-- Send anything to the developer. There's no account, server, advertising or analytics.
+- Send anything to the developer. There's no account, server, advertising, or analytics.
 - Sell or share your data, or use it for anything not described here.
 - Read pages other than eBay and Facebook Marketplace, and Craigslist if you turn it on in settings (and, only when you press **Test connection** for an address you entered, that address). Its page script is present across facebook.com so it can follow you into Marketplace, but it only reads Marketplace pages. On other pages, the only thing it receives is text you select and choose to look up from the right-click menu.
 - Collect payment details or messages.

@@ -8,7 +8,7 @@ add is under [addons.mozilla.org](#addonsmozillaorg-firefox) below); see the ROA
 
 - **Name:** Tirekick: Fair Prices and Scam Checks (the manifest's name; the toolbar button and short name stay Tirekick)
 - **Summary** (132 characters at most; this is the manifest's description, checked by `deno task pack`):
-  Checks prices against recent eBay sales and points out likely scams on eBay, Facebook Marketplace and Craigslist.
+  Checks prices against recent eBay sales and points out likely scams on eBay, Facebook Marketplace, and Craigslist.
 - **Category:** Shopping
 - **Language:** English
 - **Privacy policy URL:** https://tirekick.app/privacy.html (the site's copy of `store/PRIVACY.md`; `site/privacy.html` here and the tirekick-site repo)
@@ -19,23 +19,25 @@ add is under [addons.mozilla.org](#addonsmozillaorg-firefox) below); see the ROA
 
 Don't list AI services by name here: the store rejected 0.50.0 for keyword spam over that list (2026-10-16). The site and README can name them.
 
-If Tirekick gets something wrong, or a store changes and Tirekick stops reading its pages, email support@tirekick.app and I'll take a look.
+Tirekick helps with two questions when you shop secondhand: is this a fair price, and is it a scam? It works on eBay.com and Facebook Marketplace, and on Craigslist if you switch it on in settings.
 
-Tirekick helps with two questions when you shop secondhand: is this a fair price, and is it a scam? It works on eBay and Facebook Marketplace, and on Craigslist if you switch it on in settings.
+As a search loads, listings with the usual scam patterns are marked: the same listing reposted under a new code, a code stuck onto the title, and sellers who ask you to message them off the site. It also notes price drops, listings you haven't seen yet, and auctions about to end.
 
-As you scroll a search, each listing gets a small colored dot. Once sold prices load, the cards say how far each one is above or below what the same thing recently sold for on eBay ("$53 below typical"). It marks the usual scam patterns: the same listing reposted under a new code, a code stuck onto the title, and sellers who ask you to message them off the site. It also notes price drops, listings you haven't seen yet and auctions about to end.
+Press "Look up typical price" and the cards say how far each one is above or below what the same thing recently sold for on eBay ("$53 below typical"). Sign in to eBay in the same browser first, because eBay only shows sold prices to people who are signed in.
 
-Tirekick has optional AI features, but none of this needs them, or an account. Without the AI you can also:
+None of this needs AI or a Tirekick account. You can also:
 • Filter a search the way eBay does (dmg -case -game), by price, or down to just the broken ones
 • Save listings and searches, and see on the Home tab which ones got cheaper
 • Select a thing's name on any page, right-click, and look up what it sold for on eBay
 • Switch between Buyer and Reseller modes, and dock the panel left or right
 
-If you want the AI, bring your own API key from a major AI service or point Tirekick at a model on your own computer. Then it can score every listing with a one-line reason, go through a single listing for red flags and suggest an offer and a message to send, and check the photos. In Reseller mode it guesses the likely fault, how hard it is to fix, and what's left after eBay fees. It can suggest search terms too, like the misspellings sellers make. With a small model, a scan of 50 listings usually costs less than a cent.
+If you want AI, use your own API key from a major AI service, or point Tirekick at a model on your own computer. Then press "Scan" to score every listing with a one-line reason, or "Analyze this listing" to go through one listing for red flags and get an offer and a message to send. "Check photo" looks at a listing's photo. In Reseller mode it guesses the likely fault, how hard it is to fix, and what's left after eBay fees. It can suggest search terms too, like the misspellings sellers make. With a small model, a scan of 50 listings usually costs less than a cent.
 
-Tirekick only looks at the page you have open, when you ask (or as a search loads, if you turn on automatic scanning). It doesn't browse or check prices in the background. What it keeps stays in your browser. The only things it sends go to the AI service you picked and to eBay's sold-listings search, and only after you press a button.
+Tirekick only reads the page you have open, and it doesn't browse or check prices in the background. What it keeps stays in your browser. I don't run a server for it, so I never see what you look at. Listing text goes to an AI only if you set one up, and only when you press a button or turn on automatic scanning. Your search words go to eBay when you look up a price or run a scan, or on their own if you turn that on. On Marketplace, Tirekick asks Facebook for the thumbnails on your screen, without your cookies, to spot reused photos.
 
-Scores, prices and warnings are estimates, not advice. Models get things wrong and sold prices are approximate, so check the listing and the seller yourself.
+Scores, prices, and warnings are estimates, not advice. AI gets things wrong and sold prices are approximate, so check the listing and the seller yourself.
+
+If something looks wrong, email support@tirekick.app and I'll take a look.
 
 Not affiliated with or endorsed by eBay or Meta. eBay and Facebook are trademarks of their owners.
 
@@ -51,9 +53,9 @@ Help people buying secondhand online judge the listings they are viewing on supp
 | `unlimitedStorage` | Lifts the 10 MB limit on that same local storage, so a few months of kept scores and seen listings can't fill it and make saving a listing fail. Nothing more is stored and nothing leaves the browser; old entries are still pruned. |
 | `scripting` | Registers the page script that draws the score tags and the panel on eBay and Facebook pages, and on Craigslist pages once the user turns Craigslist on and grants that access (and injects it on demand when the "slim tab" setting is off), and reads eBay sold-price results from an open eBay tab when the user is on Facebook. |
 | `contextMenus` | Three entries: "Check this photo with Tirekick" on images on eBay and Facebook, "Look up “…” with Tirekick" on text the user selects (it opens the extension's own page with that text; nothing is read from the page), and "Open Tirekick's page" on the toolbar icon (the icon itself opens the same page as a popup off eBay and Marketplace). |
-| Host: `https://www.ebay.com/*`, `https://www.facebook.com/*` | The two sites it works on: reading the listings the user is viewing, and fetching eBay sold-listing pages for price comparison, once for a search the user is looking at or when the user asks (at most eight an hour, paused at the first sign of eBay's browser check). |
+| Host: `https://www.ebay.com/*`, `https://www.facebook.com/*` | The two sites it works on: reading the listings the user is viewing, and fetching eBay sold-listing pages for price comparison when the user asks, or once for a search the user is looking at if they turned on **Look up typical prices on their own**, which is off by default (at most eight an hour, paused at the first sign of eBay's browser check). |
 | Host: `https://i.ebayimg.com/*`, `https://*.fbcdn.net/*` | Fetching a listing's photo when the user asks for a photo check, and Marketplace thumbnails already on screen (without cookies) to fingerprint them on the user's computer, for the "same photo as other listings" mark. |
-| Host: `https://api.anthropic.com/*`, `https://openrouter.ai/*`, `https://api.openai.com/*`, `https://generativelanguage.googleapis.com/*`, `https://api.deepseek.com/*`, `https://api.mistral.ai/*`, `https://api.x.ai/*` | The AI services the user can choose. Sent only when the user presses Scan, Analyze, Search ideas, Check photo, From a photo (a photo the user picks of something they're selling) or Check it against my photo (on a store's sell form), or has turned on automatic scanning. |
+| Host: `https://api.anthropic.com/*`, `https://openrouter.ai/*`, `https://api.openai.com/*`, `https://generativelanguage.googleapis.com/*`, `https://api.deepseek.com/*`, `https://api.mistral.ai/*`, `https://api.x.ai/*` | The AI services the user can choose. Sent only when the user presses Scan, Analyze, Search ideas, Check photo, From a photo (a photo the user picks of something they're selling), or Check it against my photo (on a store's sell form), or has turned on automatic scanning. |
 | Host: `http://localhost:11434/*`, `http://127.0.0.1:11434/*`, `http://localhost:1234/*`, `http://127.0.0.1:1234/*` | Ollama and LM Studio, which run on the user's own computer. |
 | Optional: `notifications` | Only when the user turns on **Notify me about great deals on saved searches** in settings: the browser asks then, and turning it off gives it back. A notification says a saved search the user has open turned up a great find (its title and price). Nothing is checked in the background. |
 | Optional hosts: `https://*.craigslist.org/*`, `https://images.craigslist.org/*` | Only when the user turns on **Also work on Craigslist** in settings: the browser asks then, and turning it off gives the access back. Used to read the Craigslist searches and posts the user is viewing (a host per city, so the pattern covers every city) and their photos for a photo check. Nothing is fetched from Craigslist in the background. |
@@ -63,13 +65,13 @@ Help people buying secondhand online judge the listings they are viewing on supp
 
 ## Privacy practices tab
 
-- **Data collected:** *Website content* (listing titles, card text and photos, and a photo the user picks of something they're selling, sent to the AI service the user chose, only when the user asks) and *Authentication information* (the user's own API key, stored locally and sent only to the service it belongs to).
+- **Data collected:** *Website content* (listing titles, card text, and photos, and a photo the user picks of something they're selling, sent to the AI service the user chose, only when the user asks) and *Authentication information* (the user's own API key, stored locally and sent only to the service it belongs to).
 - **Not collected:** personally identifiable information, health, financial or payment information, location, web history, user activity (the feature counters never leave the browser), personal communications.
 - **Certify:** not sold to third parties; not used or transferred for purposes unrelated to the single purpose; not used to determine creditworthiness or for lending.
 
 ## Screenshots (1280 × 800, in `store/screenshots/`)
 
-1 to 3 are real captures in Vivaldi (cropped, with the account name, profile picture, ZIP code, town and seller
+1 to 3 are real captures in Vivaldi (cropped, with the account name, profile picture, ZIP code, town, and seller
 names removed; in 2 the panel's verdict header comes from a capture a moment earlier of the same analysis, so it
 reads from the top). 4 and 5 are the real extension's panel, drawn by `tests/e2e/run.sh screenshots.ts` and placed
 over the eBay page from 1. `store/screenshots/captioned/` has the same five under a one-line caption, and
@@ -77,14 +79,14 @@ over the eBay page from 1. `store/screenshots/captioned/` has the same five unde
 `store/art.html` by `scripts/store-art.sh`. Upload the captioned set (dabloonery's pick, 2026-10-16).
 
 1. `1-ebay-search.png`: an eBay search after a scan, with tags on the cards and the panel's best picks.
-2. `2-ebay-listing.png`: one eBay listing analyzed: the AI's read, its notes and a suggested offer.
+2. `2-ebay-listing.png`: one eBay listing analyzed: the AI's read, its notes, and a suggested offer.
 3. `3-marketplace.png`: a Marketplace search after a scan.
 4. `4-home.png`: the Home tab: price drops on saved listings and saved searches.
 5. `5-saved.png`: the Saved view.
 
 ## Notes for the reviewer
 
-Scores and analysis need an API key, which the reviewer is not expected to have. Without one, everything else works: open an eBay search, open the panel (the "Tirekick" tab at the right edge, or Alt+Shift+L), press "Look up typical price", try the filter bar, save a listing, and open the Home tab. Select any text on another site and right-click "Look up" for the extension's own page.
+Scores and analysis need an API key, which the reviewer is not expected to have. Without one, everything else works: sign in to eBay first (it shows sold prices only to signed-in people), open an eBay search, open the panel (the "Tirekick" tab at the right edge, or Alt+Shift+L), press "Look up typical price", try the filter bar, save a listing, and open the Home tab. Select any text on another site and right-click "Look up" for the extension's own page.
 
 ## addons.mozilla.org (Firefox)
 
@@ -97,11 +99,11 @@ Checked before each upload: `tests/e2e/firefox.sh` passes (CI runs it), then the
 - **Platforms:** Firefox only. Leave **Firefox for Android** unticked: phones are off the roadmap (dabloonery,
   2026-11-04), and the Marketplace and eBay apps are where phone shopping happens. (`web-ext lint` warns that Android
   would need 142 for the data question; that warning is about Android only.)
-- **Source code:** No. Every file in the zip is the code as written: no build step, minifier or bundler. The only
+- **Source code:** No. Every file in the zip is the code as written: no build step, minifier, or bundler. The only
   generated file is `manifest.json`, which `scripts/pack.mjs` writes from the folder's manifest (Firefox's background
   scripts and `browser_specific_settings` in place of Chrome's service worker); it's plain JSON.
 - **Name:** Tirekick. **Add-on URL:** `tirekick` (addons.mozilla.org/firefox/addon/tirekick).
-- **Summary** (250 characters at most; AMO fills it from the manifest's description, which is shorter): Checks prices against recent eBay sales and points out likely scams on eBay, Facebook Marketplace and Craigslist. The price checks and scam marks work without an AI; AI scores are optional, with your own key.
+- **Summary** (250 characters at most; AMO fills it from the manifest's description, which is shorter): Checks prices against recent eBay sales and points out likely scams on eBay, Facebook Marketplace, and Craigslist. The price checks and scam marks work without an AI; AI scores are optional, with your own key.
 - **Description:** the Description above, as it is. AMO allows a little Markdown: the bold lines carry over.
 - **Experimental:** leave unticked (1.0 dropped the beta label).
 - **Categories:** Shopping (the second choice, if asked: Search Tools).
@@ -120,7 +122,7 @@ Checked before each upload: `tests/e2e/firefox.sh` passes (CI runs it), then the
 answer means, so the listing and the reviewer notes say the same:
 
 - **Website content, optional:** listing text and photos go to the AI service the person picked, only when they
-  press Scan, Analyze, Search ideas, Check photo, From a photo or Check it against my photo, or turned on automatic scanning. Firefox asks when the AI is
+  press Scan, Analyze, Search ideas, Check photo, From a photo, or Check it against my photo, or turned on automatic scanning. Firefox asks when the AI is
   turned on in settings (`aiConsent` in `options/options.js`); saying no leaves the AI off, turning the AI off gives
   the yes back, and without it the background refuses every AI call (`needsAI` in `background.js`). Without the AI,
   nothing from a page leaves the browser except the sold-price lookups below.
@@ -128,8 +130,9 @@ answer means, so the listing and the reviewer notes say the same:
   - The person's own API key (authentication information): it's theirs, typed in by them, kept in the browser and
     sent only to the service that issued it, to use that service. Nothing reaches the developer. The Chrome Web
     Store's form does list it; AMO's "authentication information" is about logins collected by the add-on.
-  - Sold-price lookups: the search words go to eBay's own sold-listings search, from the person's browser, on a
-    search they're looking at or when they press a button (at most eight an hour). It's the store the add-on works
+  - Sold-price lookups: the search words go to eBay's own sold-listings search, from the person's browser, when
+    they press a button, or once for a search they're looking at if they turned on **Look up typical prices on their own**
+    (at most eight an hour). It's the store the add-on works
     on, answering a search, not data sent to the developer or anyone else. If the review asks for "search terms",
     it can be added as optional and asked for with **Compare prices with recent eBay sales**.
   - Marketplace thumbnails fetched from fbcdn.net without cookies to fingerprint them on the computer: the same
@@ -138,11 +141,11 @@ answer means, so the listing and the reviewer notes say the same:
 ### Notes to reviewer (paste into AMO)
 
 Tirekick adds price checks and scam marks to eBay and Facebook Marketplace pages the user is looking at. All code is
-in the zip as written, with no build step, no remote code and no eval.
+in the zip as written, with no build step, no remote code, and no eval.
 
-To try it without an AI key: open an eBay search (for example https://www.ebay.com/sch/i.html?_nkw=pentax+k1000).
-Cards get price tags and scam marks; the "Tirekick" tab on the right edge (or Alt+Shift+L) opens the panel. Press
-"Typical price", try the filter bar, save a listing, and open the Home tab. The toolbar icon opens Tirekick's own page
+To try it without an AI key: sign in to eBay first (it shows sold prices only to signed-in people), then open an eBay search (for example https://www.ebay.com/sch/i.html?_nkw=pentax+k1000).
+Cards get scam marks; the "Tirekick" tab on the right edge (or Alt+Shift+L) opens the panel. Press
+"Look up typical price", try the filter bar, save a listing, and open the Home tab. The toolbar icon opens Tirekick's own page
 elsewhere. AI scores need the user's own API key; turning the AI on in settings asks Firefox for the optional
 "website content" data permission, and no AI request is made without it.
 

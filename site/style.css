@@ -6,7 +6,7 @@
   color-scheme: dark;
   --navy: #1A2B4C; --orange: #FF8F3A;
   --paper: #1C2433; --paper-2: #161D29; --raise: #232D3F; --ink: #EDF0F5; --muted: #A8B1C2; --rule: #2D3749; --tint: #161D29;
-  --accent: #FF8F3A; --btn: #FF8F3A; --on-btn: #1A2B4C;
+  --accent: #FF8F3A; --btn: #FF8F3A; --on-btn: #1A2B4C; --badge: #FFFFFF; --on-badge: #1A2B4C;
   --v-great: #5FE39A; --v-good: #C3EA6E; --v-fair: #FFE16B; --v-pass: #A9B5CB; --v-suspicious: #FF8A80;
   --dot-great: #3BDB7E; --dot-good: #B6E35A; --dot-fair: #FFE04A; --dot-pass: #7D8BA6; --dot-suspicious: #FF6A5E;
   --good-bg: #3BDB7E; --good-fg: #1A2B4C; --warn-bg: #FF8A80; --warn-fg: #1A2B4C; --new-bg: #FF8F3A; --new-fg: #1A2B4C;
@@ -19,7 +19,7 @@
   :root {
     color-scheme: light;
     --paper: #FFFFFF; --paper-2: #F3F6FB; --raise: #FFFFFF; --ink: #1A2B4C; --muted: #4F5D78; --rule: #DCE3EE; --tint: #FFF1E4;
-    --accent: #B04E0E; --btn: #FF8F3A; --on-btn: #1A2B4C;
+    --accent: #B04E0E; --btn: #FF8F3A; --on-btn: #1A2B4C; --badge: #1A2B4C; --on-badge: #FFFFFF;
     --v-great: #12703C; --v-good: #4D6B05; --v-fair: #7D5C00; --v-pass: #5B6780; --v-suspicious: #B42318;
     --dot-great: #3CC47E; --dot-good: #9FD24F; --dot-fair: #F5C93A; --dot-pass: #AEB8C9; --dot-suspicious: #F06A5D;
     --good-bg: #3CC47E; --good-fg: #10261A; --warn-bg: #F06A5D; --warn-fg: #2A0F0B; --new-bg: #FF8F3A; --new-fg: #1A2B4C;
@@ -94,7 +94,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 800; line-height: 1.08; l
 [data-v="pass"] .dot { --face: var(--paper-2); --rubber: var(--d); color: var(--muted); }
 [data-v="pass"] .dot::before { --d: var(--paper-2); }
 [data-v="suspicious"] .dot::after { content: "!"; position: absolute; top: -3px; right: -3px; width: 17px; height: 17px; border-radius: 50%;
-  background: #1A2B4C; color: #fff; box-shadow: 0 0 0 2px var(--paper-2); font: 800 12px/17px var(--ui); text-align: center; }
+  background: var(--badge); color: var(--on-badge); box-shadow: 0 0 0 2px var(--paper-2); font: 800 12px/17px var(--ui); text-align: center; }
 @media (forced-colors: active) { .dot { background: none; border: 2px solid CanvasText; } .dot::before { display: none; } }
 @media (max-width: 420px) { .row { grid-template-columns: 40px 1fr auto; gap: 10px; } .dot { width: 40px; height: 40px; font-size: 15px; } }
 

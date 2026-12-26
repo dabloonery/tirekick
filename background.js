@@ -936,7 +936,7 @@ Never give or estimate a price.`;
 
 async function nameItem({ image, signal }) {
   const m = /^data:(image\/(?:jpeg|png|webp|gif));base64,([A-Za-z0-9+/=]+)$/.exec(typeof image === "string" ? image : "");
-  if (!m) throw new Error("That file isn't a photo Tirekick can read (JPEG, PNG, WebP or GIF).");
+  if (!m) throw new Error("That file isn't a photo Tirekick can read (JPEG, PNG, WebP, or GIF).");
   if (m[2].length > 4.7 * 1024 * 1024) throw new Error("That photo is too large to send (over 3.5 MB).");
   const text = await visionText({ b64: m[2], type: m[1], prompt: NAME_PROMPT, schema: NAME_SCHEMA, signal });
   let p;
@@ -1272,7 +1272,7 @@ async function panelTab(_payload, sender) {
 
 // With the AI turned off in settings, the calls that would reach an AI service refuse, whatever asks: an old
 // tab, a menu, a keyboard path the panel missed. The free checks never come through here.
-const AI_OFF = "Your AI is turned off in settings, so nothing was sent. Prices, scam marks and filters work without it.";
+const AI_OFF = "Your AI is turned off in settings, so nothing was sent. Prices, scam marks, and filters work without it.";
 // Firefox asks before an add-on sends what's on a page anywhere (data_collection_permissions, asked when the AI is
 // turned on in settings). Without that yes nothing goes to the AI, whatever turned it on: a restored backup, settings
 // carried over, the yes taken back in Firefox's add-on settings. Only Firefox has getBrowserInfo.

@@ -424,9 +424,9 @@ Plain and built to be read: dark first, a hairline and a word beside every color
 monospaced face so prices line up. **Settings → On the page → Theme**: *Match the page* (the
 default), *Dark* or *Light*. *Match* gives the panel and the marks on eBay and Marketplace cards the
 page's own colors (its real background, so a site's dark mode or a dark-mode extension counts). One scale everywhere (panel, card marks, photo card, settings): sizes 11, 12, 13, 14, 15, 18, 22 (10 only inside the score tag), weights 400 and 600 (800 for numerals and headings). Buttons come in three tiers: filled (the one action to take: Scan, Analyze, Test connection), outlined (other actions), and plain underlined text for actions inside a list; a red outline means it clears something. Color carries meaning only: the verdict colors, red for scams and clearing things, orange for "new" and "at your price". The tag's word and the line beside it use the same vocabulary (Great / Great deal, Fair / Fair price, Scam? / Likely scam). Type is Bricolage Grotesque (bundled), a
-narrower cut for the wordmark, headings, scores and prices. Scores are tread dots: the fill is the verdict, and the tread
-around it shows how much is left, one mark per 5 points (a full ring is a great deal), Skip is hollow and Likely scam carries a "!" badge, and each verdict word has its own
-glyph, so color is never the only cue. Palettes, type, the dot and the glyphs all live in `lib/theme.js`, which the
+narrower cut for the wordmark, headings, scores and prices. Scores are tires seen from the front: the fill is the verdict, and the tread
+around it shows how much is left, one chevron per 5 points (a full ring is a great deal), Skip is a hollow gray tire and Likely scam carries a "!" badge, and each verdict word has its own
+glyph, so color is never the only cue. Palettes, type, the tire and the glyphs all live in `lib/theme.js`, which the
 panel, the card tags and the settings page read. Text contrast is 4.5:1 or better in both themes, and control
 borders 3:1 or better.
 
@@ -497,7 +497,7 @@ refresh the tab. The version number there tells you which copy is running.
 | `manifest.json` | Permissions, icon, keyboard shortcut. With "Show a slim tab" on, `background.js` registers `content/*` for eBay and Facebook pages; with it off, they load only when you click the toolbar icon |
 | `lib/sites.js` | The sites it works on, in one table: names, addresses, listing keys, which page is a search or a listing, photo hosts, how each site's cards behave. Loaded first everywhere; adding a site starts here (`docs/adding-a-site.md`) |
 | `lib/shared.js` | Small pieces shared by the worker, the pages and settings: the link and photo-host checks, settings limits (also applied to restored backups), alert rules, the spend summary, the price sparkline |
-| `lib/theme.js` | The look in one place: both color themes, the Bricolage Grotesque faces, the tread-dot score, the verdict glyphs and the wordmark. Change a color or shape here and the panel, card tags and settings follow; `node scripts/icons.mjs` redraws the toolbar icons from it |
+| `lib/theme.js` | The look in one place: both color themes, the Bricolage Grotesque faces, the score tire, the verdict glyphs and the wordmark. Change a color or shape here and the panel, card tags and settings follow; `node scripts/icons.mjs` redraws the toolbar icons from it |
 | `content/rules.js` | The plain rules (words and filters, scam signs, photo verdicts, fix-up words) as functions with no page, storage or network |
 | `content/home.js` | Home: in the panel's tab and on Tirekick's own page (with its styles) |
 | `lib/sold.js` | eBay sold-price lookups with one pace, cache and back-off for every page |

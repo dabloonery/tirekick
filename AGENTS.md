@@ -17,7 +17,7 @@ Standing rules:
   and their decisions, e.g. "(dabloonery, 2026-10-21)"; "the maintainer" is fine for the role in contributor docs.
 - Never present Tirekick as "no AI" or AI-free: it has AI features. Say the core features work without the
   AI and the AI is optional; for a single action, "your AI isn't used" (dabloonery, 2026-10-15).
-- Keep the flat Tread Dot look, in color: a subtle slate-navy dark theme, orange main button, verdict colors on tags and rows (dabloonery wants color as a cue; the neutral graphite round was undone in 0.39.0). Design tokens live in `lib/theme.js`. No gloss, no 3D.
+- Keep the flat look, in color, with each score as a tire seen from the front: a subtle slate-navy dark theme, orange main button, verdict colors on tags and rows (dabloonery wants color as a cue; the neutral graphite round was undone in 0.39.0). Design tokens live in `lib/theme.js`. No gloss, no 3D.
 - The extension must work in Vivaldi as well as Chrome.
 - No background polling for alerts. Alerts come only from open tabs and the user-pressed
   "Check my saved searches" button.
@@ -43,7 +43,7 @@ Plain Manifest V3, no build step and no dependencies: the folder loads unpacked 
 - `content/panel.js`: the on-page panel (state, views, scans). `content/home.js` is its Home tab.
 - `lib/sites.js`: everything that differs per store. `lib/shared.js`: helpers shared by every context
   (`safeUrl`, `applyEdit`, `upgradeStorage`, backup checks). `lib/sold.js`: sold-price lookups, cache
-  and pacing. `lib/theme.js`: all colors, type and the tread mark.
+  and pacing. `lib/theme.js`: all colors, type and the score tire.
 - `hub/`: Tirekick's own page (look-ups, Saved, Home) opened from any other site. `options/`: settings.
 
 Conventions that matter:

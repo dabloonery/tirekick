@@ -818,7 +818,7 @@ Suggested order: 2 → 3 → 4 → 6 (export) → 5 (Craigslist first) → 1.
 
 **Copy.** US English only. Follow the Voice and copy part of [`docs/REFERENCE.md`](REFERENCE.md): verdict first then why, "Likely scam" never "Scam", estimates say so, sentence case, no exclamation marks except in the seller message. Copy about what Tirekick *is* stays store-neutral ("the stores where you shop"); name a store only where the feature really is store-specific. More stores are coming.
 
-**Look.** Tread Dot, flat (no gloss, no 3D, no rims), round dots, never tilted. Tokens live in `lib/theme.js` (`TKTheme`, local `THEME` in `content/panel.js`). Reuse existing components (status line, Home alerts, chips, hover card, the sparkline in `lib/shared.js` `S.spark`) before adding new ones.
+**Look.** Flat, no gloss and no 3D. Scores are tires seen from the front: a round ring of tread around the number, never tilted, with no wheel, rim or spokes drawn in it (dabloonery's pick, 2026-12-25; before 1.0 they were tread dots). Tokens live in `lib/theme.js` (`TKTheme`, local `THEME` in `content/panel.js`). Reuse existing components (status line, Home alerts, chips, hover card, the sparkline in `lib/shared.js` `S.spark`) before adding new ones.
 
 **Tests.** `deno task test:unit` (unit), `tests/all.sh` (everything, real extension in headless Chrome against a mock AI). Add a unit test for any new pure rule and an e2e check for any new surface. A known flaky one: "Filter button opens the fields" fails on main too (headless timing).
 

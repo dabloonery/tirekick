@@ -1,8 +1,8 @@
 # Tirekick: UX specification
 
-Dated 2026-10-12, version 0.34.x; brought up to date with the Tirekick name and the Tread Dot look in 0.36.0. This spec describes the extension as built and the rules future changes keep to. Evidence labels: **Verified** means an automated check observed it on the real extension (headless Chrome 153.0.8010.52, Linux, synthetic eBay and Marketplace pages from `tests/fixtures` and `tests/e2e/server.ts`, a mock Claude API); **Implemented** means the code does it but no check watches it; **Not run** means nobody has looked yet.
+Dated 2026-10-12, version 0.34.x; brought up to date with the Tirekick name and the Tread Dot look in 0.36.0; the score became a tire in 1.0. This spec describes the extension as built and the rules future changes keep to. Evidence labels: **Verified** means an automated check observed it on the real extension (headless Chrome 153.0.8010.52, Linux, synthetic eBay and Marketplace pages from `tests/fixtures` and `tests/e2e/server.ts`, a mock Claude API); **Implemented** means the code does it but no check watches it; **Not run** means nobody has looked yet.
 
-The design direction is set: *minimal and elegant*, in the Tread Dot look (a quiet slate navy dark and white light, hairlines, color as a cue: verdict colors on tags, rows and free reads, an orange main button in dark, Bricolage Grotesque throughout, and a score dot ringed with tread marks: 20 marks, one per 5 points, lit as far as the score, so a full ring of tread is a great deal).
+The design direction is set: *minimal and elegant*, in a flat look (a quiet slate navy dark and white light, hairlines, color as a cue: verdict colors on tags, rows and free reads, an orange main button in dark, Bricolage Grotesque throughout, and, since 1.0, each score as a tire seen from the front: 20 chevrons of tread, one per 5 points, lit as far as the score, so a full ring of tread is a great deal).
 
 ## 1. The job
 
@@ -97,7 +97,7 @@ Truthfulness rules: costs are always *estimates* and say so; "free" is only used
 
 ## 5. Tokens
 
-Defined once in `lib/theme.js` (`TKTheme.palette`, the type, the tread dot and the verdict glyphs), which the panel, the card tags, settings and Tirekick's own page all read. Dark is the default when the browser doesn't say; Settings › Theme can force either. Card tags follow the *page's* measured brightness, not the panel's theme.
+Defined once in `lib/theme.js` (`TKTheme.palette`, the type, the score tire and the verdict glyphs), which the panel, the card tags, settings and Tirekick's own page all read. Dark is the default when the browser doesn't say; Settings › Theme can force either. Card tags follow the *page's* measured brightness, not the panel's theme.
 
 | Token | Light | Dark | Use |
 |---|---|---|---|

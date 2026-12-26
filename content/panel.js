@@ -7,7 +7,7 @@
   const TKShared = window.TKShared;
   const TKRules = window.TKRules;
   const TKHome = window.TKHome;
-  const THEME = window.TKTheme; // colors, type, the tread dot and glyphs (lib/theme.js)
+  const THEME = window.TKTheme; // colors, type, the score tire and glyphs (lib/theme.js)
   if (!TK || !TKShared || !TKRules || !TKHome || !THEME || window.__tirekickPanel) return;
   window.__tirekickPanel = true;
   // Ends every listener this copy puts on the page itself (document and window), at teardown.
@@ -138,7 +138,7 @@
   // The address comes from the page, so it goes through the same check as stored ones.
   const openLink = (it) => h("a", { class: "open", href: TKShared.safeUrl(it.url, "#"), target: "_blank", rel: "noopener", title: "Open the listing in a new tab" }, "Open \u2197");
 
-  // The card tag's score: a tread dot like the panel's, set through CSSOM so a page's style rules can't block it
+  // The card tag's score: a tire like the panel's, set through CSSOM so a page's style rules can't block it
   const scoreDial = (item) => {
     const el = h("div", { class: "tk-score" }, h("b", {}, String(item.score)), h("i", {}, SHORT[item.verdict] || ""));
     el.style.setProperty("--p", String(Math.max(0, Math.min(100, Number(item.score) || 0))));
@@ -608,7 +608,7 @@
     .itemout > .row:first-child { border-top:0; }
     @keyframes fade { from { opacity:0; } to { opacity:1; } }
     .view:not([hidden]) { animation:fade .16s ease both; }
-    /* the score as a tread dot: filled in the verdict's color, the tread lit as far as the score (lib/theme.js) */
+    /* the score as a tire: filled in the verdict's color, its tread lit as far as the score (lib/theme.js) */
     ${THEME.dotCss(".tag")}
     .tag { width:44px; height:44px; display:grid; place-items:center; }
     .tag span { font:800 18px/1 var(--display); letter-spacing:-.02em; font-variant-numeric:lining-nums tabular-nums; }
@@ -1779,7 +1779,7 @@
       .tirekick-sticker[data-v="pass"] { --c:var(--v-pass); } .tirekick-sticker[data-v="suspicious"] { --c:var(--v-suspicious); }
       /* color is a cue: the pill takes a tint and an edge of its verdict's color, so a page of tags reads at a glance */
       .tirekick-sticker:not(.tk-compact) { background:color-mix(in srgb, var(--c) 15%, var(--tk-paper)); box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--c) 60%, transparent), var(--tk-shadow); }
-      /* the score: a tread dot, filled in the verdict's color, its tread lit as far as the score (as in the panel) */
+      /* the score: a tire, filled in the verdict's color, its tread lit as far as the score (as in the panel) */
       ${THEME.dotCss(".tk-score", { paper: "var(--tk-paper)", muted: "var(--tk-muted)" }).replace(/var\(--dot-/g, "var(--tk-dot-")}
       .tirekick-sticker .tk-score { flex:none; width:38px; height:38px; box-sizing:border-box; display:grid; place-content:center; text-align:center; line-height:1; }
       .tirekick-sticker .tk-score b { display:block; font:800 16px/1 ${DISPLAY}; letter-spacing:-.02em; font-variant-numeric:lining-nums tabular-nums; }

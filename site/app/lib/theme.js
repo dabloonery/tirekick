@@ -1,4 +1,4 @@
-// The look, in one place: colors for both themes, the type, the tread mark and the verdict glyphs.
+// The look, in one place: colors for both themes, the type, the score tire and the verdict glyphs.
 // The on-page panel, the tags on listing cards and the settings page all read from here, so a color
 // or shape changes once. No page access and no network.
 //
@@ -15,7 +15,7 @@
   T.ORANGE = ORANGE;
   T.CREAM = CREAM;
 
-  // dot-*: the score dot's fill. v-*: the verdict as text on the panel. good-/warn-/new-: chip fill and text.
+  // dot-*: the score's fill. v-*: the verdict as text on the panel. good-/warn-/new-: chip fill and text.
   // Dark is a quiet slate navy ("the navy can be more subtle", 0.40.0) with an orange main button and bright
   // verdict colors: color is a cue, so it stays. Light keeps the same hues, calmer, and the same orange main
   // button (2026-10-15: one look in both themes).
@@ -61,22 +61,26 @@
   T.UI = `"TK Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Cantarell, sans-serif`;
   T.DISPLAY = `"TK Display", "Arial Narrow", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
 
-  // ---------- the tread ----------
-  // "Tread left": 20 short marks around the dot, one per 5 points, each leaning clockwise (37 degrees) like
-  // tire tread. A full ring of tread is a great deal; a worn one isn't. Used as a CSS mask over a conic
-  // gradient, so the marks the score earns are solid and the rest faint (the maintainer's option A, 2026-10-23:
-  // the marks used to copy the 0.43 to 0.49 logo and meant nothing on their own).
+  // ---------- the score tire ----------
+  // A score is a tire seen from the front (dabloonery's pick, 2026-12-25): a dark ring around the verdict's color with
+  // 20 rounded chevrons, one per 5 points, lit up to the score. The worn part is smooth: a full ring of tread is a
+  // great deal, a bald one isn't. It's the same drawing at every size (a simpler cut with 10 chevrons was tried and
+  // looked worse). The chevrons are a CSS mask over a conic gradient.
   const svg = (body, vb = 100) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vb} ${vb}">${body}</svg>`)}")`;
+  const at = (r, a) => `${(50 + r * Math.sin((a * Math.PI) / 180)).toFixed(2)} ${(50 - r * Math.cos((a * Math.PI) / 180)).toFixed(2)}`;
+  // n chevrons between radius r1 and r2, bent round the rim and pointing clockwise. point: how far the tip leads, thick: how thick, in degrees.
+  // soft: a stroke with round joins, in the same color, that rounds every corner. The shape is drawn that much smaller to make room.
+  T.tire = (n, r1, r2, point, thick, soft) => {
+    const step = 360 / n, mid = (r1 + r2) / 2;
+    const d = Array.from({ length: n }, (_, i) => {
+      const a = i * step + (step - thick - point) / 2;
+      return `M${at(r2, a)}L${at(mid, a + point)}L${at(r1, a)}L${at(r1, a + thick)}L${at(mid, a + point + thick)}L${at(r2, a + thick)}Z`;
+    }).join("");
+    return svg(`<path d="${d}" stroke="#000" stroke-width="${soft}" stroke-linejoin="round"/>`);
+  };
   T.TREAD_MARKS = 20;
-  T.tread = (n = T.TREAD_MARKS, w = 3.9, len = 5.4, r = 42.3) =>
-    svg(
-      Array.from({ length: n }, (_, i) => {
-        const y0 = 50 - r;
-        return `<path d="M50 ${y0.toFixed(2)}L${(50 + len * 0.75).toFixed(2)} ${(y0 + len).toFixed(2)}" stroke="#000" stroke-width="${w}" stroke-linecap="round" transform="rotate(${((360 / n) * i).toFixed(2)} 50 50)"/>`;
-      }).join("")
-    );
-  T.TREAD = T.tread();
-  // Marks to light for a score: one per 5 points, rounded.
+  T.TIRE = T.tire(T.TREAD_MARKS, 37.6, 46.4, 6.4, 5.2, 2.8);
+  // Chevrons to light for a score: one per 5 points, rounded.
   T.lit = (score) => Math.round((Math.max(0, Math.min(100, Number(score) || 0)) / 100) * T.TREAD_MARKS);
 
   // ---------- verdict glyphs ----------
@@ -102,18 +106,20 @@
       .map((v) => `[data-v="${v}"]${sel}::before, [data-v="${v}"] ${sel}::before { --glyph:${T.GLYPH[v]}; }`)
       .join("\n");
 
-  // ---------- the score dot ----------
-  // `sel` is the dot element (it holds the number in a child); it needs --lit set from T.lit(score) and a
-  // [data-v] on itself or an ancestor. Fill, then tread (lit marks solid, the rest faint), then the number.
-  // Skip is hollow so it recedes; Suspicious carries a navy "!" badge nothing else has.
+  // ---------- the score ----------
+  // `sel` is the score's element (it holds the number in its first child); it needs --lit from T.lit(score) and a
+  // [data-v] on itself or an ancestor. The verdict's color, the tire around it, its lit chevrons, then the number.
+  // Skip is a gray, hollow tire so it recedes; Likely scam is nearly bald and carries a navy "!" badge nothing else has.
+  // (--face is also the plain background color, so a contrast check can read what's behind the number.)
   T.dotCss = (sel, { paper = "var(--paper)", muted = "var(--muted)" } = {}) => `
-    ${sel} { --d:var(--dot-fair); --mk:color-mix(in srgb, var(--d) 60%, ${NAVY}); --lit:11; position:relative; border-radius:50%; background:var(--d); color:${NAVY}; }
+    ${sel} { --d:var(--dot-fair); --face:var(--d); --rubber:color-mix(in srgb, ${muted} 32%, ${NAVY}); --lit:0; position:relative; border-radius:50%;
+      background:var(--face) radial-gradient(closest-side, var(--face) 67%, var(--rubber) 69%); color:${NAVY}; }
     ${["great", "good", "fair", "pass", "suspicious"].map((v) => `[data-v="${v}"]${sel}, [data-v="${v}"] ${sel} { --d:var(--dot-${v}); }`).join(" ")}
-    ${sel}::before { content:""; position:absolute; inset:0; border-radius:50%; pointer-events:none;
-      background:conic-gradient(var(--mk) calc((var(--lit) - .5) * ${360 / T.TREAD_MARKS}deg), color-mix(in srgb, var(--mk) 26%, transparent) 0);
-      -webkit-mask:${T.TREAD} center/100% 100% no-repeat; mask:${T.TREAD} center/100% 100% no-repeat; }
+    ${sel}::before { content:""; position:absolute; inset:0; pointer-events:none; background:conic-gradient(var(--d) calc(var(--lit) * ${360 / T.TREAD_MARKS}deg), transparent 0);
+      -webkit-mask:${T.TIRE} center/100% 100% no-repeat; mask:${T.TIRE} center/100% 100% no-repeat; }
     ${sel} > * { position:relative; }
-    [data-v="pass"]${sel}, [data-v="pass"] ${sel} { --mk:var(--d); background:${paper}; box-shadow:inset 0 0 0 2px var(--d); color:${muted}; }
+    [data-v="pass"]${sel}, [data-v="pass"] ${sel} { --face:${paper}; --rubber:var(--d); color:${muted}; }
+    [data-v="pass"]${sel}::before, [data-v="pass"] ${sel}::before { --d:${paper}; }
     [data-v="suspicious"]${sel}::after, [data-v="suspicious"] ${sel}::after { content:"!"; position:absolute; top:-3px; right:-3px; width:15px; height:15px; border-radius:50%;
       background:${NAVY}; color:#fff; box-shadow:0 0 0 2px ${paper}; font:800 11px/15px ${T.UI}; text-align:center; }
     @media (forced-colors: active) { ${sel} { background:none; border:2px solid CanvasText; } ${sel}::before { display:none; } }`;

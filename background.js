@@ -100,7 +100,7 @@ async function ollamaChat({ model, messages, format, numCtx = 8192, signal }) {
     origin = new URL(ollamaUrl).origin;
   } catch {}
   if (!origin || !(await chrome.permissions.contains({ origins: [`${origin}/*`] }))) {
-    throw new Error(`Tirekick isn't allowed to reach ${origin || ollamaUrl} yet. In settings, press Test connection to allow it.`);
+    throw new Error(`Tirekick isn't allowed to reach ${origin || ollamaUrl} yet. In settings, press “Test connection” to allow it.`);
   }
   const body = {
     model,
@@ -268,13 +268,13 @@ async function openaiChatOnce({ messages, schema, model, signal }) {
   const { oaiUrl, oaiKey, oaiKeyFor, oaiModel, oaiPriceIn, oaiPriceOut } = await getSettings();
   model ||= oaiModel;
   const name = oaiName(oaiUrl);
-  if (!model) throw new Error(`Pick a model for ${name} in settings (the Test connection button lists them).`);
+  if (!model) throw new Error(`Pick a model for ${name} in settings (press “Test connection” to list them).`);
   if (!TKShared.oaiKeyFits({ oaiKey, oaiKeyFor, oaiUrl })) {
     throw new Error(`The API key in settings was entered for ${oaiName(oaiKeyFor)}, so it isn't sent to ${name}. Paste the key for ${name} in settings.`);
   }
   const origin = new URL(oaiUrl).origin;
   if (!(await chrome.permissions.contains({ origins: [`${origin}/*`] }))) {
-    throw new Error(`Tirekick isn't allowed to reach ${origin} yet. In settings, press Test connection to allow it.`);
+    throw new Error(`Tirekick isn't allowed to reach ${origin} yet. In settings, press “Test connection” to allow it.`);
   }
   const headers = { "Content-Type": "application/json" };
   if (oaiKey) headers.Authorization = `Bearer ${oaiKey}`;
@@ -311,7 +311,7 @@ async function openaiChatOnce({ messages, schema, model, signal }) {
   if (res.status === 401 || res.status === 403) throw new Error(`${name} rejected the key. Check it in settings.`);
   if (res.status === 429) throw new Error(`${name} needs a short break. Wait a moment and try again.`);
   if (!res.ok) {
-    if (res.status === 404 && /model/i.test(text)) throw new Error(`${name} doesn't recognize the model "${model}". Pick one in settings (the Test connection button lists them).`);
+    if (res.status === 404 && /model/i.test(text)) throw new Error(`${name} doesn't recognize the model "${model}". Pick one in settings (press “Test connection” to list them).`);
     if (res.status >= 500) throw new Error(`${name} had a problem on its side (error ${res.status}). Try again in a minute.`);
     const msg = apiErrorText(text);
     throw new Error(`${name} turned this request down (error ${res.status}${msg ? `: ${msg}` : ""}).`);

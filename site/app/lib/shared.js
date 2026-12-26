@@ -758,6 +758,9 @@
     }
     return { permissions: f.ask.permissions };
   };
+  // Text for an element's children, with **button names** in bold: el.replaceChildren(...TKShared.strong(text)).
+  S.strong = (text) =>
+    String(text).split("**").map((t, i) => (i % 2 ? Object.assign(document.createElement("strong"), { textContent: t }) : t));
   // The listed features still waiting: not turned on, and not needing a setting that's off. `settings` holds the
   // stored values (a missing one is off: every feature here defaults to off).
   S.pendingFeatures = (ids, settings = {}) =>

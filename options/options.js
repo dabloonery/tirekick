@@ -14,7 +14,7 @@ const PRESETS = {
   mistral: { url: "https://api.mistral.ai/v1", keys: "https://console.mistral.ai/api-keys", hint: "Key at console.mistral.ai/api-keys." },
   xai: { url: "https://api.x.ai/v1", keys: "https://console.x.ai", hint: "Key at console.x.ai." },
   lmstudio: { url: "http://localhost:1234/v1", hint: "Free and private. In LM Studio, load a model and start the server (Developer tab); no key needed." },
-  custom: { url: "", hint: "Any service with an OpenAI-style /v1/chat/completions. The Test connection button asks your permission to reach it." },
+  custom: { url: "", hint: "Any service with an OpenAI-style /v1/chat/completions. Press **Test connection**, and it asks your permission to reach it." },
 };
 // The other two kinds of service, for the same hint and key link.
 const SERVICES = {
@@ -32,7 +32,7 @@ const serviceInfo = (v) => (v.startsWith("openai:") ? PRESETS[v.slice(7)] : SERV
 const showPreset = () => {
   const sel = document.getElementById("service");
   sel.value = chosen ? serviceOf() : "";
-  document.getElementById("serviceHint").textContent = chosen ? serviceInfo(sel.value).hint || "" : "";
+  document.getElementById("serviceHint").replaceChildren(...TKShared.strong(chosen ? serviceInfo(sel.value).hint || "" : ""));
 };
 // Tirekick may reach the listed services already; any other address needs your OK once. Called at the start of
 // the click, before any await: Firefox shows the prompt only then. Outside a click (a new key tests itself) the
@@ -418,20 +418,20 @@ async function showStatus() {
     const m = s.anthropicModel || "claude-sonnet-5-5";
     const scanM = s.anthropicScanModel === undefined ? "claude-haiku-5-5" : s.anthropicScanModel || m;
     title = ready ? `Ready: ${NAMES[m] || m}${scanM !== m ? `, scans with ${NAMES[scanM] || scanM}` : ""}` : "One step left: add your Anthropic API key";
-    text = ready ? "Open an eBay or Marketplace search and press Scan, or just look at the marks on the cards." : "Paste it below and it is checked right away. The marks and price checks work without it.";
+    text = ready ? "Open an eBay or Marketplace search and press **Scan**, or just look at the marks on the cards." : "Paste it below and it is checked right away. The marks and price checks work without it.";
   } else if (provider === "openai") {
     const keyless = /localhost|127\.0\.0\.1/.test(s.oaiUrl || "");
     ready = !!s.oaiModel && (!!s.oaiKey || keyless);
     title = ready ? `Ready: ${s.oaiModel}` : "Finish setting up your AI service";
-    text = ready ? "Open an eBay or Marketplace search and press Scan." : `It needs ${!s.oaiKey && !keyless ? "an API key and " : ""}a model. The Test connection button lists the models you can pick.`;
+    text = ready ? "Open an eBay or Marketplace search and press **Scan**." : `It needs ${!s.oaiKey && !keyless ? "an API key and " : ""}a model. Press **Test connection** to list the models you can pick.`;
   } else {
     ready = !!s.textModel;
     title = ready ? `Ready: ${s.textModel} on Ollama` : "Pick an Ollama model";
-    text = ready ? "Open an eBay or Marketplace search and press Scan. The Test connection button checks that Ollama is running." : "Enter the name of a model you have pulled, then press Test connection.";
+    text = ready ? "Open an eBay or Marketplace search and press **Scan**. Press **Test connection** to check that Ollama is running." : "Enter the name of a model you have pulled, then press **Test connection**.";
   }
   card.classList.toggle("ready", ready);
   document.getElementById("statusTitle").textContent = title;
-  document.getElementById("statusText").textContent = text;
+  document.getElementById("statusText").replaceChildren(...TKShared.strong(text));
   // A button to the chosen service's key page, until it's set up.
   const keys = chosen && !ready && !paused && s.useAI === true ? serviceInfo(serviceOf()).keys : "";
   keyLink.hidden = !keys;

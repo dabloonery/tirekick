@@ -1,9 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "Tirekick",
-  "version": "0.59.0",
-  "version_name": "0.59.0-dev",
-  "description": "Beta. Checks prices against recent eBay sales and points out likely scams on eBay, Facebook Marketplace and Craigslist.",
+  "name": "Tirekick: Fair Prices and Scam Checks",
+  "short_name": "Tirekick",
+  "version": "1.0.0",
+  "version_name": "1.0.0-dev",
+  "description": "Checks prices against recent eBay sales and points out likely scams on eBay, Facebook Marketplace, and Craigslist.",
   "minimum_chrome_version": "116",
   "homepage_url": "https://tirekick.app",
   "permissions": [

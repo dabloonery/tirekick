@@ -67,7 +67,7 @@ Verbs from the metaphor that read fine in plain copy: *check*, *look over*, *kic
 ### Verdicts (unchanged, confirmed)
 
 The five verdicts and their short dot labels stay as they are; they already read in this voice and
-match the Tread Dot design:
+match the flat look:
 
 | Verdict | Dot label | Long label |
 |---|---|---|

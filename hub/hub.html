@@ -38,7 +38,7 @@
   .look input::placeholder { color:var(--muted); opacity:.75; }
   .look input#look-price { flex:0 1 120px; min-width:96px; }
   /* the asking price against what it sells for: verdict first, in its color, then the reason */
-  .read { display:grid; gap:4px; margin-top:14px; padding:10px 0 2px 12px; border-left:2px solid var(--v, var(--rule)); }
+  .read { display:grid; gap:4px; margin-top:14px; padding:11px 13px; border-radius:var(--r-sm); background:var(--paper-2); }
   .read:empty { display:none; }
   .read b { color:var(--v, var(--ink)); font:600 17px/1.3 var(--display); }
   .read span { color:var(--muted); font-size:13px; }
@@ -50,7 +50,7 @@
   .flip-in { display:flex; gap:8px 16px; flex-wrap:wrap; }
   .flip-in label { display:flex; align-items:center; gap:6px; color:var(--muted); font-size:13px; white-space:nowrap; }
   .look .flip-in input { flex:none; width:84px; min-height:36px; padding:6px 10px; border:var(--bw) solid var(--line); border-radius:var(--r-sm); background:var(--paper); color:var(--ink); font:inherit; font-size:15px; }
-  .flip-out { display:grid; gap:4px; margin-top:12px; padding-left:12px; border-left:2px solid var(--v, var(--rule)); }
+  .flip-out { display:grid; gap:4px; margin-top:12px; padding:11px 13px; border-radius:var(--r-sm); background:var(--paper-2); }
   .flip-out:empty { display:none; }
   .flip-out .pay { font:600 17px/1.3 var(--display); }
   .flip-out .call { color:var(--v, var(--ink)); font:700 20px/1.25 var(--display); }
@@ -65,14 +65,15 @@
   .sell-opts label { display:flex; align-items:center; gap:6px; }
   .look .sell-opts input, html.popup .look .sell-opts input { flex:none; width:16px; height:16px; min-height:0; margin:0; padding:0; accent-color:var(--accent); }
   .sell-out p { margin:0; }
-  .sell-asks { margin:12px 0 0; padding-left:12px; border-left:2px solid var(--rule); color:var(--muted); font-size:13px; }
+  .sell-asks { margin:12px 0 0; color:var(--muted); font-size:13px; }
   .sell-asks:empty { display:none; }
   .sell-photo { display:flex; gap:8px 12px; align-items:center; flex-wrap:wrap; margin-top:10px; }
   .sell-photo[hidden] { display:none; }
   .sell-photo .hint { margin:0; flex:1 1 220px; }
-  .sell-named { margin:10px 0 0; padding-left:12px; border-left:2px solid var(--accent); font-size:13px; }
+  .sell-named { margin:10px 0 0; padding:9px 11px; border-radius:var(--r-sm); background:var(--paper-2); font-size:13px; }
   .sell-named:empty { display:none; }
   .sell-named p { margin:0; }
+  .sell-named:has(> .status) { padding:0; background:none; }
   .sell-named ul { margin:4px 0 0; padding-left:18px; color:var(--muted); }
   .sell-asks ul, .sell-tips ul { margin:4px 0 0; padding-left:18px; }
   .sell-out:empty { display:none; }
@@ -125,9 +126,12 @@
   .answer { margin-top:16px; }
   .answer:empty { display:none; }
   .status { color:var(--muted); font-size:13px; }
-  .status.err { color:var(--danger); border-left:2px solid currentColor; padding-left:10px; }
+  .status.err { color:var(--danger); }
+  /* warnings: a full tint, a border and a warning sign, never a bar down one edge. The sign is a clip-path, so no image loads. */
+  .status.err { position:relative; padding:9px 11px 9px 36px; border:1px solid color-mix(in srgb, var(--danger) 45%, transparent); border-radius:var(--r-sm); background:color-mix(in srgb, var(--danger) 12%, transparent); }
+  .status.err::before { content:""; position:absolute; left:11px; top:10px; width:16px; height:16px; background:var(--danger); clip-path:path(evenodd, "M8 1.2 15.2 14.2H.8ZM8 4.3 12.65 12.7H3.35ZM7.25 6.3H8.75V9.8H7.25ZM7.25 10.6H8.75V12H7.25Z"); }
   .mgrid { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:14px; margin-top:4px; }
-  .mcell { padding:2px 0 0 12px; border-left:2px solid var(--rule); }
+  .mcell { padding-top:2px; }
   .mcell span { display:block; color:var(--muted); font-size:13px; }
   .mcell b { display:block; font:600 30px/1.15 var(--display); font-variant-numeric:lining-nums; letter-spacing:-.015em; margin:2px 0; }
   .comps { margin-top:12px; }
@@ -271,7 +275,7 @@
 
   <section class="block" aria-labelledby="bench-h" id="bench" hidden>
     <h2 id="bench-h">Workbench</h2>
-    <p class="hint bench-intro">Finds you're weighing up from a thrift store, a yard sale or anywhere else, and things you're selling, your own or bought to resell. Each is checked against the typical price it had when you added it.</p>
+    <p class="hint bench-intro">Finds you're weighing up from a thrift store, a yard sale, or anywhere else, and things you're selling, your own or bought to resell. Each is checked against the typical price it had when you added it.</p>
     <p class="bench-sum" id="bench-sum" aria-live="polite"></p>
     <div class="rows" id="bench-body"></div>
   </section>
@@ -285,7 +289,7 @@
   <div class="homebox" id="home"></div>
 
   <footer class="legal">
-    <p>Scores, prices, profits and warnings are estimates to help you decide, not advice or a guarantee: a model can be wrong and sold prices are approximate, so check the listing and the seller yourself.</p>
+    <p>Scores, prices, profits, and warnings are estimates to help you decide, not advice or a guarantee: a model can be wrong and sold prices are approximate, so check the listing and the seller yourself.</p>
     <p id="not-affiliated"></p>
   </footer>
 </main>

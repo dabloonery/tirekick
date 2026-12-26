@@ -100,7 +100,7 @@ async function ollamaChat({ model, messages, format, numCtx = 8192, signal }) {
     origin = new URL(ollamaUrl).origin;
   } catch {}
   if (!origin || !(await chrome.permissions.contains({ origins: [`${origin}/*`] }))) {
-    throw new Error(`Tirekick isn't allowed to reach ${origin || ollamaUrl} yet. In settings, press Test connection to allow it.`);
+    throw new Error(`Tirekick isn't allowed to reach ${origin || ollamaUrl} yet. In settings, press “Test connection” to allow it.`);
   }
   const body = {
     model,
@@ -268,13 +268,13 @@ async function openaiChatOnce({ messages, schema, model, signal }) {
   const { oaiUrl, oaiKey, oaiKeyFor, oaiModel, oaiPriceIn, oaiPriceOut } = await getSettings();
   model ||= oaiModel;
   const name = oaiName(oaiUrl);
-  if (!model) throw new Error(`Pick a model for ${name} in settings (Test connection lists them).`);
+  if (!model) throw new Error(`Pick a model for ${name} in settings (press “Test connection” to list them).`);
   if (!TKShared.oaiKeyFits({ oaiKey, oaiKeyFor, oaiUrl })) {
     throw new Error(`The API key in settings was entered for ${oaiName(oaiKeyFor)}, so it isn't sent to ${name}. Paste the key for ${name} in settings.`);
   }
   const origin = new URL(oaiUrl).origin;
   if (!(await chrome.permissions.contains({ origins: [`${origin}/*`] }))) {
-    throw new Error(`Tirekick isn't allowed to reach ${origin} yet. In settings, press Test connection to allow it.`);
+    throw new Error(`Tirekick isn't allowed to reach ${origin} yet. In settings, press “Test connection” to allow it.`);
   }
   const headers = { "Content-Type": "application/json" };
   if (oaiKey) headers.Authorization = `Bearer ${oaiKey}`;
@@ -311,7 +311,7 @@ async function openaiChatOnce({ messages, schema, model, signal }) {
   if (res.status === 401 || res.status === 403) throw new Error(`${name} rejected the key. Check it in settings.`);
   if (res.status === 429) throw new Error(`${name} needs a short break. Wait a moment and try again.`);
   if (!res.ok) {
-    if (res.status === 404 && /model/i.test(text)) throw new Error(`${name} doesn't recognize the model "${model}". Pick one in settings (Test connection lists them).`);
+    if (res.status === 404 && /model/i.test(text)) throw new Error(`${name} doesn't recognize the model "${model}". Pick one in settings (press “Test connection” to list them).`);
     if (res.status >= 500) throw new Error(`${name} had a problem on its side (error ${res.status}). Try again in a minute.`);
     const msg = apiErrorText(text);
     throw new Error(`${name} turned this request down (error ${res.status}${msg ? `: ${msg}` : ""}).`);
@@ -936,7 +936,7 @@ Never give or estimate a price.`;
 
 async function nameItem({ image, signal }) {
   const m = /^data:(image\/(?:jpeg|png|webp|gif));base64,([A-Za-z0-9+/=]+)$/.exec(typeof image === "string" ? image : "");
-  if (!m) throw new Error("That file isn't a photo Tirekick can read (JPEG, PNG, WebP or GIF).");
+  if (!m) throw new Error("That file isn't a photo Tirekick can read (JPEG, PNG, WebP, or GIF).");
   if (m[2].length > 4.7 * 1024 * 1024) throw new Error("That photo is too large to send (over 3.5 MB).");
   const text = await visionText({ b64: m[2], type: m[1], prompt: NAME_PROMPT, schema: NAME_SCHEMA, signal });
   let p;
@@ -1272,7 +1272,7 @@ async function panelTab(_payload, sender) {
 
 // With the AI turned off in settings, the calls that would reach an AI service refuse, whatever asks: an old
 // tab, a menu, a keyboard path the panel missed. The free checks never come through here.
-const AI_OFF = "Your AI is turned off in settings, so nothing was sent. Prices, scam marks and filters work without it.";
+const AI_OFF = "Your AI is turned off in settings, so nothing was sent. Prices, scam marks, and filters work without it.";
 // Firefox asks before an add-on sends what's on a page anywhere (data_collection_permissions, asked when the AI is
 // turned on in settings). Without that yes nothing goes to the AI, whatever turned it on: a restored backup, settings
 // carried over, the yes taken back in Firefox's add-on settings. Only Firefox has getBrowserInfo.

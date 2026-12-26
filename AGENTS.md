@@ -17,16 +17,17 @@ Standing rules:
   and their decisions, e.g. "(dabloonery, 2026-10-21)"; "the maintainer" is fine for the role in contributor docs.
 - Never present Tirekick as "no AI" or AI-free: it has AI features. Say the core features work without the
   AI and the AI is optional; for a single action, "your AI isn't used" (dabloonery, 2026-10-15).
-- Keep the flat Tread Dot look, in color: a subtle slate-navy dark theme, orange main button, verdict colors on tags and rows (dabloonery wants color as a cue; the neutral graphite round was undone in 0.39.0). Design tokens live in `lib/theme.js`. No gloss, no 3D.
+- Keep the flat look, in color, with each score as a tire seen from the front: a subtle slate-navy dark theme, orange main button, verdict colors on tags and rows (dabloonery wants color as a cue; the neutral graphite round was undone in 0.39.0). Design tokens live in `lib/theme.js`. No gloss, no 3D.
 - The extension must work in Vivaldi as well as Chrome.
 - No background polling for alerts. Alerts come only from open tabs and the user-pressed
   "Check my saved searches" button.
 - Add new plans as sections in `docs/ROADMAP.md` or `docs/REFERENCE.md`, not as new files.
 - Never submit to the Chrome Web Store without dabloonery's OK.
 - One PR per change, with `deno task test` green.
-- Don't change the version in `manifest.json`. The store has 0.58.0 (live since 2026-10-23); `main` is 0.59.0, the
-  number the next upload goes up as, and stays there however many PRs merge first. After that upload, the next one is
-  0.59.1, then 0.59.2: one step per store upload, so the store number never jumps (dabloonery, 2026-10-28). `version_name` says "-dev" on `main` (Home shows it and when the build was loaded); `deno task pack` leaves it out of the store zip.
+- Don't change the version in `manifest.json`. The store has 0.59.0 (live since 2026-12-11). The next upload is 1.0.0,
+  the new look without the beta label (dabloonery, 2026-12-25; it replaces the planned 0.59.1), and the number stays there
+  however many PRs merge first. After that upload the next one is 1.0.1, then 1.0.2: one step per store upload
+  (dabloonery, 2026-10-28). `version_name` says "-dev" on `main` (Home shows it and when the build was loaded); `deno task pack` leaves it out of the store zip.
 
 ## How the code fits together
 
@@ -42,7 +43,7 @@ Plain Manifest V3, no build step and no dependencies: the folder loads unpacked 
 - `content/panel.js`: the on-page panel (state, views, scans). `content/home.js` is its Home tab.
 - `lib/sites.js`: everything that differs per store. `lib/shared.js`: helpers shared by every context
   (`safeUrl`, `applyEdit`, `upgradeStorage`, backup checks). `lib/sold.js`: sold-price lookups, cache
-  and pacing. `lib/theme.js`: all colors, type and the tread mark.
+  and pacing. `lib/theme.js`: all colors, type and the score tire.
 - `hub/`: Tirekick's own page (look-ups, Saved, Home) opened from any other site. `options/`: settings.
 
 Conventions that matter:

@@ -14,7 +14,7 @@ const PRESETS = {
   mistral: { url: "https://api.mistral.ai/v1", keys: "https://console.mistral.ai/api-keys", hint: "Key at console.mistral.ai/api-keys." },
   xai: { url: "https://api.x.ai/v1", keys: "https://console.x.ai", hint: "Key at console.x.ai." },
   lmstudio: { url: "http://localhost:1234/v1", hint: "Free and private. In LM Studio, load a model and start the server (Developer tab); no key needed." },
-  custom: { url: "", hint: "Any service with an OpenAI-style /v1/chat/completions. Test connection asks your permission to reach it." },
+  custom: { url: "", hint: "Any service with an OpenAI-style /v1/chat/completions. Press **Test connection**, and it asks your permission to reach it." },
 };
 // The other two kinds of service, for the same hint and key link.
 const SERVICES = {
@@ -32,7 +32,7 @@ const serviceInfo = (v) => (v.startsWith("openai:") ? PRESETS[v.slice(7)] : SERV
 const showPreset = () => {
   const sel = document.getElementById("service");
   sel.value = chosen ? serviceOf() : "";
-  document.getElementById("serviceHint").textContent = chosen ? serviceInfo(sel.value).hint || "" : "";
+  document.getElementById("serviceHint").replaceChildren(...TKShared.strong(chosen ? serviceInfo(sel.value).hint || "" : ""));
 };
 // Tirekick may reach the listed services already; any other address needs your OK once. Called at the start of
 // the click, before any await: Firefox shows the prompt only then. Outside a click (a new key tests itself) the
@@ -195,7 +195,7 @@ async function showMemory() {
   const m = Object.keys(listingMemory).length;
   const sv = Object.keys(saved).length + Object.keys(savedSearches).length;
   document.getElementById("memoryInfo").textContent =
-    `${n} listing${n === 1 ? "" : "s"} hidden. ${m} listing${m === 1 ? "" : "s"} remembered for "New to you", price drops, price history, reposted scams and reused photos (kept 90 days, only in this browser).` +
+    `${n} listing${n === 1 ? "" : "s"} hidden. ${m} listing${m === 1 ? "" : "s"} remembered for "New to you", price drops, price history, reposted scams, and reused photos (kept 90 days, only in this browser).` +
     (sv ? ` ${sv} saved (listings and searches), kept until you remove them in the panel.` : "");
 }
 // Shared records change only through the background script, one edit at a time (storeEdit), so an open
@@ -399,7 +399,7 @@ async function showStatus() {
   let ready = false, title, text;
   if (paused) {
     title = "Paused on store pages";
-    text = "Nothing shows on eBay, Marketplace or Craigslist until you turn Tirekick back on. Saved, look-ups and Check my saved searches still work.";
+    text = "Nothing shows on eBay, Marketplace, or Craigslist until you turn Tirekick back on. Saved, look-ups, and Check my saved searches still work.";
   } else if (TKRules.focusOf(s) === "scams") {
     ready = true;
     title = "Ready: scam check only";
@@ -418,20 +418,20 @@ async function showStatus() {
     const m = s.anthropicModel || "claude-sonnet-5-5";
     const scanM = s.anthropicScanModel === undefined ? "claude-haiku-5-5" : s.anthropicScanModel || m;
     title = ready ? `Ready: ${NAMES[m] || m}${scanM !== m ? `, scans with ${NAMES[scanM] || scanM}` : ""}` : "One step left: add your Anthropic API key";
-    text = ready ? "Open an eBay or Marketplace search and press Scan, or just look at the marks on the cards." : "Paste it below and it is checked right away. The marks and price checks work without it.";
+    text = ready ? "Open an eBay or Marketplace search and press **Scan**, or just look at the marks on the cards." : "Paste it below and it is checked right away. The marks and price checks work without it.";
   } else if (provider === "openai") {
     const keyless = /localhost|127\.0\.0\.1/.test(s.oaiUrl || "");
     ready = !!s.oaiModel && (!!s.oaiKey || keyless);
     title = ready ? `Ready: ${s.oaiModel}` : "Finish setting up your AI service";
-    text = ready ? "Open an eBay or Marketplace search and press Scan." : `It needs ${!s.oaiKey && !keyless ? "an API key and " : ""}a model. Test connection lists the models you can pick.`;
+    text = ready ? "Open an eBay or Marketplace search and press **Scan**." : `It needs ${!s.oaiKey && !keyless ? "an API key and " : ""}a model. Press **Test connection** to list the models you can pick.`;
   } else {
     ready = !!s.textModel;
     title = ready ? `Ready: ${s.textModel} on Ollama` : "Pick an Ollama model";
-    text = ready ? "Open an eBay or Marketplace search and press Scan. Test connection checks that Ollama is running." : "Enter the name of a model you have pulled, then press Test connection.";
+    text = ready ? "Open an eBay or Marketplace search and press **Scan**. Press **Test connection** to check that Ollama is running." : "Enter the name of a model you have pulled, then press **Test connection**.";
   }
   card.classList.toggle("ready", ready);
   document.getElementById("statusTitle").textContent = title;
-  document.getElementById("statusText").textContent = text;
+  document.getElementById("statusText").replaceChildren(...TKShared.strong(text));
   // A button to the chosen service's key page, until it's set up.
   const keys = chosen && !ready && !paused && s.useAI === true ? serviceInfo(serviceOf()).keys : "";
   keyLink.hidden = !keys;
@@ -649,4 +649,4 @@ Promise.resolve().then(() => chrome.storage.local.getBytesInUse(null)).then((byt
 }).catch(() => {});
 
 // The header mark: the same tire as the panel and the toolbar (lib/theme.js), drawn for its size.
-document.querySelector("svg.mark")?.insertAdjacentHTML("beforeend", TKTheme.logoMark(18, 17.6, 36));
+document.querySelector("svg.mark")?.insertAdjacentHTML("beforeend", TKTheme.bareMark(36, 36));

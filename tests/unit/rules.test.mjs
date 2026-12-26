@@ -564,7 +564,7 @@ test("chatSigns: the scam lines a Marketplace chat turns up, and ordinary ones t
     "Pay first and I will ship it": ["asks for money before you see it"],
     "My Zelle is a business account so you have to upgrade yours": ["mentions a payment trick"],
     "I'll send a cashier's check for more, refund the difference": ["mentions a payment trick"],
-    "I'm out of town so my courier will deliver it": ["mentions a courier, an agent or a delivery fee"],
+    "I'm out of town so my courier will deliver it": ["mentions a courier, an agent, or a delivery fee"],
     "Text me on WhatsApp +1 555": ["wants to move to another app"],
   };
   for (const [t, want] of Object.entries(cases)) assert.deepEqual(R.chatSigns(t), want, t);
@@ -1604,7 +1604,7 @@ test("sellerQuestions and the safety checklist: plain templates, asked to fit th
   assert.match(cam, /- What comes with it\?/);
   assert.match(cam, /Thanks!$/);
   const couch = R.sellerQuestions("mid century couch");
-  assert.match(couch, /- Is there any damage, wear or repairs/);
+  assert.match(couch, /- Is there any damage, wear, or repairs/);
   assert.doesNotMatch(couch, /switched on/);
   assert.match(R.sellerQuestions(""), /^Hi! A few questions about it:/);
   assert.doesNotMatch(R.sellerQuestions("bike pedals"), /switched on/);

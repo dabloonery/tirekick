@@ -7,9 +7,9 @@ scripts, no tracking, the font served from here. Every link is relative. It live
   (sold prices on Marketplace, Reseller mode). Its "Add to Chrome" button links to the store listing (https://chromewebstore.google.com/detail/lmcpkglegjjamhickcmibcfjebjeoodj).
 - `privacy.html`: the privacy policy, kept in step with `store/PRIVACY.md` (change both together). The store's
   **privacy policy URL** is this page.
-- `support.html`: getting started, what to send when something breaks, common questions and the contact
+- `support.html`: getting started, what to send when something breaks, common questions, and the contact
   address. The store's **support URL** is this page.
-- `style.css`: colors, type, the tread and the verdict glyphs copied from `lib/theme.js`.
+- `style.css`: colors, type, the tread, and the verdict glyphs copied from `lib/theme.js`.
 - The store's promo tiles are drawn from `store/art.html` (which uses this folder's `style.css`) by `scripts/store-art.sh`.
 - `app/`: the phone workbench (tirekick.app/app/), an installable web app: Sell something (the sell helper from a typed
   sold price, with your own AI's estimate as a labeled hint beside it, and From a photo), the flip check with a typed sold

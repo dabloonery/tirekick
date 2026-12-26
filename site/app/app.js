@@ -244,7 +244,7 @@
       estimated = null;
       sellSold.value = "";
       drawSell();
-      aiNote(`Named from your photo${r.sure === "partly" ? ", but it isn't sure of the exact model: add the brand, model and size if you know them" : ": check it's the exact model"}.${r.details.length ? ` It noticed: ${r.details.join("; ")}.` : ""}`);
+      aiNote(`Named from your photo${r.sure === "partly" ? ", but it isn't sure of the exact model: add the brand, model, and size if you know them" : ": check it's the exact model"}.${r.details.length ? ` It noticed: ${r.details.join("; ")}.` : ""}`);
     });
   });
   $("#ai-save").addEventListener("click", () => {

@@ -710,16 +710,16 @@ door eBay has just shut.
 forms) is in git history before 2026-10-22. Store form answers are in `store/LISTING.md`; the security review
 is in `store/SECURITY-REVIEW.md`.* Nothing is uploaded without dabloonery's OK.
 
-- [ ] dabloonery says which build goes up; it carries `main`'s version, one step above the store's. After the upload, move `main` one step on (0.59.0 to 0.59.1, and `version_name` to 0.59.1-dev).
+- [ ] dabloonery says which build goes up; it carries `main`'s version, one step above the store's. After the upload, move `main` one step on (1.0.0 to 1.0.1, and `version_name` to 1.0.1-dev).
 - [ ] `deno task test`, then `deno task pack`. Unzip `dist/tirekick-<version>.zip` into a fresh folder, load it
       with **Load unpacked**, and click through: an eBay search, the panel, a scan with a key, a Marketplace
       search, settings, a backup and restore.
 - [ ] If what's read, stored or requested changed: `store/PRIVACY.md`, `site/privacy.html` (and tirekick-site)
       and `store/LISTING.md` say so before the upload.
-- [ ] With the 0.59.1 upload: the site pages still use 0.59.0's button names until then. Switch them to the
+- [ ] With the 1.0.0 upload (it replaced the planned 0.59.1): the site pages and `store/PRIVACY.md` already use the
       [name check](REFERENCE.md#name-check-2026-12-24) names in `site/support.html`, `site/privacy.html`,
       `site/index.html` and `store/PRIVACY.md` ("Look up typical price", "Copy a page report", "Open Tirekick's
-      page", "Notify me about great deals on saved searches", "profit" for the price gap), and copy `site/` to tirekick-site.
+      page", "Notify me about great deals on saved searches", "profit" for the price gap) on the 1.0 branch. Copy `site/` to tirekick-site with the upload.
 - [ ] After approval: install from the store in Chrome and in **Vivaldi**, and run the checks in the security
       review's Vivaldi section (icon and badge, shortcut, the right-click entries).
 - Keep the unpacked copy used day to day separate from the store install: they have different extension IDs, so
@@ -818,7 +818,7 @@ Suggested order: 2 → 3 → 4 → 6 (export) → 5 (Craigslist first) → 1.
 
 **Copy.** US English only. Follow the Voice and copy part of [`docs/REFERENCE.md`](REFERENCE.md): verdict first then why, "Likely scam" never "Scam", estimates say so, sentence case, no exclamation marks except in the seller message. Copy about what Tirekick *is* stays store-neutral ("the stores where you shop"); name a store only where the feature really is store-specific. More stores are coming.
 
-**Look.** Tread Dot, flat (no gloss, no 3D, no rims), round dots, never tilted. Tokens live in `lib/theme.js` (`TKTheme`, local `THEME` in `content/panel.js`). Reuse existing components (status line, Home alerts, chips, hover card, the sparkline in `lib/shared.js` `S.spark`) before adding new ones.
+**Look.** Flat, no gloss and no 3D. Scores are tires seen from the front: a round ring of tread around the number, never tilted, with no wheel, rim or spokes drawn in it (dabloonery's pick, 2026-12-25; before 1.0 they were tread dots). Tokens live in `lib/theme.js` (`TKTheme`, local `THEME` in `content/panel.js`). Reuse existing components (status line, Home alerts, chips, hover card, the sparkline in `lib/shared.js` `S.spark`) before adding new ones.
 
 **Tests.** `deno task test:unit` (unit), `tests/all.sh` (everything, real extension in headless Chrome against a mock AI). Add a unit test for any new pure rule and an e2e check for any new surface. A known flaky one: "Filter button opens the fields" fails on main too (headless timing).
 

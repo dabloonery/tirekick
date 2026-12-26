@@ -55,9 +55,9 @@
       const steps = [
         d.pinned == null ? null : { done: d.pinned, title: "Pin Tirekick to your toolbar", text: "Your browser hides new extensions under the puzzle-piece icon by the address bar: open it and press the pin next to Tirekick. Its icon then opens this page from any site, and the panel on a store page." },
         { done: Object.keys(d.listingMemory).length > 0, title: "Look at a search", text: `Search ${sites.join(" or ")}. Tirekick marks likely scams and odd prices on the cards as they load, and the panel shows the typical price from recent eBay sales (sign in to eBay in this browser first: eBay only shows sold prices to people who are signed in).`, acts: TKSites.inUse().map((s) => link(s.home, s.name, { class: "hm-btn" })) },
-        { done: Object.keys(d.finds).length > 0, title: "Sell something", text: "Sell something, on Tirekick's page, gives what to ask from what it sold for on eBay, then List on eBay or Marketplace fills in the store's form.", acts: [h("button", { class: "hm-btn", onclick: () => send("openHome", { sell: "" }).catch(() => {}) }, "Sell something")] },
-        { done: Object.keys(d.saved).length + Object.keys(d.savedSearches).length > 0, title: "Save a listing or a search", text: "Hover a card and press Save, or use Save search in the panel. Price drops show up here and as a number on the toolbar icon." },
-        { done: keyed, title: "Add AI scores (optional)", text: "Scan scores every listing on a search and says why, and Analyze reads one listing in full. Use any AI service you have a key for, or a free model on your own computer.", acts: [h("button", { class: "hm-btn", onclick: () => send("openOptions", { section: "model" }).catch(() => {}) }, "Open settings")] },
+        { done: Object.keys(d.finds).length > 0, title: "Sell something", text: "Press **Sell something** to see what to ask, from what it sold for on eBay. Then press **List on eBay** or **List on Marketplace** to fill in the store's form.", acts: [h("button", { class: "hm-btn", onclick: () => send("openHome", { sell: "" }).catch(() => {}) }, "Sell something")] },
+        { done: Object.keys(d.saved).length + Object.keys(d.savedSearches).length > 0, title: "Save a listing or a search", text: "Hover a card and press **Save**, or press **Save search** in the panel. Price drops show up here and as a number on the toolbar icon." },
+        { done: keyed, title: "Add AI scores (optional)", text: "Press **Scan** to score every listing on a search and see why, or **Analyze** to read one listing in full. Use any AI service you have a key for, or a free model on your own computer.", acts: [h("button", { class: "hm-btn", onclick: () => send("openOptions", { section: "model" }).catch(() => {}) }, "Open settings")] },
       ].filter(Boolean);
       const n = steps.filter((s) => s.done).length;
       const show = !d.startHidden && n < steps.length;
@@ -68,7 +68,7 @@
         h("h3", {}, "Getting started", h("span", { class: "hm-grow" }), h("span", { class: "hm-count" }, `${n} of ${steps.length}`), h("button", { class: "hm-btn small", onclick: () => chrome.storage.local.set({ startHidden: true }) }, "Hide")),
         h("div", { class: "hm-bar", "aria-hidden": "true" }, h("i", { style: `width:${(n / steps.length) * 100}%` })),
         h("ol", { class: "hm-steps" }, ...steps.map((s, i) =>
-          h("li", { class: s.done ? "done" : "" }, h("span", { class: "num" }, s.done ? "✓" : String(i + 1)), h("div", {}, h("b", {}, s.title), s.done ? null : h("span", { class: "hm-hint" }, s.text), s.done || !s.acts ? null : h("div", { class: "acts" }, s.acts)))
+          h("li", { class: s.done ? "done" : "" }, h("span", { class: "num" }, s.done ? "✓" : String(i + 1)), h("div", {}, h("b", {}, s.title), s.done ? null : h("span", { class: "hm-hint" }, TKShared.strong(s.text)), s.done || !s.acts ? null : h("div", { class: "acts" }, s.acts)))
         ))
       );
     }
@@ -171,7 +171,7 @@
       const m = chrome.runtime.getManifest();
       const dev = m.version_name && m.version_name !== m.version;
       const at = dev && D?.loadedAt > 0 ? new Date(D.loadedAt).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
-      return h("div", { class: "hm-foot" }, h("span", {}, `Version ${m.version_name || m.version}${at ? `, loaded ${at}` : ""}`), h("button", { class: "hm-btn small", onclick: () => send("openOptions").catch(() => {}) }, "Settings, backup and restore"));
+      return h("div", { class: "hm-foot" }, h("span", {}, `Version ${m.version_name || m.version}${at ? `, loaded ${at}` : ""}`), h("button", { class: "hm-btn small", onclick: () => send("openOptions").catch(() => {}) }, "Settings, backup, and restore"));
     }
 
     // ---------- load and draw ----------
@@ -317,10 +317,10 @@
         h("ul", { class: "hm-newlist" }, ...list.map((f) => {
           const btn = h("button", { class: "hm-btn", "aria-label": `Turn on: ${f.title}` }, TKShared.featureAsk(f) && !canAsk ? "Turn on in Tirekick" : "Turn on");
           btn.addEventListener("click", () => turnOn(f, btn));
-          return h("li", {}, h("div", {}, h("b", {}, f.title), h("span", { class: "hm-hint" }, f.text)), btn);
+          return h("li", {}, h("div", {}, h("b", {}, f.title), h("span", { class: "hm-hint" }, TKShared.strong(f.text))), btn);
         })),
         said ? h("p", { class: "hm-hint", role: "status" }, said) : null,
-        ...(also.length ? [h("p", { class: "hm-hint hm-also" }, "Also new, and on already:"), h("ul", { class: "hm-alsolist" }, ...also.map((f) => h("li", {}, h("div", {}, h("b", {}, f.title), h("span", { class: "hm-hint" }, f.text)))))] : []),
+        ...(also.length ? [h("p", { class: "hm-hint hm-also" }, "Also new, and on already:"), h("ul", { class: "hm-alsolist" }, ...also.map((f) => h("li", {}, h("div", {}, h("b", {}, f.title), h("span", { class: "hm-hint" }, TKShared.strong(f.text))))))] : []),
         h("div", { class: "acts" },
           h("button", { class: "hm-btn", onclick: () => done().catch(() => {}) }, "Got it"),
           h("button", { class: "hm-btn", onclick: () => send("openOptions").catch(() => {}) }, "Open settings"))));
